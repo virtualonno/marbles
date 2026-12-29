@@ -1,0 +1,4 @@
+tool	package
+ca65	cc65
+ld65	cc65
+sha256sum	coreutils

@@ -1,0 +1,3 @@
+program	executable	sha256	entry	command file	header	defines	includes
+USA	USA.nes	1cb316770b2127666b412034a508f8209c1f1520a2bf751fea8fb300628cd91d	link/USA.s	link/USA.cfg	4e45531a080070081000000700000001	["VERSION_US=1"]	["include","src"]
+EUROPE	EUROPE.nes	745ae21fda204bf921a10e4e61a8104b12b0b72f3d989f17727694600421d06c	link/EUROPE.s	link/EUROPE.cfg	4e45531a080070082000000701000001	["VERSION_EU=1"]	["include","src"]

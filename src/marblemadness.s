@@ -1,8 +1,8 @@
 ; Marble Madness, AxROM. Define exactly one release.
 .include "nes.inc"
 .include "zp.inc"
-.include "ram.inc"
 .include "constants.inc"
+.include "ram.inc"
 .include "axrom.inc"
 .include "timing.inc"
 .include "music_macros.inc"

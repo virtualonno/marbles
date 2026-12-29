@@ -41,10 +41,23 @@
     ora zp_bank_shadow
     sta zp_bank_shadow
     AXROM_WRITE_A_CLOBBER_Y
+    ; Target-bank continuation after bank switch: dispatches export slot, restores zp_bank_shadow, and switches back.
+    BANK_LABEL "bank_call_enter", bank_id
     jsr dispatch
     pla
     sta zp_bank_shadow
-    AXROM_WRITE_A_PRESERVE_Y
+.ifdef VERSION_EU
+    sty zp_bank_target_lo
+    tay
+    sta bank_bus_table,y
+    ; Caller-bank continuation after bank restore: restores Y from zp_bank_target_lo and returns.
+    BANK_LABEL "bank_call_return", bank_id
+    ldy zp_bank_target_lo
+.else
+    sta bank_bus_table
+    ; Caller-bank continuation after bank restore: returns to caller.
+    BANK_LABEL "bank_call_return", bank_id
+.endif
     rts
 
     ; Executes indirect jump to (zp_bank_target_lo) in the newly mapped AxROM bank.
@@ -94,13 +107,11 @@ nmi_audio_bank_entry:
     nop
     nop
 .endif
-    ; Only the audio bank executes the restore; the pops run in the caller.
+    ; Only the audio bank executes the restore; the pops run in the caller (or Bank 3 when NMI hit Bank 3).
     lda zp_bank_shadow
     AXROM_WRITE_A_CLOBBER_Y
-.if bank_id <> BANK_AUDIO
-    ; Caller-bank continuation after short_nmi bank restore: pops X/Y/A and returns via RTI.
+    ; Post-restore continuation in the resumed bank: pops X/Y/A and returns via RTI.
     BANK_LABEL "nmi_short_return", bank_id
-.endif
     pla
     tax
     pla
@@ -149,12 +160,12 @@ vectors:
 .endif
 .else
     .assert .ident(.concat("bank_call_bank", .string(bank_id))) = bank_call, lderror, "AxROM bank_call continuation PC mismatch"
+    .assert .ident(.concat("bank_call_enter_bank", .string(bank_id))) = bank_call_enter, lderror, "AxROM bank_call_enter continuation PC mismatch"
+    .assert .ident(.concat("bank_call_return_bank", .string(bank_id))) = bank_call_return, lderror, "AxROM bank_call_return continuation PC mismatch"
     .assert .ident(.concat("bank_dispatch_bank", .string(bank_id))) = bank_dispatch, lderror, "AxROM bank_dispatch continuation PC mismatch"
     .assert .ident(.concat("nmi_vector_stub_bank", .string(bank_id))) = nmi_vector_stub, lderror, "AxROM NMI continuation PC mismatch"
     .assert .ident(.concat("reset_vector_stub_bank", .string(bank_id))) = reset_vector_stub, lderror, "AxROM RESET continuation PC mismatch"
-.if bank_id <> BANK_AUDIO
     .assert .ident(.concat("nmi_short_return_bank", .string(bank_id))) = nmi_short_return, lderror, "AxROM short-NMI return continuation PC mismatch"
-.endif
 .endif
     .word nmi_stub, reset_stub, irq_stub
 .endmacro

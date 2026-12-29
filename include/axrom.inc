@@ -24,18 +24,6 @@ MARBLE_AXROM_INC = 1
 .endif
 .endmacro
 
-; Write dynamic value in A while preserving Y via zp_bank_target_lo on Europe.
-.macro AXROM_WRITE_A_PRESERVE_Y
-.ifdef VERSION_EU
-    sty zp_bank_target_lo
-    tay
-    sta bank_bus_table,y
-    ldy zp_bank_target_lo
-.else
-    sta bank_bus_table
-.endif
-.endmacro
-
 ; Write $00 (bank 0, nametable 0): 0 AND ROM is always 0 (4 cycles both).
 .macro AXROM_WRITE_ZERO
     sta bank_bus_table

@@ -4,16 +4,16 @@ A matching disassembly of **Marble Madness** (Rare Ltd. / Milton Bradley, 1988â€
 
 Read the technical book and interactive progress reports at [virtualonno.github.io/marbles](https://virtualonno.github.io/marbles/) ([single-page print edition](https://virtualonno.github.io/marbles/book/complete.html)).
 
-![Naming progress](https://github.com/virtualonno/marbles/blob/pages/assets/naming.png?raw=true)
-
 ![Matching progress](https://github.com/virtualonno/marbles/blob/pages/assets/progress.png?raw=true)
+
+![Naming progress](https://github.com/virtualonno/marbles/blob/pages/assets/naming.png?raw=true)
 
 ## Source composition and verification
 
 | Measure | Result |
 | --- | --- |
 | Retail cartridges reproduced | 2/2 (`USA` 1988 NTSC Mapper 7 Submapper 1 and `EUROPE` 1990 PAL Mapper 7 Submapper 2; 262,144/262,144 PRG bytes exact, 0 differing bytes) |
-| Catalogued routines | 1,013/1,013 across both builds (506 `USA` + 507 `EUROPE`; 52,640/52,640 routine bytes exact; 24,869/24,869 instructions identical; 0 placeholder names; 0 generic local labels) |
+| Catalogued routines | 1,031/1,031 across both builds (515 `USA` + 516 `EUROPE`; 52,778/52,778 routine bytes exact; 24,946/24,946 instructions identical; 0 placeholder names; 0 generic local labels) |
 | Source modules and headers | 90 `.s` assembly modules and 11 `.inc` headers (0 external binary blobs, 0 vendor libraries) |
 | Relocation shift check | Static `+1`-byte per-bank shift resolves 28,893 (`USA`) / 28,971 (`EUROPE`) relocation records per link with 0 page-alignment warnings and 0 bus-conflict hazards; paired cold-boot emulation matches baseline output planes across all four banks through frame 690 and on Bank 2 through frame 2,447 (`USA`) / 2,088 (`EUROPE`) ([Assembly](docs/assembly.md)) |
 | Runtime parity scope | Cold-boot emulated runs exercise boot, menus, 2P mode, pause/resume, and all six courses across both NTSC and PAL builds (84.97% `USA` / 85.37% `EUROPE` merged PRG coverage; [Cartography](docs/cartography.md), [Schedules](docs/schedules.md)) |
@@ -27,8 +27,8 @@ Both retail cartridges are 131,088-byte NES 2.0 Mapper 7 (AxROM) images containi
 
 | Build | Region | Year | Hardware | Routines | Size | SHA-256 |
 | --- | --- | ---: | --- | ---: | ---: | --- |
-| `USA` | North America | 1988 | Mapper 7, Submapper 1 (AOROM, NTSC) | 506 | 131,088 B | `1cb316770b2127666b412034a508f8209c1f1520a2bf751fea8fb300628cd91d` |
-| `EUROPE` | Europe | 1990 | Mapper 7, Submapper 2 (ANROM/AMROM, bus conflicts, PAL) | 507 | 131,088 B | `745ae21fda204bf921a10e4e61a8104b12b0b72f3d989f17727694600421d06c` |
+| `USA` | North America | 1988 | Mapper 7, Submapper 1 (AOROM, NTSC) | 515 | 131,088 B | `1cb316770b2127666b412034a508f8209c1f1520a2bf751fea8fb300628cd91d` |
+| `EUROPE` | Europe | 1990 | Mapper 7, Submapper 2 (ANROM/AMROM, bus conflicts, PAL) | 516 | 131,088 B | `745ae21fda204bf921a10e4e61a8104b12b0b72f3d989f17727694600421d06c` |
 
 ## Technical Book & Documentation
 

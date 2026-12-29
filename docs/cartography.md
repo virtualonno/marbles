@@ -274,7 +274,7 @@ Nonzero PRG entries seed descent. The actor table is listed from ID 1 (the code 
 
 ### Symbol index and evidence boundary
 
-The TSVs name **entry PCs**: JSR destinations, handlers, veneers, export targets, vector stubs and selected major tail entries. They are not counts of disjoint functions. Multiple entries may share tails; shared stubs count once per physical bank. The preliminary 11-run survey below tracked `460` (USA) / `462` (Europe) entries with `289` provisional address-numbered placeholders; the current reconstructed symbol tables contain **`508` (USA) / `509` (Europe) distinct routine entry PCs** (`506` / `507` routine bodies plus the two overlapping `BIT`-skip entry aliases in `src/bank2/chr_upload.s`; see [names.md](names.md)) with **`0` neutral placeholders**.
+The TSVs name **entry PCs**: JSR destinations, handlers, veneers, export targets, vector stubs and selected major tail entries. They are not counts of disjoint functions. Multiple entries may share tails; shared stubs count once per physical bank. The preliminary 11-run survey below tracked `460` (USA) / `462` (Europe) entries with `289` provisional address-numbered placeholders; the current reconstructed symbol tables contain **`517` (USA) / `518` (Europe) distinct routine entry PCs** (`515` / `516` routine bodies plus the two overlapping `BIT`-skip entry aliases in `src/bank2/chr_upload.s`; see [names.md](names.md)) with **`0` neutral placeholders**.
 
 |Historical 11-run survey|Entries|Descriptive|Neutral|Entries by bank|Unique observed JSR targets|Indirect edges|Bank edges|
 |---|---|---|---|---|---|---|---|

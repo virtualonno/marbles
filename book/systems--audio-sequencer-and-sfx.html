@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio sequencer, 19-opcode bytecode, and PAL tempo scaling | Marble Madness Technical Reference</title>
+<meta name="description" content="Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (src/bank3/audio_engine.s, audio_tables.s, music_sequences.s) supporting 10 songs...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/systems--audio-sequencer-and-sfx.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/systems--audio-sequencer-and-sfx.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Audio sequencer, 19-opcode bytecode, and PAL tempo scaling | Marble Madness Technical Reference">
+<meta property="og:description" content="Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (src/bank3/audio_engine.s, audio_tables.s, music_sequences.s) supporting 10 songs...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Audio sequencer, 19-opcode bytecode, and PAL tempo scaling | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (src/bank3/audio_engine.s, audio_tables.s, music_sequences.s) supporting 10 songs...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Audio sequencer, 19-opcode bytecode, and PAL tempo scaling","description":"Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (src/bank3/audio_engine.s, audio_tables.s, music_sequences.s) supporting 10 songs...","url":"https://virtualonno.github.io/marbles/book/systems--audio-sequencer-and-sfx.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Audio sequencer, 19-opcode bytecode, and PAL tempo scaling","item":"https://virtualonno.github.io/marbles/book/systems--audio-sequencer-and-sfx.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 11. Audio sequencer, 19-opcode bytecode, and PAL tempo scaling</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 11</p>
+<h1 id="audio-sequencer-19-opcode-bytecode-and-pal-tempo-scaling">Audio sequencer, 19-opcode bytecode, and PAL tempo scaling</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;11.&quot;;">
+<p>Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a>, <code>audio_tables.s</code>, <code>music_sequences.s</code>) supporting 10 songs and 10 sound effects over four music voices and four overriding SFX slots. A 19-opcode bytecode interpreter drives musical phrasing, vibrato, pitch bends, envelope fades, and Silly Race&#39;s accelerating tempo, while Europe preserves near-exact NTSC song speed at 50 Hz through a 15-byte <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code>) fractional accumulator without altering a single word of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L4"><code>note_periods</code></a>.</p>
+<h2 id="voice-architecture-and-sfx-mailbox-arbitration">Voice architecture and SFX mailbox arbitration</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L526"><code>audio_tick</code></a> runs once per VBlank (either from the end of Bank 0&#39;s race frame or via <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L93"><code>short_nmi</code></a> during loading screens). It manages eight logical voice slots (<code>0..3</code> for background music on Pulse 1, Pulse 2, Triangle, Noise; <code>4..7</code> for overriding sound effects on the same four hardware channels):</p>
+<ol>
+<li><strong>Round-robin SFX mailbox (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a>):</strong> Bank 0 game code requests effects by writing a non-zero <code>SFX_*</code> ID into one of four zero-page mailbox bytes <code>zp_sound_requests[0..3]</code> (<code>$D3</code>–<code>$D6</code> USA / <code>$D1</code>–<code>$D4</code> Europe). On each call, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> inspects <code>(zp_frame_counter &amp; 3)</code> — polling <strong>one mailbox slot per frame</strong>, clearing it, and routing it to its hardware channel (<code>audio_queue_sfx_ch0..ch3</code>).</li>
+<li><strong>Music vs. SFX priority (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L542"><code>audio_step_slots</code></a>):</strong> active SFX slots (<code>4..7</code>) suppress register writes from their matching music channel (<code>0..3</code>) while keeping the music sequencer&#39;s song cursor advancing silently underneath so melodies resume in phase once the effect completes.</li>
+<li><strong>Pause muting divergence:</strong> USA gates channel writes through <code>ram_race_music_gate</code> (<code>$05CA</code>) and writes <code>SFX_MUTE</code> (<code>$0C</code>) into all four mailbox slots on pause; Europe deletes <code>ram_race_music_gate</code> and writes <code>$00</code> directly to <code>APU_STATUS</code> (<code>$4015</code>) on pause, restoring <code>$0F</code> (<code>APU_ENABLE_ALL_MELODY</code>) on resume.</li>
+</ol>
+<h2 id="19-opcode-music-bytecode-and-note-encoding">19-opcode music bytecode and note encoding</h2>
+<p>Music streams in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/music_sequences.s"><code>src/bank3/music_sequences.s</code></a> distinguish <strong>note/rest events</strong> (bit 7 set) from <strong>control opcodes</strong> (<code>$00</code>–<code>$12</code>, bit 7 clear):</p>
+<figure class="diagram-figure dsl-bitfield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 143.5" width="710" height="143.5" role="img" aria-label="Bank 3 music stream command byte">
+<defs>
+<pattern id="bf-hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Bank 3 music stream command byte (8-bit, little-endian)</text>
+<rect x="102.3" y="54" width="589.8" height="40" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="104.3" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">6</text>
+<text x="690" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">0</text>
+<text x="397.1" y="71.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">Opcode ($00..$12) or Note index ($00=rest, $01..$3C=C2..B6, $41..$50=noise 0..15)</text>
+<text x="397.1" y="83.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-style="italic" fill="#333333">count</text>
+<rect x="18" y="54" width="84.3" height="40" fill="#f3f3f3" stroke="#000000" stroke-width="1.0"/>
+<text x="60.1" y="50" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">7</text>
+<text x="60.1" y="77" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">1</text>
+<line x1="60.1" y1="94" x2="60.1" y2="106" stroke="#555555" stroke-width="0.8"/>
+<rect x="18" y="106" width="271.1" height="19.5" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="24" y="117.5" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">[1] bit 7: Event flag (0=control opcode, 1=note/rest) (flag)</text>
+</svg>
+</div>
+<figcaption><strong>Figure 11.1:</strong> Bank 3 music stream command byte</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Byte range / opcode</th><th>Constant</th><th>Parameters</th><th>Semantics</th></tr>
+</thead>
+<tbody>
+<tr><td><code>$80</code></td><td><code>rest</code></td><td>duration (unless fixed)</td><td>Silence channel for duration ticks</td></tr>
+<tr><td><code>$81</code>–<code>$BC</code></td><td><code>note C_2..B_6</code></td><td>duration (unless fixed)</td><td>60-note 12-TET NTSC period lookup in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L4"><code>note_periods</code></a> (<code>$BD..$C0</code> are 4 unused zero words)</td></tr>
+<tr><td><code>$C1</code>–<code>$D0</code></td><td><code>noise 0..15</code></td><td>duration (unless fixed)</td><td>Direct 4-bit APU noise period reload (<code>$400E</code>)</td></tr>
+<tr><td><code>$00</code>, <code>$01</code></td><td><code>SEQ_END</code>, <code>SEQ_JUMP</code></td><td>none / 2 B addr</td><td>Halt voice or unconditional stream jump (loops)</td></tr>
+<tr><td><code>$04</code></td><td><code>SEQ_PATCH</code></td><td>3 B APU regs</td><td>Reload duty/envelope, sweep, and timer control registers</td></tr>
+<tr><td><code>$05</code>, <code>$06</code></td><td><code>SEQ_REPEAT</code>, <code>SEQ_RETURN</code></td><td>1 B count + 2 B addr / none</td><td>1-level subroutine call with repeat counter (<code>VoiceReturn</code>)</td></tr>
+<tr><td><code>$07</code>, <code>$08</code></td><td><code>SEQ_SHORT_MODE</code>, <code>SEQ_LONG_MODE</code></td><td>1 B fixed dur / none</td><td>Switch between implicit fixed note length and explicit per-note duration bytes</td></tr>
+<tr><td><code>$0A</code>–<code>$0F</code></td><td><code>SEQ_VIBRATO</code>, bends, <code>SEQ_VOLUME</code>, <code>SEQ_FADE</code></td><td>1–3 B</td><td>Periodic pitch vibrato, upward/downward pitch slides, volume reload, and envelope decay</td></tr>
+<tr><td><code>$12</code></td><td><code>SEQ_ACCELERATE</code></td><td>none</td><td>Increments <code>zp_tempo_increment</code> (<code>$BA</code>) by <code>TEMPO_STEP</code> (<code>+10</code>), wrapping to <code>TEMPO_WRAP</code> (<code>$66</code>) on carry (Silly Race tempo ramp)</td></tr>
+<tr><td><code>$02</code>, <code>$03</code>, <code>$09</code>, <code>$10</code>, <code>$11</code></td><td><code>SEQ_FX_EVEN</code>, <code>SEQ_YIELD</code>, <code>SEQ_APU_PRESET</code>, <code>SEQ_TREMOLO</code>, <code>SEQ_MOD_OFF</code></td><td>0–2 B</td><td><strong>Unused in all 10 retail songs</strong> (valid handlers in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L701"><code>sequence_handlers</code></a>, leaving <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L751"><code>apu_presets</code></a> unreached)</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="sound-effect-frame-format-srcbank3audio_tabless">Sound effect frame format (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s"><code>src/bank3/audio_tables.s</code></a>)</h3>
+<p>All 10 sound effects (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L116"><code>sfx_impact_light</code></a> through <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L20"><code>sfx_transfer</code></a>, plus <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L74"><code>sfx_mute</code></a>) begin with a 3-byte <code>sfx_header</code> configuring channel flags, sweep, and initial volume, followed by variable-length <code>(volume4, period11)</code> <code>sfx_frame</code> records terminated by <code>SFX_END_MARK</code> (<code>$00</code>).</p>
+<h2 id="silly-race-accelerating-tempo-and-pal-33-phase-accumulator">Silly Race accelerating tempo and PAL <code>#$33</code> phase accumulator</h2>
+<p>Two independent fractional accumulators pace playback in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a>:</p>
+<ol>
+<li><strong>Silly Race tempo ramp (USA &amp; Europe):</strong> when <code>zp_track_index == SILLY_ROW_END</code> (<code>$28</code>), <code>audio_engine.s</code> adds <code>zp_tempo_increment</code> (<code>$BA</code>) into <code>zp_tempo_fraction</code> (<code>$B9</code>) instead of using a static integer divider from <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L135"><code>song_dividers</code></a>. Each loop of the Silly theme executes <code>SEQ_ACCELERATE</code> (<code>$12</code>), adding <code>+10</code> to <code>zp_tempo_increment</code> so the song gradually accelerates until carry wraps <code>zp_tempo_increment</code> back to <code>$66</code>.</li>
+<li><strong>Europe PAL 50 Hz -&gt; 59.96 Hz tempo compensation:</strong> rather than editing any song sequence or <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L135"><code>song_dividers</code></a>, Europe inserts 15 bytes at the head of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L526"><code>audio_tick</code></a> (<code>$A5A9</code>–<code>$A5B7</code>): after calling <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> once and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L542"><code>audio_step_slots</code></a> once, it adds <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code> = <code>51</code>) to <code>ram_pal_audio_phase</code> (<code>$0560</code>) and branches on Carry (<code>bcs audio_step_slots</code>) for a second sequencer tick.</li>
+</ol>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">pal_rate:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="f_eff = 50.007 * (256 + 51) / 256 = 59.969"><mrow><mrow><msub><mi>f</mi><mi>eff</mi></msub><mo>=</mo><mfrac><mrow><mn>50.007</mn><mo>·</mo><mrow><mo>(</mo><mrow><mn>256</mn><mo>+</mo><mn>51</mn></mrow><mo>)</mo></mrow></mrow><mn>256</mn></mfrac></mrow><mo>=</mo><mn>59.969</mn></mrow></math></div>
+<div class="math-row"><span class="math-label">pitch_ratio:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="r_pitch = 1662607 / 1789773 = 0.92895"><mrow><mrow><msub><mi>r</mi><mi>pitch</mi></msub><mo>=</mo><mfrac><mn>1662607</mn><mn>1789773</mn></mfrac></mrow><mo>=</mo><mn>0.92895</mn></mrow></math></div>
+</div>
+<p>Because <code>gcd(51, 256) = 1</code>, <code>ram_pal_audio_phase</code> cycles cleanly across all 256 residues (50 double-step intervals of 5 frames plus 1 interval of 6 frames, <code>50 * 5 + 6 = 256</code>), matching NTSC&#39;s 60.0988 Hz tempo within <code>0.23%</code>. Because <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L4"><code>note_periods</code></a> is byte-identical between USA and Europe while the PAL 2A07 CPU clock is <code>7.1%</code> slower (<code>1.662607</code> vs. <code>1.789773</code> MHz), European music plays at authentic NTSC tempo but <code>~1.28</code> semitones flatter in pitch.</p>
+<aside class="latex-remark remark-remark" aria-label="Remark">
+<p><span class="thm-head">Remark.</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L141"><code>song_channels</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s"><code>src/bank3/audio_tables.s</code></a>) contains 11 four-word rows: 10 populated songs plus an all-zero null row at <code>SONG_8</code> (index 8, paired with <code>song_dividers[8] = 2</code>).</p>
+</aside>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a>, <code>audio_init</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L526"><code>audio_tick</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L542"><code>audio_step_slots</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L701"><code>sequence_handlers</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L135"><code>song_dividers</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L751"><code>apu_presets</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s"><code>src/bank3/audio_tables.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L4"><code>note_periods</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L141"><code>song_channels</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L74"><code>sfx_mute</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/music_sequences.s"><code>src/bank3/music_sequences.s</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/music_macros.inc"><code>include/music_macros.inc</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--ppu-assets-and-overlays.html">&larr; 10. PPU asset pipelines, CHR-RAM codecs, and nametable overlays</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--results-particles-and-high-rollers.html">12. Course completion, Victory particles, and High Rollers ranking &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

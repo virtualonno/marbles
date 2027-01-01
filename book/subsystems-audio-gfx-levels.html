@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Madness: static resource and driver map | Marble Madness Technical Reference</title>
+<meta name="description" content="Sources: the two authenticated cartridge images only (digests and alignment in regional map). Hex CPU addresses, inclusive ranges; USA unless paired USA/EU.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/subsystems-audio-gfx-levels.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/subsystems-audio-gfx-levels.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Marble Madness: static resource and driver map | Marble Madness Technical Reference">
+<meta property="og:description" content="Sources: the two authenticated cartridge images only (digests and alignment in regional map). Hex CPU addresses, inclusive ranges; USA unless paired USA/EU.">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marble Madness: static resource and driver map | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Sources: the two authenticated cartridge images only (digests and alignment in regional map). Hex CPU addresses, inclusive ranges; USA unless paired USA/EU.">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Marble Madness: static resource and driver map","description":"Sources: the two authenticated cartridge images only (digests and alignment in regional map). Hex CPU addresses, inclusive ranges; USA unless paired USA/EU.","url":"https://virtualonno.github.io/marbles/book/subsystems-audio-gfx-levels.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Marble Madness: static resource and driver map","item":"https://virtualonno.github.io/marbles/book/subsystems-audio-gfx-levels.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix H. Marble Madness: static resource and driver map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix H</p>
+<h1 id="marble-madness-static-resource-and-driver-map">Marble Madness: static resource and driver map</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;H.&quot;;">
+<p>Sources: the two authenticated cartridge images only (digests and alignment in <a href="usa-vs-europe.html">regional map</a>). Hex CPU addresses, inclusive ranges; USA unless paired USA/EU. Sizes and counts decimal; X, Y, IDs, raw bytes and PPU addresses hex. <code>bank:address</code> maps to file offset <code>16 + bank*32768 + address-$8000</code>. Words little-endian except explicit high/low PPU writes. Labels describe observable use, not recovered source names.</p>
+<h2 id="1-graphics-and-screen-building">1. Graphics and screen building</h2>
+<p>The header declares eight 16 KiB PRG units, no CHR units, and CHR RAM shift 7 (<code>64 &lt;&lt; 7</code> = 8192). The game clears it at 0:FF41. There is <strong>no universal unpacker</strong>. In particular, do not decode a row containing FF with the CHR codec. This is a directory-driven inventory: aliases, overreads and shared suffixes are intentional in the tables below, not disjoint allocation claims.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 776 787.5" width="776" height="787.5" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<rect x="256.7" y="25.5" width="463" height="326" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="262.7" y="18" width="219.7" height="17" fill="#ffffff" stroke="none"/>
+<text x="266.7" y="29" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="266.7">PRG-ROM graphics and screen sources</tspan></text>
+<rect x="132" y="383.5" width="432.5" height="200" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="138" y="376" width="129.4" height="17" fill="#ffffff" stroke="none"/>
+<text x="142" y="387" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="142">WRAM staging buffers</tspan></text>
+<rect x="295.1" y="615.5" width="386.4" height="158" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="301.1" y="608" width="152.9" height="17" fill="#ffffff" stroke="none"/>
+<text x="305.1" y="619" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="305.1">PPU VRAM ($0000-$3F1F)</tspan></text>
+<path d="M 378.6 85.5 C 378.6 91.5 126 91.5 126 97.5 L 126 569.5 C 126 607.5 456.9 607.5 456.9 645.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 488.2 85.5 C 488.2 91.5 725.8 91.5 725.8 97.5 L 725.8 675.5 C 725.8 681.5 507.9 681.5 507.9 687.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 597.9 85.5 C 597.9 91.5 739.8 91.5 739.8 97.5 L 739.8 717.5 C 739.8 723.5 601.6 723.5 601.6 729.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 488.2 127.5 C 488.2 133.5 753.8 133.5 753.8 139.5 L 753.8 569.5 C 753.8 607.5 519.6 607.5 519.6 645.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 350.3 169.5 C 350.3 175.5 733.6 175.5 733.6 181.5 L 733.6 569.5 C 733.6 607.5 582.2 607.5 582.2 645.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 626.2 169.5 C 626.2 175.5 747.6 175.5 747.6 181.5 L 747.6 675.5 C 747.6 681.5 547.3 681.5 547.3 687.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 372.1 225.5 C 372.1 231.5 316.5 231.5 316.5 237.5 L 316.5 337.5 C 316.5 375.5 250 375.5 250 413.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 250 443.5 C 250 449.5 98 449.5 98 455.5 L 98 569.5 C 98 607.5 394.3 607.5 394.3 645.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 604.3 225.5 C 604.3 231.5 288.5 231.5 288.5 237.5 L 288.5 337.5 C 288.5 375.5 348.2 375.5 348.2 413.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 348.2 443.5 C 348.2 449.5 70 449.5 70 455.5 L 70 675.5 C 70 681.5 389.8 681.5 389.8 687.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 402.7 281.5 C 402.7 287.5 94.2 287.5 94.2 293.5 L 94.2 485.5 C 94.2 491.5 348.2 491.5 348.2 497.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 348.2 527.5 C 348.2 533.5 77.9 533.5 77.9 539.5 L 77.9 675.5 C 77.9 681.5 429.2 681.5 429.2 687.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 573.8 281.5 C 573.8 287.5 727.1 287.5 727.1 293.5 L 727.1 675.5 C 727.1 681.5 586.6 681.5 586.6 687.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 348.2 569.5 C 348.2 607.5 221.4 607.5 221.4 645.5 L 221.4 675.5 C 221.4 681.5 468.6 681.5 468.6 687.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 401.4 337.5 C 401.4 375.5 607.7 375.5 607.7 413.5 L 607.7 443.5 C 607.7 449.5 348.2 449.5 348.2 455.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 348.2 485.5 C 348.2 491.5 14 491.5 14 497.5 L 14 717.5 C 14 723.5 374.8 723.5 374.8 729.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 575.1 337.5 C 575.1 375.5 446.5 375.5 446.5 413.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 446.5 443.5 C 446.5 449.5 762 449.5 762 455.5 L 762 717.5 C 762 723.5 488.2 723.5 488.2 729.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="316.9" y="55.5" width="342.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="74.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">Bank 3 upload_ppu_block (25 descriptors: 20 RLE + 5 raw)</tspan></text>
+<rect x="288.5" y="97.5" width="399.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="116.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">Bank 3 upload_course_patterns (6 sparse tile streams, 1,091 records)</tspan></text>
+<rect x="272.7" y="139.5" width="431" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="158.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">Bank 2 upload_chr_mode_zero/ff/one (36 USA / 37 EU 1-bpp + ASCII dict)</tspan></text>
+<rect x="306.8" y="181.5" width="362.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="199.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">Bank 0 runtime VBlank: nmi_pattern_step (211 transfers),</tspan><tspan x="488.2" dy="15">unpack_actor_patterns (80 B), upload_animated_planes (96 B)</tspan></text>
+<rect x="354.5" y="237.5" width="267.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="255.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">Bank 1 build_marble_patterns + $0700/$0728</tspan><tspan x="488.2" dy="15">mask kernel + upload_pattern_1840</tspan></text>
+<rect x="352.5" y="293.5" width="271.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="311.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">Bank 2 screens/scroll_decoder + Bank 0</tspan><tspan x="488.2" dy="15">drain_rectangle_stack (101 dynamic NT rects)</tspan></text>
+<rect x="194.8" y="413.5" width="306.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="348.2" y="432.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="348.2">$0110 ram_pattern_buffer and $0100 stack rect queue</tspan></text>
+<rect x="186.2" y="455.5" width="324" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="348.2" y="474.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="348.2">$0310 ram_scroll_row (32 B) and $0330 attributes (8 B)</tspan></text>
+<rect x="148" y="497.5" width="400.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="348.2" y="516.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="348.2">$066F ram_marble_chr (64 B) and $06AF ram_marble_aux_chr (32 B)</tspan></text>
+<rect x="183.9" y="539.5" width="328.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="348.2" y="558.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="348.2">$0300 ram_hud_tile (16 B from Bank 3 build_hud_digits)</tspan></text>
+<rect x="341.4" y="645.5" width="293.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="664.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">$0000-$0FFF BG pattern table (4 KiB CHR-RAM)</tspan></text>
+<rect x="334.5" y="687.5" width="307.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="706.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">$1000-$1FFF Sprite pattern table (4 KiB CHR-RAM)</tspan></text>
+<rect x="311.1" y="729.5" width="354.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="488.2" y="748.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="488.2">$2000-$23FF Single-screen CIRAM nametables + attributes</tspan></text>
+</svg>
+</div>
+</figure>
+<p><strong>Counting rule.</strong> Pattern/patch inventory: 25 non-null five-byte records in bank 3 (20 run-coded and five raw, one of the former targets NT), six sparse lists (1,091 tile writes), 36/37 bank 2 one-bit descriptors, 211 bank 0 scroll transfers and 15 distinct object stream starts: <strong>293 USA / 294 EU</strong> entries by this convention, not that many disjoint assets. Separate from those counts: marble/mask frames, HUD updates, 101 NT rectangle references, 53/56 screen commands and six course maps.</p>
+<h3 id="ppudata-write-inventory">PPUDATA write inventory</h3>
+<p>Scanned all four PRGs for absolute store operands <code>07 20</code> and checked the surrounding instructions. Same <strong>132</strong> sites per build: 112 + 4 + 9 + 7. These are opcode PCs, not the addresses of the operands. <code>a..b/n</code> = inclusive progression by n bytes. Reads for skips and buffered reads are not writes. The following tables trace their sources; no indirect MMIO writes are assumed.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>B</th><th>USA</th><th>EU</th><th>source / role</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>8051</td><td>8052</td><td>overlay attribute prefix ($53),Y</td></tr>
+<tr><td>0</td><td>80A9</td><td>80AA</td><td>clear first 32 NT bytes</td></tr>
+<tr><td>0</td><td>8123, 8148, 8179, 817E</td><td>811C, 8141, 8177, 817C</td><td>overlay tiles, zero spans and fixed $3F0E colors</td></tr>
+<tr><td>0</td><td>81C4</td><td>81C2</td><td>copy PPU row via $0310/$05D1 to other single screen</td></tr>
+<tr><td>0</td><td>81E8..81F4/6</td><td>81E6..81F2/6</td><td>$3F0D triplet from FAA2/A8/AE + course</td></tr>
+<tr><td>0</td><td>82F2, 82FA..830C/9, 8316, 831B, 8331, 8338, 833B</td><td>82E6, 82EE..8300/9, 830A, 830F, 8325, 832C, 832F</td><td>ranking digits and names from $060C, then 3:AA81</td></tr>
+<tr><td>0</td><td>9072</td><td>8FFA</td><td>append player digit to name prompt</td></tr>
+<tr><td>0</td><td>908B, 90A7</td><td>9013, 902F</td><td>$066F cursor → $1F80, $0600 names → $22ED</td></tr>
+<tr><td>0</td><td>9275, 927B</td><td>9200, 9206</td><td>ranking palette animation F820/F818</td></tr>
+<tr><td>0</td><td>938D</td><td>9319</td><td>seed $1C00 and $1C08 with E0</td></tr>
+<tr><td>0</td><td>99B2..99DC/6</td><td>9944..996E/6</td><td>3:9D8D planes from $0110</td></tr>
+<tr><td>0</td><td>9A28..9A3A/6</td><td>99BA..99CC/6</td><td>($66),Y → $65:$64</td></tr>
+<tr><td>0</td><td>9A59..9A81/4</td><td>9A21..9A49/4</td><td>PLA stack rectangle rows</td></tr>
+<tr><td>0</td><td>C53A..C54F/7</td><td>C519..C52E/7</td><td>scroll patch, $0110</td></tr>
+<tr><td>0</td><td>C57B..C585/5, C594..C59E/5, C5B0..C5BA/5, C5C9..C5D3/5</td><td>C55A..C564/5, C573..C57D/5, C58F..C599/5, C5A8..C5B2/5</td><td>immediate palette triplets, see below</td></tr>
+<tr><td>0</td><td>F5A6, F5C9, F5CE, F5DA, F5E7, F5EF</td><td>F592, F5B5, F5BA, F5C6, F5D3, F5DB</td><td>results decimal tiles / F605 suffix / blanks</td></tr>
+<tr><td>0</td><td>F622, F639</td><td>F60E, F625</td><td>two seven-byte results fields $0100/0107</td></tr>
+<tr><td>0</td><td>F833</td><td>F81F</td><td>palette F818 indexed by 92A6 + base</td></tr>
+<tr><td>0</td><td>FA43, FA7A</td><td>FA3C, FA73</td><td>mark NT cell FF and patch tile at $0FF0</td></tr>
+<tr><td>0</td><td>FA9A</td><td>FA93</td><td>palette FAB4,Y</td></tr>
+<tr><td>0</td><td>FC00</td><td>FBF3</td><td>clear 1024 bytes at $2000</td></tr>
+<tr><td>0</td><td>FCC2</td><td>FCC5</td><td>restore NT cell from $3B</td></tr>
+<tr><td>0</td><td>FD34..FD5E/6</td><td>FD3D..FD67/6</td><td>marble $066F → $1Fxx</td></tr>
+<tr><td>0</td><td>FD7A..FDA4/6</td><td>FD83..FDAD/6</td><td>$06AF → $18xx</td></tr>
+<tr><td>0</td><td>FDBF..FDE9/6, FE02</td><td>FDC8..FDF2/6, FE0B</td><td>reverse $0310 row, then $0330 attributes</td></tr>
+<tr><td>0</td><td>FF0C..FF36/6</td><td>FF32..FF5C/6</td><td>HUD digits $0300 → $1Cxx</td></tr>
+<tr><td>0</td><td>FF4F</td><td>FF75</td><td>clear pattern RAM</td></tr>
+<tr><td>1</td><td>DD50..DD62/6</td><td>DD48..DD5A/6</td><td>64 raw bytes via ($26),Y → $1840</td></tr>
+<tr><td>2</td><td>B75F, B76F, B799</td><td>B768, B778, B7A2</td><td>text, raw, count/value NT</td></tr>
+<tr><td>2</td><td>BBCC, BBEC..BC16/14, BC42</td><td>BBE2, BC02..BC2C/14, BC58</td><td>mono bitmap planes / glyph lists</td></tr>
+<tr><td>3</td><td>8D0A</td><td>8D13</td><td>raw tiles</td></tr>
+<tr><td>3</td><td>9B76, 9B9A</td><td>9B7F, 9BA3</td><td>literal and run</td></tr>
+<tr><td>3</td><td>AAAD, AABD, AACC</td><td>AAB6, AAC6, AAD5</td><td>score digits and separator</td></tr>
+<tr><td>3</td><td>D8E4</td><td>D8ED</td><td>sparse course tiles</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-3-five-byte-directory-and-two-run-readers">Bank 3: five-byte directory and two run readers</h3>
+<p><code>8000→8CDC / 8014→8CE5</code>, directory <code>8D23–8DA4 / 8D2C–8DAD</code>. X is already <strong>five times</strong> the index. <code>src.lo,src.hi,dest.hi|flags,dest.lo,count16</code>. Bit 7 of the third byte selects runs (9B68/9B71); otherwise copy 16 bytes at a time (8D06). X=78 skips address setup; 2:B6DE supplies the address. X=73 is five zeroes, not a valid zero-length command. 0:92CB–938D loads common, then course-dependent, then HUD assets. Later writes overwrite parts of earlier ones.</p>
+<p>Verification decoder, with <code>b</code> indexed by CPU address (prefix the bank with 32768 zero bytes). The fixed reader stops <strong>during</strong> the last run if necessary. At 9BA6 the count continues across a 16-byte boundary. 0:F4C7 uses the same token interpretation into RAM with a different output counter.</p>
+<pre class="listing"><code class="language-python">def runs(b,p,limit=None):
+    out = bytearray()
+    while True:
+        v = b[p]; p += 1
+        n = 1
+        if v in (0,255):
+            n = b[p] or 256; p += 1
+        for _ in range(n):
+            if limit is None and len(out)%17 == 0 and not v:
+                return p,out
+            out.append(v)
+            if len(out)==limit: return p,out
+</code></pre>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>X</th><th>USA</th><th>EU</th><th>in</th><th>out</th><th>PPU</th><th>mode / use</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>C9AA–D6C6</td><td>C9B3–D6CF</td><td>3357</td><td>4080</td><td>0010</td><td>R common course BG</td></tr>
+<tr><td>05</td><td>A0C7–A2EC</td><td>A0D0–A2F5</td><td>550</td><td>768</td><td>1010</td><td>R Practice OBJ</td></tr>
+<tr><td>0A</td><td>AD60–AFDF</td><td>AD69–AFE8</td><td>640</td><td>640</td><td>1D00</td><td>raw HUD time digits</td></tr>
+<tr><td>0F</td><td>BBE4–BC93</td><td>BBED–BC9C</td><td>176</td><td>176</td><td>1C10</td><td>raw HUD/common</td></tr>
+<tr><td>14</td><td>92D2–95C0</td><td>92DB–95C9</td><td>751</td><td>848</td><td>1200</td><td>R Aerial extra</td></tr>
+<tr><td>19</td><td>A1B2–A2CF</td><td>A1BB–A2D8</td><td>286</td><td>288</td><td>1930</td><td>R common OBJ</td></tr>
+<tr><td>1E</td><td>D6B6–D7C9</td><td>D6BF–D7D2</td><td>276</td><td>304</td><td>1690</td><td>R common OBJ</td></tr>
+<tr><td>23</td><td>99E6–9B67</td><td>99EF–9B70</td><td>386</td><td>496</td><td>1200</td><td>R Intermediate/Ultimate extra</td></tr>
+<tr><td>28</td><td>D7CA–D87E</td><td>D7D3–D887</td><td>181</td><td>208</td><td>13F0</td><td>R Beginner/Intermediate/Ultimate extra</td></tr>
+<tr><td>2D</td><td>9984–99E5</td><td>998D–99EE</td><td>98</td><td>112</td><td>1610</td><td>R common OBJ</td></tr>
+<tr><td>32</td><td>8E65–8EA4</td><td>8E6E–8EAD</td><td>64</td><td>64</td><td>1610</td><td>raw Ultimate extra</td></tr>
+<tr><td>37</td><td>9974–9983</td><td>997D–998C</td><td>16</td><td>16</td><td>0990</td><td>raw UI</td></tr>
+<tr><td>3C</td><td>990E–9926</td><td>9917–992F</td><td>25</td><td>48</td><td>1A70</td><td>R HUD</td></tr>
+<tr><td>41</td><td>9927–9943</td><td>9930–994C</td><td>29</td><td>48</td><td>1AF0</td><td>R HUD</td></tr>
+<tr><td>46</td><td>9944–9958</td><td>994D–9961</td><td>21</td><td>32</td><td>1B50</td><td>R HUD</td></tr>
+<tr><td>4B</td><td>9959–9973</td><td>9962–997C</td><td>27</td><td>48</td><td>1BC0</td><td>R HUD</td></tr>
+<tr><td>50</td><td>9862–990D</td><td>986B–9916</td><td>172</td><td>192</td><td>1200</td><td>R Practice extra</td></tr>
+<tr><td>55</td><td>96A2–96E5</td><td>96AB–96EE</td><td>68</td><td>128</td><td>14C0</td><td>R Beginner extra</td></tr>
+<tr><td>5A</td><td>96E6–9861</td><td>96EF–986A</td><td>380</td><td>496</td><td>1010</td><td>R Beginner</td></tr>
+<tr><td>5F</td><td>964B–97A4</td><td>9654–97AD</td><td>346</td><td>496</td><td>1010</td><td>R Intermediate</td></tr>
+<tr><td>64</td><td>949C–964A</td><td>94A5–9653</td><td>431</td><td>496</td><td>1010</td><td>R Aerial</td></tr>
+<tr><td>69</td><td>9035–92D1</td><td>903E–92DA</td><td>669</td><td>752</td><td>11F0</td><td>R Silly</td></tr>
+<tr><td>6E</td><td>8EEC–903A</td><td>8EF5–9043</td><td>335</td><td>512</td><td>1010</td><td>R Ultimate</td></tr>
+<tr><td>78</td><td>8E95–8EEB</td><td>8E9E–8EF4</td><td>87</td><td>320</td><td>caller</td><td>R logo NT</td></tr>
+<tr><td>7D</td><td>8DA5–8E64</td><td>8DAE–8E6D</td><td>192</td><td>192</td><td>1F00</td><td>raw results</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>course</th><th>USA</th><th>EU</th><th>in</th><th>tile records</th><th>out</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>FF15–FF16</td><td>FF1E–FF1F</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><td>1</td><td>F460–FF16</td><td>F469–FF1F</td><td>2743</td><td>181</td><td>2896</td></tr>
+<tr><td>2</td><td>E5CA–F45F</td><td>E5D3–F468</td><td>3734</td><td>238</td><td>3808</td></tr>
+<tr><td>3</td><td>AFE0–BBE3</td><td>AFE9–BBEC</td><td>3076</td><td>208</td><td>3328</td></tr>
+<tr><td>4</td><td>BC94–C9A9</td><td>BC9D–C9B2</td><td>3350</td><td>233</td><td>3728</td></tr>
+<tr><td>5</td><td>D935–E5C9</td><td>D93E–E5D2</td><td>3221</td><td>231</td><td>3696</td></tr>
+</tbody>
+</table>
+</div>
+<p>The second table uses <code>800C→D87F / 8020→D888</code>, <code>D929 / D932</code> indexed by twice $34. First copy 32 bytes at D909/D912 to $0760 (OAM template used at ABE8). Decode without a limit. Each record is <strong>nonzero tile number followed by 16 planar bytes</strong>, not a contiguous page; D8DC sets PPUADDR to <code>number &lt;&lt; 4</code>. The sparse reader also executes DEX when a literal finishes a record; X is reused as the run counter. Replaying this extra decrement gives the same six endpoints. Do not treat it as a stable tile count. A zero in the index slot returns through D906. Practice points at the trailing <code>00 00</code> of Beginner. All six streams agree after relocation; within each no nonzero ID repeats. For example D935 starts <code>01 FB FD FE…</code>, not a page length. Ultimate includes tile FF.</p>
+<p>Checks / traps:</p>
+<ul>
+<li>00 begins with 255 tiles, not 256; its consumed tail overlaps 1E. Descriptor offset <code>X = 05</code> (source label <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L5"><code>ppu_block_01</code></a>, distinct from <code>X = 19</code> / label <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L62"><code>ppu_block_05</code></a>) genuinely reads <code>235 + 286 + 29 = 550</code> bytes through <code>A2EC</code> into <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a> (<code>48 × 16 = 768</code> output bytes at PPU <code>$1010</code>–<code>$130F</code>; final bytes <code>… D3 CA 30 0A CA 30 0A CA 30 0A 4C 70 A3 60 4C</code>, EU <code>D1</code> and <code>79</code> instead of <code>D3</code> and <code>70</code>, with PPU <code>$130C</code> receiving the relocated <code>JMP</code> low operand <code>$70</code>/<code>$79</code>). Don&#39;t allocate those bytes twice. 6E and 78 would give 521 and 380 bytes if the last token were not clipped. 78 starts <code>27 28 00 18 29 2A …</code>; it writes ten rows, <strong>not</strong> the nominal 15×9 in the bank 2 descriptors.</li>
+<li>A tile pixel at <code>(x,y)</code> is <code>((t[y]&gt;&gt;(7-x))&amp;1) | (((t[8+y]&gt;&gt;(7-x))&amp;1)&lt;&lt;1)</code>. Raw 2:BE51 is <code>00 7C C6 C6 FE C6 C6 C6</code>: A has a blank top, five set pixels on row 1 and seven across row 4. In bank 2 mode 00 plane 1 is zero, in mode 01 both planes match. The text check below decodes the title overlays using the generated glyph indices.</li>
+</ul>
+<h3 id="bank-2-one-bit-sources">Bank 2: one-bit sources</h3>
+<p><code>8015/18/1B</code> enter BB95/98/9B (EU <code>8029/2C/2F</code> → BBAB/AE/B1). BIT-absolute skips embedded LDA immediates: modes 00/FF/01 = bits then zeros, zeros then bits, duplicate bits. Directory BC7B–BD2E / BC91–BD49, same five fields but no high-bit flag. Read 8 bytes per tile, EOR $14 (initialized zero). In <strong>FF only</strong>, offsets 05,14,19,1E,23,28,A5 are NUL-ended ASCII dictionaries, not glyph rasters. BC2F indexes <code>BE49+8*(ch-$40)</code> modulo 256 in X, ignoring count; after Y reset destination to $14E0, K to $1840, T with negative descriptor offset to $1800. Even the terminator gets eight preceding zero writes. Input sizes for these refer to the index stream, not the shared glyphs. EU adds the diagonal stroke <code>03 06 0C 18 30 60 C0 00</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>X</th><th>USA</th><th>EU</th><th>in</th><th>out</th><th>PPU</th><th>source</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>BE49–BF20</td><td>BE6C–BF43</td><td>216</td><td>432</td><td>1A50</td><td>bits</td></tr>
+<tr><td>05</td><td>BDF3–BDFA</td><td>BE16–BE1D</td><td>8</td><td>120</td><td>18C0</td><td><code>PRACTIE</code></td></tr>
+<tr><td>0A</td><td>BE29–BE48</td><td>BE4C–BE6B</td><td>32</td><td>64</td><td>17C0</td><td>bits</td></tr>
+<tr><td>0F</td><td>BE51–BFB0</td><td>BE74–BFD3</td><td>352</td><td>704</td><td>0010</td><td>bits</td></tr>
+<tr><td>14</td><td>BDFB–BE01</td><td>BE1E–BE24</td><td>7</td><td>104</td><td>18D0</td><td><code>BEGINR</code></td></tr>
+<tr><td>19</td><td>BE02–BE0A</td><td>BE25–BE2D</td><td>9</td><td>136</td><td>18B0</td><td><code>INTERMDA</code></td></tr>
+<tr><td>1E</td><td>BE0B–BE10</td><td>BE2E–BE33</td><td>6</td><td>88</td><td>18E0</td><td><code>AERIL</code></td></tr>
+<tr><td>23</td><td>BE11–BE20</td><td>BE34–BE43</td><td>16</td><td>248</td><td>18F0</td><td><code>SILYEVRTHNGKOUW</code></td></tr>
+<tr><td>28</td><td>BE21–BE28</td><td>BE44–BE4B</td><td>8</td><td>120</td><td>18C0</td><td><code>ULTIMAE</code></td></tr>
+<tr><td>2D</td><td>BDDF–BDE6</td><td>BE02–BE09</td><td>8</td><td>16</td><td>1680</td><td>bits</td></tr>
+<tr><td>32</td><td>BD87–BDDE</td><td>BDAA–BE01</td><td>88</td><td>176</td><td>1560</td><td>bits</td></tr>
+<tr><td>37</td><td>BD77–BD86</td><td>BD9A–BDA9</td><td>16</td><td>32</td><td>0970</td><td>bits</td></tr>
+<tr><td>3C</td><td>BE61–BE68</td><td>BE84–BE8B</td><td>8</td><td>16</td><td>1BF0</td><td>bits</td></tr>
+<tr><td>41</td><td>BD6F–BD76</td><td>BD8A–BD91</td><td>8</td><td>16</td><td>01A0</td><td>bits</td></tr>
+<tr><td>46</td><td>BD67–BD6E</td><td>BD82–BD89</td><td>8</td><td>16</td><td>0180</td><td>bits</td></tr>
+<tr><td>4B</td><td>BD37–BD4E</td><td>BD52–BD69</td><td>24</td><td>48</td><td>1900</td><td>bits</td></tr>
+<tr><td>50</td><td>BD4F–BD66</td><td>BD6A–BD81</td><td>24</td><td>48</td><td>18D0</td><td>bits</td></tr>
+<tr><td>55</td><td>BD57–BD5E</td><td>BD72–BD79</td><td>8</td><td>16</td><td>00A0</td><td>bits</td></tr>
+<tr><td>5A</td><td>BE49–BE50</td><td>BE6C–BE73</td><td>8</td><td>16</td><td>00B0</td><td>bits</td></tr>
+<tr><td>5F</td><td>BF21–BF38</td><td>BF44–BF5B</td><td>24</td><td>48</td><td>1200</td><td>bits</td></tr>
+<tr><td>64</td><td>BE51–BE58</td><td>BE74–BE7B</td><td>8</td><td>16</td><td>1A60</td><td>bits</td></tr>
+<tr><td>69</td><td>BE71–BE88</td><td>BE94–BEAB</td><td>24</td><td>48</td><td>1AA0</td><td>bits</td></tr>
+<tr><td>6E</td><td>BE89–BE98</td><td>BEAC–BEBB</td><td>16</td><td>32</td><td>1AD0</td><td>bits</td></tr>
+<tr><td>73</td><td>BEB1–BEC8</td><td>BED4–BEEB</td><td>24</td><td>48</td><td>1B20</td><td>bits</td></tr>
+<tr><td>78</td><td>BED9–BEF0</td><td>BEFC–BF13</td><td>24</td><td>48</td><td>1B70</td><td>bits</td></tr>
+<tr><td>7D</td><td>BEF1–BF00</td><td>BF14–BF23</td><td>16</td><td>32</td><td>1BA0</td><td>bits</td></tr>
+<tr><td>82</td><td>BFB9–C1C0</td><td>BFDC–C1E3</td><td>520</td><td>1040</td><td>0270</td><td>bits</td></tr>
+<tr><td>87</td><td>BF39–BF50</td><td>BF5C–BF73</td><td>24</td><td>48</td><td>1230</td><td>bits</td></tr>
+<tr><td>8C</td><td>BF51–BF68</td><td>BF74–BF8B</td><td>24</td><td>48</td><td>1260</td><td>bits</td></tr>
+<tr><td>91</td><td>BF69–BF78</td><td>BF8C–BF9B</td><td>16</td><td>32</td><td>1290</td><td>bits</td></tr>
+<tr><td>96</td><td>BF81–BFB8</td><td>BFA4–BFDB</td><td>56</td><td>112</td><td>01E0</td><td>bits</td></tr>
+<tr><td>9B</td><td>BE51–BFB0</td><td>BE74–BFD3</td><td>352</td><td>704</td><td>0680</td><td>bits</td></tr>
+<tr><td>A0</td><td>BE51–BFB0</td><td>BE74–BFD3</td><td>352</td><td>704</td><td>0A00</td><td>bits</td></tr>
+<tr><td>A5</td><td>BDE7–BDF2</td><td>BE0A–BE15</td><td>12</td><td>184</td><td>1F80</td><td><code>WONLASTRCE@</code></td></tr>
+<tr><td>AA</td><td>BDDF–BDE6</td><td>BE02–BE09</td><td>8</td><td>16</td><td>18A0</td><td>bits</td></tr>
+<tr><td>AF</td><td>BD2F–BD36</td><td>BD4A–BD51</td><td>8</td><td>16</td><td>01A0</td><td>bits</td></tr>
+<tr><td>B4</td><td>—</td><td>BD92–BD99</td><td>8</td><td>16</td><td>0110</td><td>EU only</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-2-screens-and-ascii-strings">Bank 2: screens and ASCII strings</h3>
+<p><code>8012→B6EC / 8026→B6F5</code>. Six byte arrays: width, mode|rows, PPU low, PPU high, source low, source high. USA B7A8/B7DD/B812/B847/B87C/B8B1 (53 entries); EU B7B1/B7E9/B821/B859/B891/B8C9 (56). X increments across calls (0:9065). Zero source high delegates to bank 3. $80 text converts one input per tile; $00 raw; $40 uses successive <code>(count,value)</code> pairs to fill <strong>one width</strong>, returning directly at B7A5. Otherwise rows advance the PPU destination by $20. The 9 USA and 10 EU pair streams all sum exactly to width. Strings use dimensions, not NUL; blank means spaces. IDs 26 and 29 etc. contain real alternate-font keys; do not silently fix spelling or punctuation.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>X</th><th>USA source, PPU, in→out</th><th>EU source, PPU, in→out</th><th>kind / stored bytes</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>BB63–BB6E 21CA 12→12</td><td>BB79–BB84 21CA 12→12</td><td><code>HIGH ROLLERS</code></td></tr>
+<tr><td>01</td><td>BB85–BB86 23C0 2→32</td><td>BB9B–BB9C 23C0 2→32</td><td>pairs</td></tr>
+<tr><td>02</td><td>3:78 20B1 87→320</td><td>3:78 20B1 87→320</td><td>logo</td></tr>
+<tr><td>03</td><td>BB5B–BB62 224C 8→8</td><td>BB71–BB78 224C 8→8</td><td><code>1 PLAYER</code></td></tr>
+<tr><td>04</td><td>BB52–BB5A 228C 9→9</td><td>BB68–BB70 228C 9→9</td><td><code>2 PLAYERS</code></td></tr>
+<tr><td>05</td><td>BB46–BB51 23E0 12→32</td><td>BB5C–BB67 23E0 12→32</td><td>pairs</td></tr>
+<tr><td>06</td><td>BB3B–BB45 230B 11→11</td><td>BB51–BB5B 230B 11→11</td><td><code>PRESS START</code></td></tr>
+<tr><td>07</td><td>BB30–BB3A 230B 11→11</td><td>BB46–BB50 230B 11→11</td><td>blank</td></tr>
+<tr><td>08</td><td>BB1E–BB37 2367 26→26</td><td>BB34–BB4D 2367 26→26</td><td><code>  % 1984 TENGEN         </code></td></tr>
+<tr><td>09</td><td>BB18–BB1A 224A 3→3</td><td>BB2E–BB30 224A 3→3</td><td>raw</td></tr>
+<tr><td>0A</td><td>BB1B–BB1D 224A 3→3</td><td>BB31–BB33 224A 3→3</td><td>raw</td></tr>
+<tr><td>0B</td><td>BAF6–BB0F 20C3 26→26</td><td>BB0C–BB25 20C3 26→26</td><td><code>M I L T O N  B R A D L E Y</code></td></tr>
+<tr><td>0C</td><td>BB10–BB17 210C 8→8</td><td>BB26–BB2D 210C 8→8</td><td><code>PRESENTS</code></td></tr>
+<tr><td>0D</td><td>BB6F–BB72 23D0 4→32</td><td>BB85–BB88 23D0 4→32</td><td>pairs</td></tr>
+<tr><td>0E</td><td>3:78 2151 87→320</td><td>3:78 2151 87→320</td><td>logo</td></tr>
+<tr><td>0F</td><td>BA3F–BA56 2024 24→24</td><td>BA5C–BA73 2024 24→24</td><td><code>  TM X % 1984 TENGEN  </code></td></tr>
+<tr><td>10</td><td>BA57–BA72 2062 28→28</td><td>BA74–BA8F 2062 28→28</td><td><code>DISTRIBUTED UNDER LICENSE BY</code></td></tr>
+<tr><td>11</td><td>BA73–BA88 20C5 22→22</td><td>BA90–BAA5 20C5 22→22</td><td><code>MILTON BRADLEY COMPANY</code></td></tr>
+<tr><td>12</td><td>BA89–BAA4 2142 28→28</td><td>BAA6–BAC1 2142 28→28</td><td><code>A SUBSIDIARY OF HASBRO, INC.</code></td></tr>
+<tr><td>13</td><td>BAA5–BAAF 21CB 11→11</td><td>BAC2–BAD7 21C5 22→22</td><td><code>LICENSED BY</code> → <code>LICENSED BY NINTENDO. </code></td></tr>
+<tr><td>14</td><td>BAC9–BAE3 2263 27→27</td><td>BAD9–BAF3 2263 27→27</td><td><code>PROGRAM AND AUDIO VISUAL BY</code></td></tr>
+<tr><td>15</td><td>BAB1–BAC8 2204 24→24</td><td>BAD7–BAD7 2204 1→1</td><td><code>NINTENDO OF AMERICA INC.</code> → blank</td></tr>
+<tr><td>16</td><td>BAE4–BAF5 22A8 18→18</td><td>BAF4–BB0B 22A5 24→24</td><td><code>RARE COINZIT, INC.</code> → <code>RARE Q RARE COINZIT,INC.</code></td></tr>
+<tr><td>17</td><td>BA2A–BA3E 2086 21→21</td><td>BA47–BA5B 2086 21→21</td><td><code>ENTER THE RANK OF THE</code></td></tr>
+<tr><td>18</td><td>BB63–BB6E 20AB 12→12</td><td>BB79–BB84 20AB 12→12</td><td><code>HIGH ROLLERS</code></td></tr>
+<tr><td>19</td><td>B9C6–B9CC 20AC 7→7</td><td>B9E3–B9E9 20AC 7→7</td><td><code>PLAYER </code></td></tr>
+<tr><td>1A</td><td>B9CD–B9DC 20E8 16→16</td><td>B9EA–B9F9 20E8 16→16</td><td><code>ENTER YOUR NAME.</code></td></tr>
+<tr><td>1B</td><td>B9DD–B9EF 2166 19→19</td><td>B9FA–BA0C 2166 19→19</td><td><code>A  B  C  D  E  F  G</code></td></tr>
+<tr><td>1C</td><td>B9F0–BA02 21C6 19→19</td><td>BA0D–BA1F 21C6 19→19</td><td><code>H  I  J  K  L  M  N</code></td></tr>
+<tr><td>1D</td><td>BA03–BA15 2226 19→19</td><td>BA20–BA32 2226 19→19</td><td><code>O  P  Q  R  S  T  U</code></td></tr>
+<tr><td>1E</td><td>BA16–BA29 2286 20→20</td><td>BA33–BA46 2286 20→20</td><td><code>V  W  X  Y  Z 345678</code></td></tr>
+<tr><td>1F</td><td>B9C0–B9C5 23C8 6→40</td><td>B9DD–B9E2 23C8 6→40</td><td>pairs</td></tr>
+<tr><td>20</td><td>B9BE–B9BF 23C8 2→8</td><td>B9DB–B9DC 23C8 2→8</td><td>pairs</td></tr>
+<tr><td>21</td><td>B9BC–B9BD 23F0 2→8</td><td>B9D9–B9DA 23F0 2→8</td><td>pairs</td></tr>
+<tr><td>22</td><td>B9BC–B9BD 23F0 2→8</td><td>B9D9–B9DA 23F0 2→8</td><td>pairs</td></tr>
+<tr><td>23</td><td>B92A–B938 2068 15→15</td><td>B945–B953 2068 15→15</td><td><code>CONGRATULATIONS</code></td></tr>
+<tr><td>24</td><td>B939–B943 20AB 11→11</td><td>B954–B95E 20AB 11→11</td><td><code>LEFT PLAYER</code></td></tr>
+<tr><td>25</td><td>B944–B94F 20AA 12→12</td><td>B95F–B96A 20AA 12→12</td><td><code>RIGHT PLAYER</code></td></tr>
+<tr><td>26</td><td>B950–B973 20E7 36→36</td><td>B96B–B98E 20E7 36→36</td><td><code>YOU HAVE COMPLETEDTHE ULTIMATE RACEJ</code></td></tr>
+<tr><td>27</td><td>B974–B986 2182 19→19</td><td>B98F–B9A1 2182 19→19</td><td><code>BONUS FOR FINISHING</code></td></tr>
+<tr><td>28</td><td>B987–B995 21C6 15→15</td><td>B9A2–B9B0 21C6 15→15</td><td><code>SEC LEFT X 1000</code></td></tr>
+<tr><td>29</td><td>B996–B9AA 2200 21→21</td><td>B9B1–B9C5 2200 21→21</td><td><code>DIED    TIMES X Z1000</code></td></tr>
+<tr><td>2A</td><td>B9AB–B9AF 2250 5→5</td><td>B9C6–B9CA 2250 5→5</td><td><code>TOTAL</code></td></tr>
+<tr><td>2B</td><td>B910–B929 23C0 26→48</td><td>B92B–B944 23C0 26→48</td><td>pairs</td></tr>
+<tr><td>2C</td><td>B9B0–B9BB 22A9 12→12</td><td>B9CB–B9D6 22A9 12→12</td><td><code>FINAL SCOREK</code></td></tr>
+<tr><td>2D</td><td>B90E–B90F 23E0 2→24</td><td>B929–B92A 23E0 2→24</td><td>pairs</td></tr>
+<tr><td>2E</td><td>BAA5–BABB 2385 23→23</td><td>BAC2–BAD8 23A6 23→23</td><td><code>LICENSED BY NINTENDO OF</code> → <code>LICENSED BY NINTENDO.  </code></td></tr>
+<tr><td>2F</td><td>B8E6–B8F8 20E6 19→19</td><td>B901–B913 20E6 19→19</td><td><code>SELECT CONTROL TYPE</code></td></tr>
+<tr><td>30</td><td>B8F9–B8FF 21ED 7→7</td><td>B914–B91A 21ED 7→7</td><td><code>A   90Z</code></td></tr>
+<tr><td>31</td><td>B900–B906 224D 7→7</td><td>B91B–B921 224D 7→7</td><td><code>B   45Z</code></td></tr>
+<tr><td>32</td><td>B907–B90D 21ED 7→7</td><td>B922–B928 21ED 7→7</td><td>blank</td></tr>
+<tr><td>33</td><td>B907–B90D 224D 7→7</td><td>B922–B928 224D 7→7</td><td>blank</td></tr>
+<tr><td>34</td><td>BABD–BAC8 23AA 12→12</td><td>BAD8–BAD8 23A4 1→1</td><td><code>AMERICA INC.</code> → blank</td></tr>
+<tr><td>35</td><td>—</td><td>BAD9–BAF3 22C3 27→27</td><td><code>PROGRAM AND AUDIO VISUAL BY</code></td></tr>
+<tr><td>36</td><td>—</td><td>BAF4–BB0B 2305 24→24</td><td><code>RARE Q RARE COINZIT,INC.</code></td></tr>
+<tr><td>37</td><td>—</td><td>B9D7–B9D8 23F0 2→8</td><td>pairs</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-0-streamed-chr-and-palette-changes">Bank 0: streamed CHR and palette changes</h3>
+<p>9E40/9E88 compare scroll against <strong>big-endian</strong> thresholds. Course offsets 9EE5/9EEB lead into triples at 9EF1/9F1E (EU subtract $25): <code>scroll.hi,scroll.lo,set</code> with negative set stopping the scroll at equality. A set changes $03 to 08 and loads $96 from C5EB[set]. Decrementing index <code>C5E2[set]+$96</code> selects one of <strong>211</strong> transfers. C5F4/C6C7 = PPU high/low; C79A = output size / 4; C86D/C940 = source low/high (all EU −$21). F49C→F4C7 expands to $0110; C51A writes in fours. End-of-set colors C56F (set 1) write <code>19 27 00</code> to 3F0D and <code>19 2A 0F</code> to 3F15; C5A4 (set 0) writes <code>00 1C 21</code> to 3F15 and <code>1C 2C 21</code> to 3F0D. Set 2 clears $9B/$BB. Source sizes below are unions; output sums descriptor counts. Includes sets whether or not selected in an ordinary run.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>set</th><th>indices</th><th>USA</th><th>EU</th><th>in (union)</th><th>out</th><th>USA palette sources → PPU</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>00–21</td><td>CA13–D03B</td><td>C9F2–D01A</td><td>1577</td><td>1776</td><td>—</td></tr>
+<tr><td>1</td><td>22–39</td><td>D03C–D312</td><td>D01B–D2F1</td><td>727</td><td>768</td><td>—</td></tr>
+<tr><td>2</td><td>3A–5E</td><td>D313–D8A7</td><td>D2F2–D886</td><td>1429</td><td>1744</td><td>—</td></tr>
+<tr><td>3</td><td>5F–7D</td><td>DD44–E0F9</td><td>DD23–E0D8</td><td>950</td><td>1088</td><td>—</td></tr>
+<tr><td>4</td><td>7E–99</td><td>A9AC–AEA2</td><td>A98B–AE81</td><td>1271</td><td>1448</td><td>ABAF→3F14, ABB3→3F04</td></tr>
+<tr><td>5</td><td>9A–AE</td><td>8583–8800, DA05–DACC</td><td>8510–878D, D9E4–DAAB</td><td>838</td><td>1012</td><td>DAC9→3F14</td></tr>
+<tr><td>6</td><td>AF–BF</td><td>8801–8A15</td><td>878E–89A2</td><td>533</td><td>624</td><td>—</td></tr>
+<tr><td>7</td><td>C0–CA</td><td>F250–F456</td><td>F23B–F441</td><td>519</td><td>596</td><td>F453→3F14</td></tr>
+<tr><td>8</td><td>CB–D2</td><td>E7D6–E919</td><td>E7B5–E8F8</td><td>324</td><td>436</td><td>E8F3→3F04</td></tr>
+</tbody>
+</table>
+</div>
+<p>0:BC95 selects the tile base from <code>BCBC[4*course + $0428,X]</code> and, on <code>(frame &amp; 3) == $0428,X</code>, stores the slot at $07F4 (BCAF). When $07F4 selects an object instead, F457 folds <code>$0430,X-$17</code> (subtract $0B for values ≥$20, then 4 if result ≥$17) and doubles it to index words at EE1F–EE4C / EE0A–EE37. <code>dst=$1000 | ($0438,X &lt;&lt; 4)</code>, <code>$66=$0110</code>, <code>$68=$50</code> <strong>and</strong> <code>JMP F4C1</code> stores A to $14. 23 entries, 15 starts. These are consumption windows for 80 writes, not guaranteed independent packets:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>index</th><th>USA</th><th>EU</th><th>in</th></tr>
+</thead>
+<tbody>
+<tr><td>00,15</td><td>EE4D–EE9C</td><td>EE38–EE87</td><td>80</td></tr>
+<tr><td>01,08</td><td>EE8C–EED7</td><td>EE77–EEC2</td><td>76</td></tr>
+<tr><td>02,09</td><td>EEC8–EF12</td><td>EEB3–EEFD</td><td>75</td></tr>
+<tr><td>03,0A</td><td>EF05–EF4D</td><td>EEF0–EF38</td><td>73</td></tr>
+<tr><td>04,0B</td><td>EF4E–EF9A</td><td>EF39–EF85</td><td>77</td></tr>
+<tr><td>05,0C</td><td>EF9B–EFE7</td><td>EF86–EFD2</td><td>77</td></tr>
+<tr><td>06,0D</td><td>EFE8–F033</td><td>EFD3–F01E</td><td>76</td></tr>
+<tr><td>07,0E</td><td>F022–F079</td><td>F00D–F064</td><td>88</td></tr>
+<tr><td>0F</td><td>F069–F0BC</td><td>F054–F0A7</td><td>84</td></tr>
+<tr><td>10</td><td>F0AC–F0FE</td><td>F097–F0E9</td><td>83</td></tr>
+<tr><td>11</td><td>F0EE–F126</td><td>F0D9–F111</td><td>57</td></tr>
+<tr><td>12</td><td>F11F–F165</td><td>F10A–F150</td><td>71</td></tr>
+<tr><td>13</td><td>F166–F1AC</td><td>F151–F197</td><td>71</td></tr>
+<tr><td>14</td><td>F1AD–F1EC</td><td>F198–F1D7</td><td>64</td></tr>
+<tr><td>16</td><td>F1ED–F23A</td><td>F1D8–F225</td><td>78</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-0-dynamic-nt-rectangles">Bank 0: dynamic NT rectangles</h3>
+<p>8CE2/8C6C clips against 28 rows. Index Y selects world row at 8DBC, height:width nibbles at 8E21, NT high/low 8E86/8EEB, source low/high 8F50/8FB5 (EU −$76). <strong>101</strong> descriptors, grouped by identical windows below. 8D33 queues <code>PPU.hi,PPU.lo,width bytes</code> per row at $0100+$9C, wraps $23C0 to $2000 and handles the sprite-zero cell specially. 8DA4[2×width] picks the tail of 11 unrolled PLA/STA pairs; 9A44 uses SP=FF and $9A rows. These are raw tile IDs, not pattern planes. 3:9BB0 can edit queued bytes: X=2×(6+phase) from 0:A851, words 9BD2–9C2D / 9BDB–9C36, patch lists 9C2E–9D8C / 9C37–9D95. Each nonzero offset starts a write at $0100+offset; copy until zero, then next offset; zero offset ends.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Y</th><th>USA</th><th>EU</th><th>W×H</th><th>in = out</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>A456–A475</td><td>A438–A457</td><td>8×4</td><td>32</td></tr>
+<tr><td>01</td><td>A476–A495</td><td>A458–A477</td><td>8×4</td><td>32</td></tr>
+<tr><td>02</td><td>A496–A4B5</td><td>A478–A497</td><td>8×4</td><td>32</td></tr>
+<tr><td>03</td><td>A4B6–A4D5</td><td>A498–A4B7</td><td>8×4</td><td>32</td></tr>
+<tr><td>04</td><td>A3E6–A41D</td><td>A3C8–A3FF</td><td>8×7</td><td>56</td></tr>
+<tr><td>05</td><td>A41E–A455</td><td>A400–A437</td><td>8×7</td><td>56</td></tr>
+<tr><td>06</td><td>A787–A79E</td><td>A769–A780</td><td>6×4</td><td>24</td></tr>
+<tr><td>07</td><td>A73F–A756</td><td>A721–A738</td><td>6×4</td><td>24</td></tr>
+<tr><td>08</td><td>A757–A786</td><td>A739–A768</td><td>8×6</td><td>48</td></tr>
+<tr><td>09, 0D, 11, 15, 19, 1D, 21, 25, 29</td><td>A554–A592</td><td>A536–A574</td><td>9×7</td><td>63</td></tr>
+<tr><td>0A, 0E, 12, 16, 1A, 1E, 22, 26, 2A</td><td>A593–A5D8</td><td>A575–A5BA</td><td>10×7</td><td>70</td></tr>
+<tr><td>0B, 0F, 13, 17, 1B, 1F, 23, 27, 2B</td><td>A4D6–A514</td><td>A4B8–A4F6</td><td>9×7</td><td>63</td></tr>
+<tr><td>0C, 10, 14, 18, 1C, 20, 24, 28</td><td>A515–A553</td><td>A4F7–A535</td><td>9×7</td><td>63</td></tr>
+<tr><td>2C</td><td>A5D9–A610</td><td>A5BB–A5F2</td><td>8×7</td><td>56</td></tr>
+<tr><td>2D</td><td>A611–A648</td><td>A5F3–A62A</td><td>8×7</td><td>56</td></tr>
+<tr><td>2E</td><td>A649–A680</td><td>A62B–A662</td><td>8×7</td><td>56</td></tr>
+<tr><td>2F</td><td>A681–A6B1</td><td>A663–A693</td><td>7×7</td><td>49</td></tr>
+<tr><td>30</td><td>A6B2–A6DB</td><td>A694–A6BD</td><td>6×7</td><td>42</td></tr>
+<tr><td>31</td><td>A6DC–A705</td><td>A6BE–A6E7</td><td>6×7</td><td>42</td></tr>
+<tr><td>32</td><td>A706–A72F</td><td>A6E8–A711</td><td>6×7</td><td>42</td></tr>
+<tr><td>33</td><td>A730–A73E</td><td>A712–A720</td><td>5×3</td><td>15</td></tr>
+<tr><td>34</td><td>8C24–8C4D</td><td>8BAE–8BD7</td><td>6×7</td><td>42</td></tr>
+<tr><td>35</td><td>8C4E–8C77</td><td>8BD8–8C01</td><td>6×7</td><td>42</td></tr>
+<tr><td>36</td><td>8C78–8CA1</td><td>8C02–8C2B</td><td>6×7</td><td>42</td></tr>
+<tr><td>37</td><td>E3E0–E402</td><td>E3BF–E3E1</td><td>7×5</td><td>35</td></tr>
+<tr><td>38</td><td>E403–E41E</td><td>E3E2–E3FD</td><td>7×4</td><td>28</td></tr>
+<tr><td>39</td><td>E41F–E436</td><td>E3FE–E415</td><td>6×4</td><td>24</td></tr>
+<tr><td>3A, 3C</td><td>E437–E454</td><td>E416–E433</td><td>6×5</td><td>30</td></tr>
+<tr><td>3B</td><td>E455–E46C</td><td>E434–E44B</td><td>6×4</td><td>24</td></tr>
+<tr><td>3D, 3E</td><td>E46D–E499</td><td>E44C–E478</td><td>9×5</td><td>45</td></tr>
+<tr><td>3F, 40</td><td>E49A–E4AD</td><td>E479–E48C</td><td>5×4</td><td>20</td></tr>
+<tr><td>41, 42</td><td>E4AE–E4DA</td><td>E48D–E4B9</td><td>9×5</td><td>45</td></tr>
+<tr><td>43, 44</td><td>E4DB–E527</td><td>E4BA–E506</td><td>11×7</td><td>77</td></tr>
+<tr><td>45, 46</td><td>E528–E554</td><td>E507–E533</td><td>9×5</td><td>45</td></tr>
+<tr><td>47, 48</td><td>E555–E58C</td><td>E534–E56B</td><td>8×7</td><td>56</td></tr>
+<tr><td>49, 4A</td><td>E58D–E5B9</td><td>E56C–E598</td><td>9×5</td><td>45</td></tr>
+<tr><td>4B, 4C</td><td>E5BA–E5E1</td><td>E599–E5C0</td><td>8×5</td><td>40</td></tr>
+<tr><td>4D, 4E</td><td>E7BE–E7D5</td><td>E79D–E7B4</td><td>6×4</td><td>24</td></tr>
+<tr><td>4F, 50</td><td>E5E2–E62E</td><td>E5C1–E60D</td><td>11×7</td><td>77</td></tr>
+<tr><td>51</td><td>E62F–E642</td><td>E60E–E621</td><td>5×4</td><td>20</td></tr>
+<tr><td>52</td><td>E643–E65B</td><td>E622–E63A</td><td>5×5</td><td>25</td></tr>
+<tr><td>53, 54</td><td>E65C–E685</td><td>E63B–E664</td><td>7×6</td><td>42</td></tr>
+<tr><td>55</td><td>E686–E699</td><td>E665–E678</td><td>4×5</td><td>20</td></tr>
+<tr><td>56</td><td>E69A–E6AD</td><td>E679–E68C</td><td>4×5</td><td>20</td></tr>
+<tr><td>57</td><td>E6AE–E6C1</td><td>E68D–E6A0</td><td>5×4</td><td>20</td></tr>
+<tr><td>58</td><td>E6C2–E6D5</td><td>E6A1–E6B4</td><td>5×4</td><td>20</td></tr>
+<tr><td>59, 5A</td><td>E6D6–E711</td><td>E6B5–E6F0</td><td>10×6</td><td>60</td></tr>
+<tr><td>5B, 5C</td><td>E712–E741</td><td>E6F1–E720</td><td>8×6</td><td>48</td></tr>
+<tr><td>5D, 5E</td><td>E742–E755</td><td>E721–E734</td><td>5×4</td><td>20</td></tr>
+<tr><td>5F</td><td>E756–E773</td><td>E735–E752</td><td>6×5</td><td>30</td></tr>
+<tr><td>60</td><td>E774–E791</td><td>E753–E770</td><td>6×5</td><td>30</td></tr>
+<tr><td>61, 62</td><td>E792–E795</td><td>E771–E774</td><td>2×2</td><td>4</td></tr>
+<tr><td>63, 64</td><td>E796–E7BD</td><td>E775–E79C</td><td>8×5</td><td>40</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="other-sources-and-ram-composition">Other sources and RAM composition</h3>
+<ul>
+<li><strong>Palettes:</strong> 0:FA83/FA7C streams X from FAB4+Y to <code>$3F00+A</code>. 92CB uses 24 bytes per course (<code>9538/94CA = 00 18 30 48 60 78</code>), plus the common last 8 at FB74–FB7B/FB6D–FB74. UI/ranking FB44–FB63/FB3D–FB5C (925E; 825A uses first 16), name entry FB64–FB7B/FB5D–FB74 (901A). All 1:1. FAA2–FAB3/FA9B–FAAC are three arrays of six; F818–F827/F804–F813 are two cycles of eight. 92A6 chooses <code>(frame&gt;&gt;2)&amp;7</code>. F9FF/FA43 reads a scrolling NT tile, substitutes FF, reads its 16 bytes, sets bit 7 in plane 1 at scanline <code>$21&amp;7</code>, writes tile FF; FCC2 restores the NT byte. This is PPU feedback, not another ROM page.</li>
+<li><strong>Bank 1 marble:</strong> DD74/DD67 schedules players, DD6B/DD63 gives low destination bytes. DDF7–DE5C computes a frame from position and height, with a special course-4 phase; E928–EA27/E92D–EA2C is the 256-index rotation lookup. DEFC–DF65/DF01–DF6A is 53 words (add $05 to referenced frame addresses). Decimal index groups and exact starts below. There is no common stored length. For DD35 raw reads use <code>[start,start+63]</code> (64→64), for DE7F <code>[start,start+31]</code> (32→64); CF70’s six-tile mask path can read through start+95 or from already composed RAM. Do not infer frame size from adjacent pointers.</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>index</th><th>USA starts</th><th>EU starts</th><th>step (hex)</th></tr>
+</thead>
+<tbody>
+<tr><td>0–23</td><td>E4E8..E7C8</td><td>E4ED..E7CD</td><td>20</td></tr>
+<tr><td>24–27</td><td>DF68..E088</td><td>DF6D..E08D</td><td>60</td></tr>
+<tr><td>28–32</td><td>E1E8..E2E8</td><td>E1ED..E2ED</td><td>40</td></tr>
+<tr><td>33–37</td><td>E0E8,E128,E158,E188,E1B8</td><td>E0ED,E12D,E15D,E18D,E1BD</td><td>40 then 30</td></tr>
+<tr><td>38–42</td><td>E348,E3A8,E408,E468,E4A8</td><td>E34D,E3AD,E40D,E46D,E4AD</td><td>60 then 40</td></tr>
+<tr><td>43–52</td><td>E7E8..E908</td><td>E7ED..E90D</td><td>20</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>DE7F builds four tiles from 32 bytes and DEBC/DEDC OR/XOR masks (64 bytes). CC0F, CCB8, CD75, CF70–D01B use 6×32 split visibility pointers D469/D529, then split shape pointers D8EC/D951, staging masks on page 1. D01C patches operands of code copied CBAD→$0700 by 9EAF. CF70 ANDs six tiles through the masks into $066F–06CE; D038 clears 96. 0:FD23/FD2C sends 64+32. Independently DD35/DD2D reads <strong>64</strong> from <code>word(DF34+$05C9)</code> (EU DF39+$05CA), so do not infer record lengths from pointer spacing. 0:907C reuses $066F for the name cursor.</li>
+<li><strong>Bank 3:</strong> 9D8D/9D96 chooses one of eight 96-byte frames in 9DC7–A0C6/9DD0–A0CF via descending words 9DB7/9DC0, copies to $0110. 0:999D writes six high planes at $0E18 + 16i, another six at $0F08 + 16i; reads skip the other plane. 3:AC37 uses ACFC (100 packed decimal entries) and ten words ACDD–ACF0, digits 1–9,0 at AD60–AFDF in 64-byte steps. ACBD vicinity combines nibbles into $0300–030F, streamed by 0:FEFD. AAE2–AB99 converts base-100 $4A scores to $07CC with tiles C2–CB and separator C1. 0:9D3E places these as sprites. 0:82C8 handles ten 9-byte records (six ASCII name bytes + three score bytes); 3:AA81 renders decimal digits via ACFC, suppresses leading zeros and inserts tile 25. 0:F577 uses repeated subtraction for results instead.</li>
+</ul>
+<h2 id="2-bank-3-audio">2. Bank 3 audio</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700.6 585" width="700.6" height="585" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-1" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-1" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 302.4 44 L 302.4 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 302.4 120 L 302.4 152" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 426.5 196 C 426.5 218 461.9 218 461.9 240" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 461.9 284 C 461.9 300 302.4 300 302.4 316" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 178.4 196 C 178.4 218 162.5 218 162.5 240" fill="none" stroke="#000000" stroke-width="0.9" stroke-dasharray="4,3" marker-end="url(#tikz-arr-1)"/>
+<path d="M 311 262 C 626.9 262 626.9 174 496.3 174" fill="none" stroke="#000000" stroke-width="0.9" stroke-dasharray="4,3" marker-end="url(#tikz-arr-1)"/>
+<path d="M 302.4 362 C 302.4 384 160.1 384 160.1 406" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 160.1 495 C 160.1 511 204.8 511 204.8 527" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 302.4 362 C 302.4 384 458 384 458 406 L 458 421" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 458 480 L 458 495 C 458 511 400 511 400 527" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<rect x="68.3" y="14" width="468.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="302.4" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="302.4">Entry: short_nmi (Bank 3 $FFB5/$FFBD) or Bank 0 call_audio_tick → audio_tick</tspan></text>
+<rect x="125.4" y="76" width="354" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="302.4" y="94.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="302.4">audio_poll_request: read 1 ZP slot zp_sound_requests[frame</tspan><tspan x="302.4" dy="15">and 3] → ram_audio_pending_sfx[$10/$14/$18/$1C]</tspan></text>
+<rect x="108.6" y="152" width="387.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="302.4" y="170.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="302.4">audio_step_slots: beat clock (zp_audio_phase mod song_dividers,</tspan><tspan x="302.4" dy="15">or Silly $28 fractional zp_tempo_fraction += zp_tempo_increment)</tspan></text>
+<rect x="14" y="240" width="297" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="162.5" y="258.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="162.5">VERSION_EU post-step: ram_pal_audio_phase +=</tspan><tspan x="162.5" dy="15">#$33 (bcs loops to audio_step_slots 51/256 calls)</tspan></text>
+<rect x="333" y="240" width="257.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="461.9" y="258.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="461.9">Walk 8 voice slots X = $00, $04 .. $1C</tspan><tspan x="461.9" dy="15">(load pending SFX via load_effect_stream)</tspan></text>
+<polygon points="302.4,316 413.9,339 302.4,362 191,339" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="302.4" y="342.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="302.4">ram_audio_slots[X] sign</tspan></text>
+<rect x="15.5" y="406" width="289.2" height="89" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="160.1" y="424.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="160.1">Music slots $00-$0C (bit 7 set): on-beat</tspan><tspan x="160.1" dy="15">decode note ($80-$FF via 81-word note_periods)</tspan><tspan x="160.1" dy="15">or 19-opcode sequence_handlers ($00-$12);</tspan><tspan x="160.1" dy="15">off-beat audio_update_modulators</tspan><tspan x="160.1" dy="15">(bend/vibrato/fade/tremolo)</tspan></text>
+<rect x="326.7" y="421" width="262.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="458" y="439.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="458">SFX slots $10-$1C (positive ID): nibble</tspan><tspan x="458" dy="15">divider (sbc #$10) → $00 mute/end, $01-$0F</tspan><tspan x="458" dy="15">command, $10-$FF 2-byte (vol4, period11)</tspan></text>
+<rect x="150" y="527" width="305" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="302.4" y="545.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="302.4">APU registers $4000-$400F (SQ1, SQ2, TRI,</tspan><tspan x="302.4" dy="15">NOISE; active SFX slot X+$10 masks music slot X)</tspan></text>
+<rect x="121.6" y="209.5" width="97.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="170.4" y="221.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="170.4">EU after 1st pass</tspan></text>
+<rect x="575.1" y="209.5" width="103.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="626.8" y="221.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="626.8">Carry set (51/256)</tspan></text>
+<rect x="181.5" y="375.5" width="99.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="231.3" y="387.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="231.3">Negative (Music)</tspan></text>
+<rect x="335.8" y="375.5" width="88.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="380.2" y="387.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="380.2">Positive (SFX)</tspan></text>
+</svg>
+</div>
+</figure>
+<h3 id="calls-and-state">Calls and state</h3>
+<ul>
+<li><strong>Hardware init is in bank 0</strong>, 81FC/81FA, especially 822F (clears $4000–4017 descending), 8235 (<code>4010=C0,4017=80,4015=0F</code>). The four logical channels are pulse 1, pulse 2, triangle, noise. No fifth music/DPCM pointer.</li>
+<li>0:F8F9/F8E5 stores Y in $B1, calls <code>800F→A300 / 8023→A309</code>. This is song start, not an SFX queue. Clear $B2, set $B3 from A2F5/A2FE. Multiply ID by 8 into $B1; high carry is implemented by <code>ID&gt;&gt;5</code> added to base high. Four words at A9F9/AA02 select streams. $B1 ends at <code>8*ID+8</code> (thus <strong>28 = song 4</strong>, not 5). For X=0,4,8,C initialize type 90, countdown 1, disable three modulation modes, read header via A3A7, then PC=stream+3 and duration mode FF.</li>
+<li><code>8015→A2D0 / 8029→A2D9</code> services <strong>one</strong> mailbox <code>$D3+(frame&amp;3)</code> (EU D1); clear nonzero slot, compare current SFX ID, place at <code>$0503+X</code> unless equal. X here is 10,14,18,1C. At A5D3 consume pending IDs via A375. <code>$0A</code> increments at 0:850B/8495; A2D0 itself does not advance it.</li>
+<li><code>8012→A5AC / 8026→A5A6</code> tick. Bank 3 FFB5/FFBD calls directly only on the short NMI path ($03 negative); game paths explicitly call through 0:F902/F8EE, e.g. 9CDF. Not two automatic ticks per frame. Per iteration X walks <strong>all eight</strong> slots, stride four; 04A0=0 idle, negative music, positive effect. Music checks the matching effect at <code>$04B0+X</code>. US also tests $05CA; PAL removes those tests (regional map). Music state keeps advancing while overridden. A561 writes <code>$4000..3+X</code> in order (control high bits | level, sweep, timer low, high/length); A502 modulation refreshes low and control, high only on change. A685 ends music with 10 to control. Actual register meaning varies by channel. Effect writes index <code>$3FF0..3+X</code> or subtract 10 from X; do not model those as mapper registers.</li>
+</ul>
+<p>RAM bases below are <strong>plus X</strong>, not one packed struct per channel. Modulation fields belong to the first four only. $B4/5 stream scratch, $B6–8 temporary index/address, $B9/BA fractional phase/increment.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Base</th><th>Meaning and evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>04A0..3</td><td>type or effect ID, remaining time (packed for effects), PC lo/hi; A322,A375,A523,A66A</td></tr>
+<tr><td>04C0..3</td><td>APU control template, sweep, period low, length/high; A38C,A3A7,A561</td></tr>
+<tr><td>04E0..3</td><td>return lo/hi, repeats left, pattern low; effect path reads +3 as Y (A60F)</td></tr>
+<tr><td>0500..3</td><td>negative = read next duration; otherwise implicit value; level; volume delay/extent; pending effect</td></tr>
+<tr><td>0520..3,0530</td><td>pitch oscillation extent/count, reload/count, signed step (A436)</td></tr>
+<tr><td>0531..3</td><td>bend interval, level counter, bend counter</td></tr>
+<tr><td>0540..3</td><td>bend steps remaining, delay, delta, negation count (A3EB)</td></tr>
+<tr><td>0550..3</td><td>target/step, tremolo counter, volume mode, interval (A489)</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="music-grammar">Music grammar</h3>
+<p>Three-byte header = control, sweep, length/high. High-bit events are notes: <code>Y=(byte&lt;&lt;1)&amp;FF</code>, read LE period at <code>A87D+Y</code>, OR high into <code>template &amp; F8</code>. Note 80 (index zero) is period zero (rest-like, <strong>not</strong> a universal hardware mute); 80 followed by duration occurs e.g. AA54. Advance by one in short mode or two in explicit mode. Decrement time only on $B2=0 ticks. Zero duration wraps. Other ticks take A3D6 for pitch/level motion. Commands continue at A538 unless they jump, yield, terminate or take the note tail. A69E doubles opcode into the <strong>19-word</strong> A6B1–A6D6 table (EU +9). No general transpose command or separate instrument pointer bank evident. A stream walker following jumps, taking each repeat body once then its return, and tracking short/long mode reached <strong>14 command IDs</strong> (00,01,04–08,0A–0F,12), 64 repeat-call visits and 42 distinct targets across ten populated rows. Implemented does not imply used.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>op</th><th>handler</th><th>following bytes and operation</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>A685</td><td>end music; effect zero intercepted earlier</td></tr>
+<tr><td>01</td><td>A757</td><td>lo hi: absolute jump, reset Y</td></tr>
+<tr><td>02</td><td>A692</td><td>clear low bit of ID, continue at effect fetch A612</td></tr>
+<tr><td>03</td><td>A6E6</td><td>increment Y, commit pointer via A66B and yield</td></tr>
+<tr><td>04</td><td>A73C</td><td>three-byte inline header replacement, including level = control &amp; 1F</td></tr>
+<tr><td>05</td><td>A76A</td><td>count lo hi: save one return and target low, start pattern</td></tr>
+<tr><td>06</td><td>A796</td><td>decrement count, repeat or return. Reconstitutes target high from PC and carry, <strong>not</strong> a general call stack. Count zero wraps.</td></tr>
+<tr><td>07</td><td>A732</td><td>value: store in 0500; nonnegative suppresses duration bytes</td></tr>
+<tr><td>08</td><td>A729</td><td>restore FF (long notes)</td></tr>
+<tr><td>09</td><td>A6EA</td><td>byte offset into A719 four-register presets, write all four, take duration tail</td></tr>
+<tr><td>0A</td><td>A7BB</td><td>extent, interval−1, magnitude: initial half-count, signed negative step, alternate sign</td></tr>
+<tr><td>0B</td><td>A7E0</td><td>pitch oscillation off</td></tr>
+<tr><td>0C/0D</td><td>A7F1/A7E9</td><td>two-step bend, FD/F7 delta with initial negation count 2</td></tr>
+<tr><td>0E</td><td>A817</td><td>level: clear volume modulation and set <code>level OR 10</code></td></tr>
+<tr><td>0F</td><td>A828</td><td>delay−1, interval−1, target: step level by one toward target</td></tr>
+<tr><td>10</td><td>A850</td><td>extent, interval−1, signed step: oscillate level</td></tr>
+<tr><td>11</td><td>A874</td><td>clear volume modulation mode</td></tr>
+<tr><td>12</td><td>A6D7</td><td>add 0A to $BA, overflow resets to 66</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="songs-and-effects">Songs and effects</h3>
+<p>Header PCs below are USA; add 9 for every nonzero EU PC and for each row address. Header sequence bytes start three bytes later. Explicit references: 0:A3A1 and A28B/A17F select course IDs, A046 follows sixth finish, 94CB initializes Practice, A324 follows timeout, 9D2A follows bonus award, 929B selects 0A in US ranking exit. No evidence for separate named title or high-score compositions; the presence of a tick on a screen is not a song start.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID</th><th>use</th><th>row</th><th>divider</th><th>P1</th><th>P2</th><th>Tri</th><th>Noise</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>Practice</td><td>A9F9</td><td>1</td><td>8048</td><td>805D</td><td>8072</td><td>8089</td></tr>
+<tr><td>01</td><td>Beginner</td><td>AA01</td><td>2</td><td>808E</td><td>8128</td><td>8196</td><td>81D2</td></tr>
+<tr><td>02</td><td>Intermediate</td><td>AA09</td><td>3</td><td>81D7</td><td>8389</td><td>84FC</td><td>8651</td></tr>
+<tr><td>03</td><td>Aerial</td><td>AA11</td><td>3</td><td>8676</td><td>86C0</td><td>8712</td><td>875B</td></tr>
+<tr><td>04</td><td>Silly</td><td>AA19</td><td>3</td><td>8760</td><td>8810</td><td>8856</td><td>888E</td></tr>
+<tr><td>05</td><td>Ultimate</td><td>AA21</td><td>3</td><td>88A6</td><td>8930</td><td>8A79</td><td>8AEC</td></tr>
+<tr><td>06</td><td>results</td><td>AA29</td><td>3</td><td>8AF9</td><td>8BC2</td><td>8BE7</td><td>8C29</td></tr>
+<tr><td>07</td><td>Practice lead-in</td><td>AA31</td><td>3</td><td>AA5D</td><td>AA65</td><td>AA7B</td><td>AA51</td></tr>
+<tr><td>08</td><td>null (not silence API)</td><td>AA39</td><td>2</td><td>0000</td><td>0000</td><td>0000</td><td>0000</td></tr>
+<tr><td>09</td><td>timeout</td><td>AA41</td><td>2</td><td>8C51</td><td>8C84</td><td>8C96</td><td>8C9C</td></tr>
+<tr><td>0A</td><td>short/common end</td><td>AA49</td><td>2</td><td>AA51</td><td>AA51</td><td>AA57</td><td>AA51</td></tr>
+</tbody>
+</table>
+</div>
+<p>Effects: A91F/A928 is an LE table indexed by <code>ID &amp; FE</code> <strong>in bytes</strong>, slot 00 null. Header <code>control_hi | delay, sweep, length</code>; A5EA subtracts 10 each iteration. On borrow, duplicate low nibble to both halves. A612 reads 00=end (clear active, write 10), 01–0F=dispatch, otherwise two bytes <code>vvvv?hhh,llllllll</code>: OR upper nibble shifted down with control high, update timer high only on a change and always send low. End checks are on <strong>event</strong> boundaries, not on zero data operands. E.g. 04 is not pointer number 4. IDs below are the ten nonnull rows; +9 in EU. Producer names are event descriptions, not an assertion about timbre.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID</th><th>stream</th><th>header</th><th>pairs</th><th>bank 0 producer</th></tr>
+</thead>
+<tbody>
+<tr><td>02</td><td>A9D3–A9E4</td><td>D6 EE 0E</td><td>7</td><td>8B16 paired hit, $D3</td></tr>
+<tr><td>04</td><td>A9E5–A9F8</td><td>D6 EE 0E</td><td>8</td><td>8B1A paired hit, $D4</td></tr>
+<tr><td>06</td><td>A9CD–A9D2</td><td>BF 83 07</td><td>1</td><td>8A16/B824/B845 axis, $D4</td></tr>
+<tr><td>08</td><td>A997–A9B4</td><td>84 2A 0A</td><td>13</td><td>B42A P1 finish, $D5</td></tr>
+<tr><td>0A</td><td>A9B5–A9CC</td><td>86 2A 0A</td><td>10</td><td>B42A P2 finish, $D5</td></tr>
+<tr><td>0C</td><td>A991–A994</td><td>70 08 00</td><td>0</td><td>9B16 USA pause all four</td></tr>
+<tr><td>0E</td><td>A97B–A990</td><td>31 00 7E</td><td>9</td><td>B5A9 collision/C47B, $D6</td></tr>
+<tr><td>10</td><td>A96F–A97A</td><td>23 00 F3</td><td>4</td><td>C3E7 bounce, $D6</td></tr>
+<tr><td>12</td><td>A95D–A96E</td><td>37 00 6D</td><td>7</td><td>BEC5 captor, $D6</td></tr>
+<tr><td>14</td><td>A935–A95C</td><td>81 B2 37</td><td>18</td><td>C33C state 1B, $D5</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="region-clocks">Region clocks</h3>
+<p>81 LE words <code>A87D–A91E / A886–A927</code>, <strong>byte-identical</strong>, including the zero gap and noise indices. Exact words in order:</p>
+<pre class="listing"><code>80: 0000 06AE 064D 05F4 059E 054E 0501 04B8 0475 0435 03F8 03BF
+8C: 0389 0356 0326 02F9 02CE 02A6 0280 025C 023A 021A 01FC 01DF
+98: 01C4 01AB 0193 017C 0167 0152 013F 012D 011C 010C 00FD 00EF
+A4: 00E2 00D5 00C9 00BD 00B3 00A9 009F 0096 008E 0086 007E 0077
+B0: 0070 006A 0064 005E 0059 0054 004F 004B 0046 0042 003F 003B
+BC: 0038 0000 0000 0000 0000 0000 0001 0002 0003 0004 0005 0006
+C8: 0007 0008 0009 000A 000B 000C 000D 000E 000F
+</code></pre>
+<p>No PAL pitch correction: e.g. pulse word 06AE uses <code>CPU/(16*(1710+1))</code>, triangle half that, so 1.662607/1.789773 of NTSC frequency for equal timers. Divider bytes also match. EU inserts a second update on carry from <code>$0560 += $33</code> (51 extra per 256 calls; 50×307/256 ≈ 59.96), <strong>not</strong> a second mailbox poll. $B1=28 instead uses carry of <code>$B9+=$BA</code> for note ticks (initial $BA=66 at 0:9472), modulated by opcode 12.</p>
+<h2 id="3-six-courses-three-independent-spatial-systems">3. Six courses: three independent spatial systems</h2>
+<p>Course number $34 advances at 0:A03E, compared with 06. Palette offsets 0:9538/94CA into FAB4/FAAD; first sprite upload X at 94D5/9467, course glyph X at 953E/94D0. 0:A32E/A311 contains <strong>time grants</strong>, not absolute limits: clear both clocks for courses &lt;2 at A38A, then A24E transfers five at a time every sixteenth frame to eligible players ($8D,X), saturating at 99 via A2A1. $44/$45 remaining, $43 tick accumulator; A2C0 pauses for $05CB, $51 or an overlay, subtracts <strong>70</strong> once ≥70 and <code>(frame &amp; 7)==0</code>. Same timing bytes in PAL. Bonus event 9B47 invokes A29F (+10). The table shows tile coordinates before <code>8*v+4</code>, integers in decimal; index pairs 1:9EF4/9F00 (EU −8), D08D/D0AA. 9EAF installs height and checkpoint roots, D06C calls 806E to initialize Z. Respawn D04F/D055: map through <code>($EA),Y</code> if needed, add course base in D0C9 and look up X and Y in D0CF/D1FC (carry selects +256).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID = song</th><th>grant</th><th>P1</th><th>P2</th><th>palette</th><th>OBJ X</th><th>glyph X</th><th>height</th><th>side</th><th>respawn map</th><th>base</th></tr>
+</thead>
+<tbody>
+<tr><td>0 Practice</td><td>60</td><td>11,11</td><td>12,10</td><td>FAB4</td><td>05</td><td>05</td><td>8843</td><td>75</td><td>D329</td><td>00</td></tr>
+<tr><td>1 Beginner</td><td>65</td><td>9,16</td><td>9,12</td><td>FACC</td><td>5A</td><td>14</td><td>95C1</td><td>128</td><td>D354</td><td>2B</td></tr>
+<tr><td>2 Intermediate</td><td>35</td><td>4,17</td><td>17,4</td><td>FAE4</td><td>5F</td><td>19</td><td>C4C2</td><td>106</td><td>D37C</td><td>53</td></tr>
+<tr><td>3 Aerial</td><td>30</td><td>18,7</td><td>5,18</td><td>FAFC</td><td>64</td><td>1E</td><td>EFD6</td><td>111</td><td>D3A4</td><td>7B</td></tr>
+<tr><td>4 Silly</td><td>20</td><td>112,114</td><td>114,112</td><td>FB14</td><td>69</td><td>23</td><td>A55B</td><td>123</td><td>D3E2</td><td>B9</td></tr>
+<tr><td>5 Ultimate</td><td>20</td><td>10,6</td><td>16,6</td><td>FB2C</td><td>6E</td><td>28</td><td>B496</td><td>104</td><td>D41B</td><td>F2</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="31-bank-2-rendering">3.1 Bank 2 rendering</h3>
+<p>804B/8054 copies 12 bytes from <code>8072/807B + 12*course</code> into $69–74. <strong>Six little-endian pointers</strong>, in this order. Each cell below USA/EU. Row counts use the distance between the split low and high tables. Attribute count uses first pointed-to byte as end of word list. All starts and payloads checked after relocation, including cross-region references into a differently shifted part of bank 2.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID</th><th>69 NT L</th><th>6B attr words</th><th>6D OAM L</th><th>6F spawns</th><th>71 NT H</th><th>73 OAM H</th><th>NT/attr/OAM</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>A1AB/A1B4</td><td>AA35/AA3E</td><td>AAFD/AB06</td><td>B4C3/B4CC</td><td>A1FC/A205</td><td>AB51/AB5A</td><td>81/20/84</td></tr>
+<tr><td>1</td><td>C1C1/C1E4</td><td>CF0A/CF2D</td><td>B183/B18C</td><td>B4E2/B4EB</td><td>C267/C28A</td><td>B22D/B236</td><td>166/42/170</td></tr>
+<tr><td>2</td><td>D2F2/D315</td><td>DF7E/DFA1</td><td>E019/E03C</td><td>B5A3/B5AC</td><td>D37B/D39E</td><td>E0A5/E0C8</td><td>137/34/140</td></tr>
+<tr><td>3</td><td>E1E4/E207</td><td>ED70/ED93</td><td>EE0E/EE31</td><td>B5F0/B5F9</td><td>E261/E284</td><td>EE8E/EEB1</td><td>125/31/128</td></tr>
+<tr><td>4</td><td>80BA/80C3</td><td>8ECE/8ED7</td><td>8FFC/9005</td><td>B651/B65A</td><td>8148/8151</td><td>908C/9095</td><td>142/35/144</td></tr>
+<tr><td>5</td><td>9459/9462</td><td>9EB3/9EBC</td><td>9F89/9F92</td><td>B6B9/B6C2</td><td>94C5/94CE</td><td>9FF9/A002</td><td>108/27/112</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID</th><th>type</th><th>starts</th><th>USA data</th><th>EU data</th><th>in union</th><th>out</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>NT</td><td>79</td><td>A24D–AA34</td><td>A256–AA3D</td><td>2024</td><td>2592</td></tr>
+<tr><td>0</td><td>OAM</td><td>84</td><td>ABA5–AC4C</td><td>ABAE–AC55</td><td>168</td><td>112</td></tr>
+<tr><td>0</td><td>attr</td><td>20</td><td>AA5D–AAFC</td><td>AA66–AB05</td><td>160</td><td>160</td></tr>
+<tr><td>1</td><td>NT</td><td>160</td><td>C30D–CF09</td><td>C330–CF2C</td><td>3069</td><td>5312</td></tr>
+<tr><td>1</td><td>OAM</td><td>170</td><td>D0AE–D25F</td><td>D0D1–D282</td><td>434</td><td>352</td></tr>
+<tr><td>1</td><td>attr</td><td>42</td><td>CF5E–D0AD</td><td>CF81–D0D0</td><td>336</td><td>336</td></tr>
+<tr><td>2</td><td>NT</td><td>129</td><td>D404–DF7D</td><td>D427–DFA0</td><td>2938</td><td>4384</td></tr>
+<tr><td>2</td><td>OAM</td><td>140</td><td>E131–E1E3</td><td>E154–E206</td><td>179</td><td>52</td></tr>
+<tr><td>2</td><td>attr</td><td>11</td><td>DFC2–E018</td><td>DFE5–E03B</td><td>87</td><td>272</td></tr>
+<tr><td>3</td><td>NT</td><td>120</td><td>E2DE–ED6F</td><td>E301–ED92</td><td>2706</td><td>4000</td></tr>
+<tr><td>3</td><td>OAM</td><td>128</td><td>EF0E–EFCF</td><td>EF31–EFF2</td><td>194</td><td>88</td></tr>
+<tr><td>3</td><td>attr</td><td>12</td><td>EDAE–EE0D</td><td>EDD1–EE30</td><td>96</td><td>248</td></tr>
+<tr><td>4</td><td>NT</td><td>140</td><td>81D6–8ECD</td><td>81DF–8ED6</td><td>3320</td><td>4544</td></tr>
+<tr><td>4</td><td>OAM</td><td>144</td><td>911C–91E1</td><td>9125–91EA</td><td>198</td><td>72</td></tr>
+<tr><td>4</td><td>attr</td><td>29</td><td>8F14–8FFB</td><td>8F1D–9004</td><td>232</td><td>280</td></tr>
+<tr><td>5</td><td>NT</td><td>97</td><td>9531–9EB2, E2DE–E2E3</td><td>953A–9EBB, E301–E306</td><td>2440</td><td>3456</td></tr>
+<tr><td>5</td><td>OAM</td><td>112</td><td>A069–A1AA</td><td>A072–A1B3</td><td>322</td><td>280</td></tr>
+<tr><td>5</td><td>attr</td><td>20</td><td>9EE9–9F88</td><td>9EF2–9F91</td><td>160</td><td>216</td></tr>
+</tbody>
+</table>
+</div>
+<p>NT output counts include shared rows each time. OAM out assumes four bytes per triple before clipping. Attribute ranges enclose the 8-byte reads, not a guarantee of eight new bytes per pointer.</p>
+<ul>
+<li>91E2 computes the visible OAM start from <code>(scroll+8)&gt;&gt;3</code>, with top clipping at 32 rows. 9239 gets <code>word = ($6D)[row] + 256*($73)[row]</code>. Stream <code>(tile,attributes,X)*,0</code> per scan row, Y synthesized, +8 per terminator. Stops after visible rows or OAM exhaustion. It is not the enemy list.</li>
+<li>9283 on odd frames: <code>row = ((scroll+$33)&gt;&gt;3)-32</code> ($33=E0 going forward, 0 backward); negative clears 32 bytes. <code>src = ($69)[row] + 256*($71)[row]</code>. 92C7 expands <strong>exactly 32</strong> to <code>$0310+31</code> downward. 0:FDB0 reverses the buffer again for PPUDATA, so the first expanded tile is leftmost. Literal except FF. After FF, high nibble = recipe; low nibble = output count (DEX/DEY-style zero wrap would be invalid here). 93AC traps an overrun. Verified all <strong>759</strong> row indices independently; no terminator or previous-row state.</li>
+</ul>
+<pre class="listing"><code class="language-text">0 16,17 alternating   1 00     2 20       3 97       4 0A,0B,0C cycle
+5 next byte then +1   6 next byte repeat  7 D7       8 AA,AB alternating
+9 F2,F3 alternating   A 49,48 alternating B DD,DE alternating
+C 00,D7 alternating   D/E/F 50
+</code></pre>
+<ul>
+<li>93C0 reads the word at <code>($6B)+2*(row&gt;&gt;2)</code>. From its eight bytes take low/high nibble according to <code>row&amp;2</code>; insert into low/high half according to <code>$36&amp;2</code>, preserving the other half from <code>$0338+8*($36&gt;&gt;2)</code> and mirroring to $0330. 0:A334 sets wrapped NT destination $37/38 and attribute byte $35 via 9E00/9E20/9DE2. NT rows are visual, <strong>not</strong> collision IDs.</li>
+</ul>
+<h3 id="32-spawn-and-state-programs">3.2 Spawn and state programs</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID</th><th>USA</th><th>EU</th><th>in</th><th>records</th><th>initial states in order</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>B4C3–B4E1</td><td>B4CC–B4EA</td><td>31</td><td>5</td><td>16 17 03 03 14</td></tr>
+<tr><td>1</td><td>B4E2–B50E</td><td>B4EB–B517</td><td>45</td><td>6</td><td>18 10 10 10 03 03</td></tr>
+<tr><td>2</td><td>B5A3–B5EF</td><td>B5AC–B5F8</td><td>77</td><td>10</td><td>10 10 0A 0A 0A 0A 0A 0A 03 03</td></tr>
+<tr><td>3</td><td>B5F0–B650</td><td>B5F9–B659</td><td>97</td><td>15</td><td>29 29 29 29 29 29 2D 2D 2D 28 28 28 28 03 03</td></tr>
+<tr><td>4</td><td>B651–B6B8</td><td>B65A–B6C1</td><td>104</td><td>15</td><td>03 03 22 22 22 22 22 22 22 1F 1F 20 20 21 21</td></tr>
+<tr><td>5</td><td>B6B9–B6DD</td><td>B6C2–B6E6</td><td>37</td><td>5</td><td>0A 0A 18 03 03</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>2:B2D7</code> processes one of <strong>56</strong> records per call, D7 byte cursor/D8 ordinal (EU D5/D6); zero state rewinds. <code>state,low,high,x,y,z[,args]</code>. For unloaded instances require <code>low &lt; (scroll&gt;&gt;3)+28</code> and <code>high &gt;= (scroll&gt;&gt;3)</code> (8-bit calculations). 05A9 status and 0565 slot per record, 05B9 reverse index. B397 finds a free slot 2–7. B3C6 sets $0408,X and zeros fractions/motion; x,y multiplied by 8, z by 4 plus $8000. States 0A,10 also center both coordinates with OR 04, cache origin in $0575/7D/85/8D and Z in $79/7A. 0A,10,18 take two more bytes into $06CF and $0428; 0A/10 save first in $0595 too. 1F–22 and 29 take one ($06CF). No other extra fields. See special course-4 exit handling B30C–B342. 2:B50F–B5A2/B518–B5AB is a <strong>separate</strong> path byte pool: 0:BF9D → 2:D2D4 uses $06CF as offset, directions 1–4, FF followed by absolute pool offset loops. Cursor FF instead calls D260 to steer back toward saved coordinates, restoring state 10 on arrival.</p>
+<p>0:B563 walks slots 7→0 and dispatches via <code>word(B6CF+2*state)</code> (EU B6AC). Examples: 01 C120 controlled marble, 03 C0E9 finish-area sprites (paired on all courses), 07 C054→08 C012→09 BFCE damage/re-entry, 0A BE37 moving captor (BE95 makes victim 0C, self 1D and queues sound 12), 10 BC13 path follower, 18 C172 shares motion code, 1F EB21, 20 EAF7, 21 EABA, 22 EA32, 28 E91A, 29 B896, 2D E9ED. 29 uses its argument to choose axis, cycles $0400 through a contact phase 14–1B at B8D2. 28 compares against E9CF, uses E9DF frame sequence and sets $5B to 1E on contact. Do not equate state, displayed tile and surface opcode.</p>
+<ul>
+<li><strong>Acid-like contact (behavioral identification):</strong> the 10 path follower calls BBCE. A hit via DC23 clears all four horizontal velocity bytes of the victim, sets <code>$5B,Y=78</code>, stores the victim index in <code>$06CF,X</code>, sets its own vertical speed to 0400 and switches to 1A. The visual effect uses 17/27/37 frame IDs at BBB7 and BC95. This differs from the 0A capture that changes the victim state directly. Example spawn at 2:B4EA is <code>10 50 57 28 2B 24 00 00</code>.</li>
+<li><strong>Moving press/contact test:</strong> 29 in Aerial receives arguments 0–5, B896 chooses the axis at 4. C487 tests the initial footprint then C509 shifts a coordinate by 8 for another DC21 test. The C4E7 branch can put the affected slot into 2A (<code>0400=05</code>, <code>0410=00</code>, <code>06CF=02/42</code>); B773 animates that state and B7E1 transitions to 09. This is a more useful search signature for crushing than a static NT tile number. 18 is a separate marble-like mover, not the press (C172 checks 0458 and picks acceleration <code>0C+course</code>).</li>
+</ul>
+<h3 id="33-bank-1-terrain-decoder">3.3 Bank 1 terrain decoder</h3>
+<p>1:9EAF selects <code>AF=word(882B+2*c)</code>, <code>EA=word(8837+2*c)</code>. EU roots and target words −8; side lengths <code>4B 80 6A 6F 7B 68</code> move from 8050 to F8F8. Terrain is indexed by <strong>max(x,y)</strong>, not <code>y*width+x</code>. 80A8 shifts 16-bit axes ($0390/0398 and $03A8/03B0) right three into x/y; keep <code>u=axis1&amp;7</code>, <code>v=axis2&amp;7</code> in 2E/2F. If max ≥ side, 8060 changes player state to 09. Otherwise:</p>
+<pre class="listing"><code class="language-text">p = word(AF + 2*max(x,y)); H = word(p+1); d = abs(x-y)
+if x &gt;= y: i = p+3;    delta = split(8F4F,8F99)   ; 8169, BF5A, BFB5
+else:      i = p+b[p]; delta = split(8FE3,902D)   ; 810A, BEA8, BF38
+</code></pre>
+<p><code>split(L,H)[t] = b[L+t]+256*b[H+t]</code>; all height arithmetic wraps at 16 bits. Read forward from i. 14 here is hex. These details matter to reproducing the last cells, even when there is no walkable path there:</p>
+<ol>
+<li>While d&gt;0, classify <code>t=byte&amp;7F</code>. A surface 00–3F returns the original byte if already at the target, otherwise subtract <code>delta[t]</code>, decrement d, advance. 3B also consumes a parameter. Standalone 14/94 covers <strong>two</strong> cells without changing H; 81B2 normalizes to 03/83. When d=0 the fetch at 8154/81A0 tests <strong>bit 6</strong>, passes the <em>unmasked</em> byte to the control decoder if set and otherwise returns it through 81B2. This distinction includes EC at some outer cells. No sentinel walk to the next pointer.</li>
+<li>40–59,5C–5E,61 subtract <code>split(9037,9059)[t]</code> without moving a cell. 5A/5B force 83/03 immediately. 5F reads a checkpoint into $1E, 60 restores FF. 62–6F repeat next surface <strong>3–16</strong> times (8042/FF66 indexed by <code>t-62</code>); subtract its step once per skipped cell. If inside the run, BF05 returns its byte directly at 81C2. 70/71 set $E6=0/1. 72 escapes next surface (skip path indexes its extended delta; target goes to 81B2). 73 adds 1C to H. 74–7D advance only, 7E resets $D1=FF and higher controls load $D1 from next byte. Initial $1E/$D1=FF, $E6=1. See 1:806E and BEA8–BFE6. EU ZP and addresses in regional map.</li>
+<li>81C2 latches raw type in $1C, dispatches <code>word(81D5+2*(raw&amp;7F))</code> (74 entries). Most handlers compute a drop D and join 8783: <code>contactZ=H-D-8</code>. With $E9=0 this only returns $14/15. Otherwise 879B–882A compares object height, vertical tolerance $DD, and gate $D1 via 9F0C; it can snap Z, set $0428 and clear $7B. Bit 7 is significant: the BMI at the surface store bypasses the normal snap. Valid player contacts may update checkpoint $88. 0:B25C then dispatches property via <code>B28A+2*type</code>, not via the NT tile. Complex slopes use $BE as secondary property at E11A.</li>
+</ol>
+<p>Checks: a separate stepping interpreter of USA 80EA→81C2 (including JSR/PLA unwinds) and direct row decoder agreed on raw selector, H, $1E, $E6 and $D1 across all <strong>71,511</strong> in-bounds grid coordinates. Example <code>88D9:03 00 80 5A</code> gives forced 83 at (0,0). First-player start <code>(raw,H)</code> by course: <code>(03,8018) (03,8004) (03,8000) (02,8004) (03,80E8) (3C,8020)</code>. The following decoder also gave the same tuples in <strong>both</strong> images, including every outer coordinate. It describes the observed retail streams, not arbitrary malformed escape/run combinations. It stops before the surface-specific height adjustment and dynamic state checks.</p>
+<pre class="listing"><code class="language-python">def terrain(b, course, x, y, eu=False):
+    # b has the same CPU indexing as runs(); x,y are in-bounds grid coordinates.
+    shift = 8 if eu else 0
+    def word(i): return b[i] + 256*b[i+1]
+    def step(lo,hi,t): return b[lo-shift+t] + 256*b[hi-shift+t]
+    root = word(0x882B-shift+2*course)
+    p = word(root+2*max(x,y))
+    z, d = word(p+1), abs(x-y)
+    i, lo, hi = ((p+3,0x8F4F,0x8F99) if x&gt;=y else (p+b[p],0x8FE3,0x902D))
+    checkpoint, flag, gate = 255, 1, 255
+    while True:
+        raw = b[i]; i += 1
+        t = raw if d==0 and raw&amp;64 else raw&amp;127
+        if t==0x72:
+            raw = t = b[i]; i += 1
+        elif t&gt;=0x40:
+            if t in (0x5A,0x5B):
+                raw = 0x83 if t==0x5A else 3
+                break
+            if t==0x5F: checkpoint = b[i]; i += 1
+            elif t==0x60: checkpoint = 255
+            elif t==0x7E: gate = 255
+            elif t&gt;=0x7F: gate = b[i]; i += 1
+            elif 0x62&lt;=t&lt;=0x6F:
+                count = t-0x5F
+                raw = b[i]; i += 1
+                z -= min(d,count)*step(lo,hi,raw&amp;127)
+                if d&lt;count: break
+                d -= count
+            elif 0x70&lt;=t&lt;=0x7D:
+                if t&lt;=0x71: flag = t&amp;1
+                if t==0x73: z += 28
+            else: z -= step(0x9037,0x9059,t)
+            continue
+        if t==0x14 and d&gt;=2:
+            d -= 2
+            continue
+        if not d or t==0x14: break
+        z -= step(lo,hi,t)
+        d -= 1
+        if t==0x3B: i += 1
+    if raw in (0x14,0x94): raw -= 0x11
+    return raw, z &amp; 65535, checkpoint, flag, gate
+</code></pre>
+<p>The following are contact formulas, not proposed art names:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>type</th><th>D or decoder</th></tr>
+</thead>
+<tbody>
+<tr><td>00,01,02,03</td><td>8−floor((u+v)/2), 4−floor(u/2), 4−floor(v/2), 0</td></tr>
+<tr><td>04,05,06,07,08,09</td><td>8−u, 4−floor((7−u)/2), 1+u, 8−v, 4−floor((7−v)/2), 1+v</td></tr>
+<tr><td>0A–0D</td><td>8−min(u,v), 4−floor(min(u,v)/2), same with 7−u, 8−min(7−u,v)</td></tr>
+<tr><td>1A–1E</td><td>same height handlers as 04,01,03,05,06; special finish logic below</td></tr>
+<tr><td>20,26,27</td><td>8−v+865B[u]; 4−floor(max(7−u,v)/2); 4−floor(max(7−v,u)/2)</td></tr>
+<tr><td>21–24,29–2B,30/38/3A/31</td><td>8539 computes <code>k = page OR (u&lt;&lt;3) OR (7-v)</code> with pages 00,40,80,C0 in group order. Read 854D,83FF,8316 respectively; 46 uses <code>2*8356[k]</code> page 0.</td></tr>
+<tr><td>0E,0F,17–19,1F,25,2C–2F,39,3F,40,42,47</td><td>86CE pages 0 through F in that order. <code>k=page*16 OR (8-v+u)</code>. D=BC68[k], property=BD68[k]; 48/49 use BE68/BE88 pages 0/1.</td></tr>
+<tr><td>10–13,15,16</td><td>86BA,86A9,869C,8688,8678,8677: flag-dependent; e.g. 13 gates on $9D=0 and Z low=70, starts $9D, clears $E4,X. 16 returns directly.</td></tr>
+<tr><td>28,32–37,3C–3E</td><td>flat handler; effects differ, e.g. 32–35 at B367–B384 gate on $80/$EC and call BCC8 with 2–5.</td></tr>
+<tr><td>3B,41,43/44,45</td><td>82C1 parameter: checkpoint or indexed dynamic height from 82E7 via $06D7. 41 clears BC for player then 873F. 43/44 step at u=4 via 829D, forward/reversed, decrement BC. 45 shares 38.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Finish:</strong> B2BE–B2C7 routes 1A–1E to B3D6/CB/B4/A9/9E; B3E1–B44A decelerates one axis depending on course, decrements nonzero $8B,X and sets finish velocity and effect 08/0A. Nonnegative finish-type cells from the grid test: 48/42/38/40/55/42. The B42A check of the other participant leads to $95 or $FF; 9CDF starts the bonus when neither $8B flag remains and delays allow. This explains why scanning for a goal tile in the background is insufficient.</p>
+<p><strong>Moving surfaces:</strong> 0:9BCC–9BFD selects course-specific code. Beginner A79F cycles $9B modulo 30 and rectangles 0–5, plus D8A8 (both coordinate high bytes 03; D98D/D991 quadrant origins, D995/D99D distance selection, D9B5 displacement, D9DD and <code>$05&amp;3</code> force, D9A5/D9AD directions); Intermediate A7D6 strips the previous $FB height offset, phases modulo 2E every fourth frame, optional second phase +16, calls 8CE2 and bank 3 patcher for Y=6+phase. A85E/A896 bounds active players to axis 2 $0258–0277 and axis 1 $0228–02D7, then applies phase geometry A97C/A98C, including signed-edge correction A924 and offset $FB at A941. This is a wave, not a row RLE opcode. Aerial 8BFA cycles 8C20 rectangle IDs; E28D removes $07EF and tests a $20×$30 window at ($0298,$0248); E322[u] times local v supplies a high-byte height adjustment at E2F5 and E342[u] applies signed horizontal force. Ultimate E363 at scroll 0343 uses $9B phases 05/0B/10/16 and $07F1. Walls/steps are contact-height differences and branch outcomes; no proven one-byte universal acid or crusher tag. <strong>Open:</strong> assigning visual names to every hazard (in particular acid versus individual crusher states), full mask compositing and reachability of unused descriptors need more evidence; position/state dispatches above are firmer than art guesses.</p>
+<h2 id="4-text-is-several-encodings">4. Text is several encodings</h2>
+<h3 id="ascii-input-versus-ui-output">ASCII input versus UI output</h3>
+<p>Bank 2 screen table above: 40/42 text descriptors (37 nonblank in each, 36/34 distinct nonblank stored slices). They are <strong>already ASCII</strong>. B72A does these substitutions at render time:</p>
+<pre class="listing"><code class="language-text">20→00 space    23→26 #    25→97 copyright key    2C→25 comma    2E→98 period
+41..5A→01..1A  30..39→1B..24
+otherwise &gt;=41 subtract 40, below 41 subtract 15 (8-bit, BNE fallthrough at zero)
+</code></pre>
+<p>Some glyph slots are repainted, e.g. 0:844A loads X=41/46, and EU B4; <code>Z</code> is the stored key for the stroke at 01A0, not a literal Z in <code>COINZIT</code>. <code>Q</code> at 0110 in the EU credit can select the new slash. 0:82C8 treats ranking names differently (<code>20→0</code>, letters −40, add highlight $1E). 0:835C–83B5 / 1:FF0C–FF65 default names are fixed width, not NUL. Standard UI glyphs <code>BE51+8*i</code> for A–Z, <code>BF21+8*i</code> for 0–9; raw copyright and period glyphs BD77–BD86. Example:</p>
+<pre class="listing"><code class="language-asm">; Standard UI tile numbers, not stored ASCII screen entries
+MarbleUiTileMap
+.byte &quot;PRACTICE RACE&quot; ; 10 12 01 03 14 09 03 05 00 12 01 03 05
+MarbleUiAsciiMap
+</code></pre>
+<h3 id="overlay-and-sprite-text-in-bank-0">Overlay and sprite text in bank 0</h3>
+<p>9544/94D6 selects <code>($53)=word(9573+2*$48)</code> (EU 9505). 8038 copies a length-prefixed attribute prefix to $23xx; zero length still consumes one. 80FC then writes nonzero tile bytes, <code>00 n</code> = n blank tiles for n=1..7F, <code>00 00</code> next line, <code>00 80..FF</code> end. Line placement 98DE/9902, wrap at 30; the callback overlays are <strong>not</strong> ASCII. Separate OAM captions at A18F+2*ID (EU A172, valid for 06–11 except 09), plus phase words A0FC for READY/SET/GO. A1DF reads horizontal offset then tiles until FF per line; 00 skips a cell, FF in offset position ends. Sizes below count NT data plus prefix, and output including attribute writes, excluding sprites.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>ID</th><th>USA</th><th>EU</th><th>in</th><th>out</th><th>OAM USA</th><th>use</th></tr>
+</thead>
+<tbody>
+<tr><td>00</td><td>976B–97A6</td><td>96FD–9738</td><td>60</td><td>112</td><td>—</td><td>Practice</td></tr>
+<tr><td>01</td><td>97A7–97E2</td><td>9739–9774</td><td>60</td><td>112</td><td>—</td><td>Beginner</td></tr>
+<tr><td>02</td><td>97E3–9823</td><td>9775–97B5</td><td>65</td><td>112</td><td>—</td><td>Intermediate</td></tr>
+<tr><td>03</td><td>9824–985E</td><td>97B6–97F0</td><td>59</td><td>112</td><td>—</td><td>Aerial</td></tr>
+<tr><td>04</td><td>985F–98A0</td><td>97F1–9832</td><td>66</td><td>120</td><td>—</td><td>Silly</td></tr>
+<tr><td>05</td><td>98A1–98DD</td><td>9833–986F</td><td>61</td><td>112</td><td>—</td><td>Ultimate</td></tr>
+<tr><td>06</td><td>9734–974C</td><td>96C6–96DE</td><td>25</td><td>78</td><td>974D</td><td>out left</td></tr>
+<tr><td>07</td><td>9734–974C</td><td>96C6–96DE</td><td>25</td><td>78</td><td>9716</td><td>out right</td></tr>
+<tr><td>08</td><td>96DF–96F7</td><td>9671–9689</td><td>25</td><td>84</td><td>96F8</td><td>game over</td></tr>
+<tr><td>09</td><td>95E3–9619</td><td>9575–95AB</td><td>55</td><td>103</td><td>—</td><td>Silly message</td></tr>
+<tr><td>0A</td><td>968B–96A3</td><td>961D–9635</td><td>25</td><td>60</td><td>96B8</td><td>left player</td></tr>
+<tr><td>0B</td><td>968B–96A3</td><td>961D–9635</td><td>25</td><td>60</td><td>96A4</td><td>right player</td></tr>
+<tr><td>0C</td><td>965A–9676</td><td>95EC–9608</td><td>29</td><td>77</td><td>9677</td><td>time bonus left</td></tr>
+<tr><td>0D</td><td>965A–9676</td><td>95EC–9608</td><td>29</td><td>77</td><td>9677</td><td>time bonus right</td></tr>
+<tr><td>0E</td><td>961A–963A</td><td>95AC–95CC</td><td>33</td><td>208</td><td>963B</td><td>both bonuses</td></tr>
+<tr><td>0F</td><td>95C2–95D6</td><td>9554–9568</td><td>21</td><td>60</td><td>95D7</td><td>pause</td></tr>
+<tr><td>10</td><td>9597–95AB</td><td>9529–953D</td><td>21</td><td>55</td><td>95AC</td><td>extra left</td></tr>
+<tr><td>11</td><td>9597–95AB</td><td>9529–953D</td><td>21</td><td>55</td><td>95AC</td><td>extra right</td></tr>
+</tbody>
+</table>
+</div>
+<p>The six NT intros expand to four 26-column rows, including <code>TIME TO FINISH</code> and the course name + <code>RACE</code>. To reproduce the <strong>actual</strong> tile bytes, start with A..Z at A6..BF (offset 00), then BF=C (3C). At X=05,14,19,1E,23,28 the FF-mode glyph lists above place the distinct letters of each name consecutively, starting at <strong>8C,8D,8B,8E,8F,8C</strong>. End after Y in Silly resets to 4E for EVRTHNGK, then 84 for OUW. Thus <code>95E3</code> contains <code>EVERYTHING YOU KNOW IS WRONG</code> (e.g. <code>4E 4F 4E 50 92 51 52 90 53 54</code>); 976B contains <code>8C 8D 8E 8F 90 91 8F 92 00 01 B7 A6 BF AA</code>. A5 follows <code>RACE</code>, 68 also follows in IDs 2–5; keep these suffix tiles literal. No single character map can yield two different codes for the C in <code>PRACTICE</code> and the C in <code>RACE</code>. A local exact ca65 fragment:</p>
+<pre class="listing"><code class="language-asm">; Practice dictionary after the other font uploads
+.charmap $50,$8C ; P
+.charmap $52,$8D ; R
+.charmap $41,$8E ; A
+.charmap $43,$8F ; C
+.charmap $54,$90 ; T
+.charmap $49,$91 ; I
+.charmap $45,$92 ; E
+.byte &quot;PRACTICE&quot;,$00,$01
+.charmap $52,$B7
+.charmap $41,$A6
+.charmap $43,$BF
+.charmap $45,$AA
+.byte &quot;RACE&quot;,$A5
+MarbleUiAsciiMap
+</code></pre>
+<p>For all six intro names the byte mapping can also be generated by enumerating the seven-bit keys in the corresponding bank 2 dictionary above, starting at its indicated tile ID. The Silly message is <code>00 02</code> + <code>EVERYTHING</code> + <code>00 01</code> + <code>YOU</code> + <code>00 01</code> + <code>KNOW</code> + <code>00 01</code> + <code>IS</code> + <code>00 01</code> + <code>WRONG</code> + <code>00 01</code>. The OAM text uses <em>another</em> mixed alphabet: X=4B/50 load <code>90=L,91=P,92=Y</code> and <code>8D=B,8E=!,8F=D</code> (0:80F2/80F7; 2:BD37–BD66), with the A6-based letters for the rest. Examples at 96A4/96B8 are RIGHT PLAYER / LEFT PLAYER, and 96CB/96D3/96D9 are <code>READY</code> / <code>SET</code> / <code>GO!</code>. Treat alternate OAM tiles as keys, not as the ASCII input map.</p>
+<p>The literal menu heading is <code>HIGH ROLLERS</code> (two references), not <code>HI-SCORE</code>. The ROM tail copyright and signature are plain bytes, not proof of on-screen text. Counts here are descriptors and exact byte slices, not a count of English sentences.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="cartography.html">&larr; G. Marble Madness: AxROM runtime atlas</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="usa-vs-europe.html">I. USA ↔ Europe: structural edit map &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

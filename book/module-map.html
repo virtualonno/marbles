@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AxROM module map and resolution ledger | Marble Madness Technical Reference</title>
+<meta name="description" content="Each build assigns 131,072 PRG bytes to 91 PRG module instances (87 bank body files plus four instantiated BANK_TRAMPOLINE tails), with no gaps...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/module-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/module-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AxROM module map and resolution ledger | Marble Madness Technical Reference">
+<meta property="og:description" content="Each build assigns 131,072 PRG bytes to 91 PRG module instances (87 bank body files plus four instantiated BANK_TRAMPOLINE tails), with no gaps...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AxROM module map and resolution ledger | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Each build assigns 131,072 PRG bytes to 91 PRG module instances (87 bank body files plus four instantiated BANK_TRAMPOLINE tails), with no gaps...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"AxROM module map and resolution ledger","description":"Each build assigns 131,072 PRG bytes to 91 PRG module instances (87 bank body files plus four instantiated BANK_TRAMPOLINE tails), with no gaps...","url":"https://virtualonno.github.io/marbles/book/module-map.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"AxROM module map and resolution ledger","item":"https://virtualonno.github.io/marbles/book/module-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix D. AxROM module map and resolution ledger</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix D</p>
+<h1 id="axrom-module-map-and-resolution-ledger">AxROM module map and resolution ledger</h1>
+</header>
+<section class="chapter-lead">
+<p>Each build assigns <strong>131,072 PRG bytes</strong> to 91 PRG module instances (87 bank body files plus four instantiated <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L28"><code>BANK_TRAMPOLINE</code></a> tails), with no gaps or duplicate physical owners. Only <strong>4 US / 2 European bytes</strong> remain explicitly open. Byte ownership and evidence of reachability are distinct: a few short unreachable spans preserve retail instructions without speculative callers.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#reading-the-map">Reading the map</a></li>
+<li><a href="#assembly-and-link-contract">Assembly and link contract</a></li>
+<li><a href="#classification-overrides-and-exclusions">Classification overrides and exclusions</a></li>
+<li><a href="#consumer-index-for-formerly-unknown-data">Consumer index for formerly unknown data</a></li>
+<li><a href="#cross-checks-and-reconstruction-constraints">Cross-checks and reconstruction constraints</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;D.&quot;;">
+<h2 id="reading-the-map">Reading the map</h2>
+<p>All ranges are hexadecimal, half-open <strong>CPU</strong> intervals in the bank shown; sizes and counts are decimal. File offset = <code>16 + bank * 32768 + (PC - $8000)</code>. Δ = Europe minus USA. Each breakdown is <strong>C/D/U/P/O</strong>, in that order:</p>
+<ul>
+<li><strong>C</strong> — static instructions including export veneers, the 93-byte copied kernel and the three-byte reset redirect. Includes handlers callable by table, not a claim every state was played. Instruction bytes win over simultaneous resource reads.</li>
+<li><strong>D</strong> — physical table, asset, string, vector, bus value or other data. Includes indexed domains (not every element need be chosen), shared windows and observed reads. Not a count of individual bytes proven to affect play.</li>
+<li><strong>U</strong> — skipped slots, isolated instruction fragments or unselected data for which there is a specific exclusion under the recovered control flow or selector domains. Preserve them. This is not a proof about arbitrary corrupted RAM.</li>
+<li><strong>P</strong> — fill, all FF. A run of zeros alone was not taken as alignment. <strong>O</strong> — open, owned but not typed by inference from its neighbors.</li>
+</ul>
+<p>To reproduce the totals, expand the bank runs in <a href="cartography.html#complete-physical-extent-ledger">cartography</a>. C/E/J/K there map to C, N to U, F to P, and the other typed classes to D, subject to the overrides below. The consumer index accounts for the formerly unknown data. See also the <a href="subsystems-audio-gfx-levels.html">resource decoders</a>, <a href="memory-map.html">RAM evidence</a> and <a href="usa-vs-europe.html">regional differences</a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Bank 0</th><th>Bank 1</th><th>Bank 2</th><th>Bank 3</th><th>PRG C/D/U/P/O</th><th class="align-right">Total</th></tr>
+</thead>
+<tbody>
+<tr><td>USA</td><td>16482/16175/86/23/2</td><td>3422/29179/40/125/2</td><td>3914/28776/49/29/0</td><td>2488/30186/8/86/0</td><td>26306/104316/183/263/4</td><td class="align-right">131072</td></tr>
+<tr><td>Europe</td><td>16613/16054/78/23/0</td><td>3460/29246/41/19/2</td><td>3920/28779/50/19/0</td><td>2495/30163/8/102/0</td><td>26488/104242/177/163/2</td><td class="align-right">131072</td></tr>
+</tbody>
+</table>
+</div>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Original <code>?</code> only</th><th class="align-right">C</th><th class="align-right">D</th><th class="align-right">U</th><th class="align-right">P</th><th class="align-right">O</th><th class="align-right">Total</th></tr>
+</thead>
+<tbody>
+<tr><td>USA</td><td class="align-right">60</td><td class="align-right">16238</td><td class="align-right">156</td><td class="align-right">8</td><td class="align-right">4</td><td class="align-right">16466</td></tr>
+<tr><td>Europe</td><td class="align-right">60</td><td class="align-right">16262</td><td class="align-right">150</td><td class="align-right">3</td><td class="align-right">2</td><td class="align-right">16477</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="assembly-and-link-contract">Assembly and link contract</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/header.s"><code>src/common/header.s</code></a> is outside the banks: <code>HEADER</code>, file <code>[0000..0010)</code>, 16 data bytes in each build, Δ 0. Preserve the NES 2.0 mapper 7, eight 16 KiB PRG units, no CHR ROM, 8 KiB CHR RAM, and select submapper 1/NTSC or 2/PAL. Define <strong>only</strong> <code>VERSION_US=1</code> or <code>VERSION_EU=1</code> for <code>ca65</code> (plus <code>-D WITH_HEADER=1</code> when linking with <code>ld65</code>). At link time pass <code>-D VERSION_EU=0</code> for USA or <code>-D VERSION_EU=1</code> for PAL (<code>ld65 -C link/marblemadness.cfg -D VERSION_EU=...</code>). The linker symbol is numeric and independent of ca65&#39;s <code>.ifdef</code>. Do not define the inactive region to zero at assembly time.</p>
+<p>All 87 bank modules and the four <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L28"><code>BANK_TRAMPOLINE</code></a> tails assemble as one unified translation unit via <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/marblemadness.s"><code>src/marblemadness.s</code></a>, ordered in exact table sequence within each bank. Each ordinary basename denotes <code>src/bankN/&lt;basename&gt;.s</code> in <code>BANKN</code> (with the synchronized bus-conflict prefix tables pinned in <code>BANKN_HEAD</code> at <code>$8000</code>), and <code>bank_trampoline.s</code> denotes <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s"><code>src/common/bank_trampoline.s</code></a> instantiated once per physical bank in <code>BANKN_TAIL</code>, not a fifth bank. The 39/21/19/12 counts include those four tail instances. Header and stack/BSS reservations do not contribute PRG bytes. Use labels and imports, not <code>.org</code> at module starts. At the end of the body the linker may supply the final FF gap; never emit it twice. Internal FF spans must instead be preserved by their owners.</p>
+<ul>
+<li>Each bank begins at <code>$8000</code> with its optional pinned bus-conflict prefix (<code>BANK0_HEAD</code>–<code>BANK3_HEAD</code>, 8 bytes in USA Bank 0 and 20 bytes in all four Europe banks), followed immediately by the shiftable bank body (<code>BANK0</code>–<code>BANK3</code>). A tail starts at <code>$FF69 + $17 * VERSION_EU</code>: $FF69 (151 bytes) or $FF80 (128). Anchor the <strong>whole</strong> tail, not just the JMP vector: US $FF80 is already the restoring store. Each tail includes the indirect reset redirect at $FFF7 and NMI/RESET/IRQ words at $FFFA. Assert the vector label and end size at link time, and <code>__HEADER_SIZE__ = 16</code>; filling a short segment must not disguise a missing instruction.</li>
+<li>US <code>bank_call</code> stores through $8000. PAL uses indexed writes over the replicated 00..13 bus prefixes; constant NMI writes include $8003. PAL export slots start at $8014 (bank 1 adds a tenth slot); US exports start at $8000. Resolve the common low-byte slots from labels, keep the target high byte $80 and preserve the nametable bit. <code>JMP ($000F)</code> executes <strong>in the selected bank</strong>. Full NMI and reset continue in bank 0, short NMI in 3. Emit the inactive banks&#39; NOPs and unreachable restore bytes too.</li>
+<li>Keep all relative branches within their unit. Rebuild LE and split addresses, including biased bases, from symbols. A table address is not necessarily a record start. The $0700/$0728 kernel is copied from bank 1; operand offsets, patched absolute continuations and high-byte arithmetic must track labels. Preserve $F700 row alignment and $F900 page alignment (use linker assertions, not a second copy of the tables). Preserve bank 0’s $FCA0 raster entry with its preceding regional fill when reproducing retail timing.</li>
+<li>Some reads intentionally cross semantic boundaries. The Silly terrain/Ultimate visibility unit, marble source/uploader and bank 3 driver/CHR unit below keep these overlaps internal. Never extract the overlapping ranges as second output segments.</li>
+</ul>
+<h3 id="bank-0--39-units">Bank 0 — 39 units</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>USA</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th>Europe</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th class="align-right">Δ</th><th>Key ownership</th></tr>
+</thead>
+<tbody>
+<tr><td><code>bank_table.s</code></td><td>[8000..802F)</td><td class="align-right">47</td><td>0/47/0/0/0</td><td>[8000..8030)</td><td class="align-right">48</td><td>0/48/0/0/0</td><td class="align-right">+1</td><td>Mapper values, leading copyright</td></tr>
+<tr><td><code>overlay_upload.s</code></td><td>[802F..81FC)</td><td class="align-right">461</td><td>461/0/0/0/0</td><td>[8030..81FA)</td><td class="align-right">458</td><td>458/0/0/0/0</td><td class="align-right">-3</td><td>Attribute prefix, line writer and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_upload.s#L45"><code>advance_overlay_step</code></a></td></tr>
+<tr><td><code>reset_scores.s</code></td><td>[81FC..83B6)</td><td class="align-right">442</td><td>350/92/0/0/0</td><td>[81FA..8350)</td><td class="align-right">342</td><td>340/2/0/0/0</td><td class="align-right">-100</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s#L4"><code>reset_main</code></a>, ranking setup and row writer; US default scores</td></tr>
+<tr><td><code>title_menus.s</code></td><td>[83B6..8583)</td><td class="align-right">461</td><td>441/20/0/0/0</td><td>[8350..8510)</td><td class="align-right">448</td><td>428/20/0/0/0</td><td class="align-right">-13</td><td>Title, credits, player/control selection, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/title_menus.s#L240"><code>nmi_main</code></a> and mode words</td></tr>
+<tr><td><code>chr_streams/silly_scroll_chr.s</code></td><td>[8583..8A16)</td><td class="align-right">1171</td><td>0/1171/0/0/0</td><td>[8510..89A3)</td><td class="align-right">1171</td><td>0/1171/0/0/0</td><td class="align-right">0</td><td>Pattern streams: group 5 first part and group 6</td></tr>
+<tr><td><code>rebounds.s</code></td><td>[8A16..8BFA)</td><td class="align-right">484</td><td>453/31/0/0/0</td><td>[89A3..8B84)</td><td class="align-right">481</td><td>450/31/0/0/0</td><td class="align-right">-3</td><td>Cell-edge reflection, position rollback, target quadrants, scroll participation</td></tr>
+<tr><td><code>rectangle_queue.s</code></td><td>[8BFA..901A)</td><td class="align-right">1056</td><td>294/760/2/0/0</td><td>[8B84..8FA4)</td><td class="align-right">1056</td><td>294/760/2/0/0</td><td class="align-right">0</td><td>Aerial cycle, clipping, stack dispatch and six rectangle columns</td></tr>
+<tr><td><code>name_entry.s</code></td><td>[901A..925E)</td><td class="align-right">580</td><td>496/84/0/0/0</td><td>[8FA4..91E9)</td><td class="align-right">581</td><td>497/84/0/0/0</td><td class="align-right">+1</td><td>Name screen, cursor, selection grid and cell impulses</td></tr>
+<tr><td><code>ranking_frame.s</code></td><td>[925E..92CB)</td><td class="align-right">109</td><td>109/0/0/0/0</td><td>[91E9..9251)</td><td class="align-right">104</td><td>104/0/0/0/0</td><td class="align-right">-5</td><td>Ranking palette, frame handler, palette and row phase helpers</td></tr>
+<tr><td><code>course_setup.s</code></td><td>[92CB..9544)</td><td class="align-right">633</td><td>601/18/14/0/0</td><td>[9251..94D6)</td><td class="align-right">645</td><td>613/18/14/0/0</td><td class="align-right">+12</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L4"><code>start_race</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L11"><code>setup_course</code></a>, player defaults and setup indices</td></tr>
+<tr><td><code>overlay_text.s</code></td><td>[9544..9996)</td><td class="align-right">1106</td><td>47/1059/0/0/0</td><td>[94D6..9928)</td><td class="align-right">1106</td><td>47/1059/0/0/0</td><td class="align-right">0</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_text.s#L4"><code>set_overlay</code></a>, NT/caption streams, placement and clip bounds</td></tr>
+<tr><td><code>race_loop.s</code></td><td>[9996..9DE2)</td><td class="align-right">1100</td><td>1028/72/0/0/0</td><td>[9928..9DBD)</td><td class="align-right">1173</td><td>1101/72/0/0/0</td><td class="align-right">+73</td><td>Row call, animated planes, stack writer, input, actor and bonus schedule, HUD OAM</td></tr>
+<tr><td><code>scrolling.s</code></td><td>[9DE2..9F45)</td><td class="align-right">355</td><td>165/190/0/0/0</td><td>[9DBD..9F20)</td><td class="align-right">355</td><td>165/190/0/0/0</td><td class="align-right">0</td><td>Row addresses, forward/backward limits and scroll steps</td></tr>
+<tr><td><code>overlay_frames.s</code></td><td>[9F45..A3E6)</td><td class="align-right">1185</td><td>1069/106/8/0/2</td><td>[9F20..A3C8)</td><td class="align-right">1192</td><td>1086/106/0/0/0</td><td class="align-right">+7</td><td>Dispatch, time awards, pause, countdown, caption OAM, timer, intro uploads</td></tr>
+<tr><td><code>course_rectangles.s</code></td><td>[A3E6..A79F)</td><td class="align-right">953</td><td>0/953/0/0/0</td><td>[A3C8..A781)</td><td class="align-right">953</td><td>0/953/0/0/0</td><td class="align-right">0</td><td>NT rectangle tiles including IDs 00–05</td></tr>
+<tr><td><code>waves.s</code></td><td>[A79F..A9AC)</td><td class="align-right">525</td><td>469/56/0/0/0</td><td>[A781..A98B)</td><td class="align-right">522</td><td>466/56/0/0/0</td><td class="align-right">-3</td><td>Beginner cycle, Intermediate phase and wave contact profiles</td></tr>
+<tr><td><code>chr_streams/aerial_scroll_chr.s</code></td><td>[A9AC..AEA3)</td><td class="align-right">1271</td><td>0/1271/0/0/0</td><td>[A98B..AE82)</td><td class="align-right">1271</td><td>0/1271/0/0/0</td><td class="align-right">0</td><td>Group 4 CHR runs and palette writes</td></tr>
+<tr><td><code>motion_math.s</code></td><td>[AEA3..B221)</td><td class="align-right">894</td><td>822/72/0/0/0</td><td>[AE82..B1FE)</td><td class="align-right">892</td><td>820/72/0/0/0</td><td class="align-right">-2</td><td>Actor overlap, pursuit, axis integrators and acceleration</td></tr>
+<tr><td><code>contact_dispatch.s</code></td><td>[B221..B563)</td><td class="align-right">834</td><td>664/170/0/0/0</td><td>[B1FE..B540)</td><td class="align-right">834</td><td>664/170/0/0/0</td><td class="align-right">0</td><td>Surface response words, bonuses, finish, action zones</td></tr>
+<tr><td><code>actor_dispatch.s</code></td><td>[B563..BA32)</td><td class="align-right">1231</td><td>1057/174/0/0/0</td><td>[B540..BA09)</td><td class="align-right">1225</td><td>1051/174/0/0/0</td><td class="align-right">-6</td><td>Slot loop, projection, state words, press/crush and transfer handlers</td></tr>
+<tr><td><code>path_actors.s</code></td><td>[BA32..BFCE)</td><td class="align-right">1436</td><td>1304/131/1/0/0</td><td>[BA09..BFA3)</td><td class="align-right">1434</td><td>1302/131/1/0/0</td><td class="align-right">-2</td><td>Fixed drawings, path follower, capture, reentry and sequence stepping</td></tr>
+<tr><td><code>player_motion.s</code></td><td>[BFCE..C51A)</td><td class="align-right">1356</td><td>1317/13/26/0/0</td><td>[BFA3..C4F9)</td><td class="align-right">1366</td><td>1327/13/26/0/0</td><td class="align-right">+10</td><td>Respawn, damage, finish, player and marble mover control, press tests</td></tr>
+<tr><td><code>pattern_schedule.s</code></td><td>[C51A..CA13)</td><td class="align-right">1273</td><td>200/1073/0/0/0</td><td>[C4F9..C9F2)</td><td class="align-right">1273</td><td>200/1073/0/0/0</td><td class="align-right">0</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_schedule.s#L4"><code>nmi_pattern_step</code></a>, nine schedules, five parallel CHR columns</td></tr>
+<tr><td><code>chr_streams/beg_interm_scroll_chr.s</code></td><td>[CA13..D8A8)</td><td class="align-right">3733</td><td>0/3733/0/0/0</td><td>[C9F2..D887)</td><td class="align-right">3733</td><td>0/3733/0/0/0</td><td class="align-right">0</td><td>Group 0–2 run streams</td></tr>
+<tr><td><code>beginner_forces.s</code></td><td>[D8A8..DACD)</td><td class="align-right">549</td><td>229/320/0/0/0</td><td>[D887..DAAC)</td><td class="align-right">549</td><td>229/320/0/0/0</td><td class="align-right">0</td><td>Quadrant and phase forces, group 5 continuation</td></tr>
+<tr><td><code>actor_contacts.s</code></td><td>[DACD..DD44)</td><td class="align-right">631</td><td>623/8/0/0/0</td><td>[DAAC..DD23)</td><td class="align-right">631</td><td>623/8/0/0/0</td><td class="align-right">0</td><td>Proximity, collision impulses and axis response flags</td></tr>
+<tr><td><code>chr_streams/beginner_scroll_chr.s</code></td><td>[DD44..E0FA)</td><td class="align-right">950</td><td>0/950/0/0/0</td><td>[DD23..E0D9)</td><td class="align-right">950</td><td>0/950/0/0/0</td><td class="align-right">0</td><td>Group 3 run streams</td></tr>
+<tr><td><code>terrain_response.s</code></td><td>[E0FA..E3E0)</td><td class="align-right">742</td><td>631/110/1/0/0</td><td>[E0D9..E3BF)</td><td class="align-right">742</td><td>631/110/1/0/0</td><td class="align-right">0</td><td>Ultimate animation, contact slopes, drag, Aerial tilt and Ultimate phases</td></tr>
+<tr><td><code>ultimate_rectangles.s</code></td><td>[E3E0..E7D6)</td><td class="align-right">1014</td><td>0/1014/0/0/0</td><td>[E3BF..E7B5)</td><td class="align-right">1014</td><td>0/1014/0/0/0</td><td class="align-right">0</td><td>Paired phase rectangle tiles, including shared sources</td></tr>
+<tr><td><code>chr_streams/ultimate_scroll_chr.s</code></td><td>[E7D6..E91A)</td><td class="align-right">324</td><td>0/324/0/0/0</td><td>[E7B5..E8F9)</td><td class="align-right">324</td><td>0/324/0/0/0</td><td class="align-right">0</td><td>Group 8 run streams</td></tr>
+<tr><td><code>special_actors.s</code></td><td>[E91A..EE1F)</td><td class="align-right">1285</td><td>1147/138/0/0/0</td><td>[E8F9..EE0A)</td><td class="align-right">1297</td><td>1159/138/0/0/0</td><td class="align-right">+12</td><td>Hazard/press helpers, Aerial groups, Silly movers, checkpoint selection, draw queue</td></tr>
+<tr><td><code>chr_streams/actor_and_aerial_chr.s</code></td><td>[EE1F..F457)</td><td class="align-right">1592</td><td>0/1571/21/0/0</td><td>[EE0A..F442)</td><td class="align-right">1592</td><td>0/1571/21/0/0</td><td class="align-right">0</td><td>Actor pattern words and sources, duplicate draw columns and group 7 runs</td></tr>
+<tr><td><code>pattern_decode.s</code></td><td>[F457..F4F2)</td><td class="align-right">155</td><td>155/0/0/0/0</td><td>[F442..F4DD)</td><td class="align-right">155</td><td>155/0/0/0/0</td><td class="align-right">0</td><td>Actor and schedule selectors, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_decode.s#L72"><code>unpack_pattern_runs</code></a></td></tr>
+<tr><td><code>results.s</code></td><td>[F4F2..F893)</td><td class="align-right">929</td><td>885/44/0/0/0</td><td>[F4DD..F87F)</td><td class="align-right">930</td><td>886/44/0/0/0</td><td class="align-right">+1</td><td>Results fields, tally, bouncing sprites, score rows and ranking insertion</td></tr>
+<tr><td><code>projection_helpers.s</code></td><td>[F893..F97D)</td><td class="align-right">234</td><td>156/78/0/0/0</td><td>[F87F..F969)</td><td class="align-right">234</td><td>156/78/0/0/0</td><td class="align-right">0</td><td>Other-player contact, transfer records, audio calls and orbit sprites</td></tr>
+<tr><td><code>score_and_palette.s</code></td><td>[F97D..FB7C)</td><td class="align-right">511</td><td>291/220/0/0/0</td><td>[F969..FB75)</td><td class="align-right">524</td><td>304/220/0/0/0</td><td class="align-right">+13</td><td>CHR calls, base-100 addition, HUD columns, split marker, palettes</td></tr>
+<tr><td><code>system_io.s</code></td><td>[FB7C..FCA0)</td><td class="align-right">292</td><td>285/0/4/3/0</td><td>[FB75..FCA0)</td><td class="align-right">299</td><td>279/0/4/16/0</td><td class="align-right">+7</td><td>Controller reads, RAM/NT clearing, RNG, render/NMI and screen calls</td></tr>
+<tr><td><code>raster.s</code></td><td>[FCA0..FF69)</td><td class="align-right">713</td><td>660/36/1/16/0</td><td>[FCA0..FF80)</td><td class="align-right">736</td><td>699/36/0/1/0</td><td class="align-right">+23</td><td>Split waits, marble/row/HUD uploads, race NMI, delays, color splits, CHR clear</td></tr>
+<tr><td><code>bank_trampoline.s</code></td><td>[FF69..10000)</td><td class="align-right">151</td><td>73/66/8/4/0</td><td>[FF80..10000)</td><td class="align-right">128</td><td>79/34/9/6/0</td><td class="align-right">-23</td><td>Bank call, dispatch, NMI/IRQ/reset slots, copyright, redirect and vectors</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-1--21-units">Bank 1 — 21 units</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>USA</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th>Europe</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th class="align-right">Δ</th><th>Key ownership</th></tr>
+</thead>
+<tbody>
+<tr><td><code>exports.s</code></td><td>[8000..8056)</td><td class="align-right">86</td><td>27/59/0/0/0</td><td>[8000..804E)</td><td class="align-right">78</td><td>30/48/0/0/0</td><td class="align-right">-8</td><td>Export jumps and copyright; US repeat counts and side limits</td></tr>
+<tr><td><code>surface_probe.s</code></td><td>[8056..882B)</td><td class="align-right">2005</td><td>1121/884/0/0/0</td><td>[804E..8823)</td><td class="align-right">2005</td><td>1121/884/0/0/0</td><td class="align-right">0</td><td>Terrain coordinate walk, dispatch, height grids and contact tests</td></tr>
+<tr><td><code>practice_terrain.s</code></td><td>[882B..90BB)</td><td class="align-right">2192</td><td>0/2192/0/0/0</td><td>[8823..90B3)</td><td class="align-right">2192</td><td>0/2192/0/0/0</td><td class="align-right">0</td><td>Terrain and checkpoint directories, Practice lists, height delta columns</td></tr>
+<tr><td><code>beginner_visibility.s</code></td><td>[90BB..95C1)</td><td class="align-right">1286</td><td>0/1286/0/0/0</td><td>[90B3..95B9)</td><td class="align-right">1286</td><td>0/1286/0/0/0</td><td class="align-right">0</td><td>Beginner mask columns</td></tr>
+<tr><td><code>beginner_terrain.s</code></td><td>[95C1..9EAF)</td><td class="align-right">2286</td><td>0/2286/0/0/0</td><td>[95B9..9EA7)</td><td class="align-right">2286</td><td>0/2286/0/0/0</td><td class="align-right">0</td><td>Beginner surface lists</td></tr>
+<tr><td><code>terrain_setup.s</code></td><td>[9EAF..9F5B)</td><td class="align-right">172</td><td>106/66/0/0/0</td><td>[9EA7..9F53)</td><td class="align-right">172</td><td>106/66/0/0/0</td><td class="align-right">0</td><td>Kernel copy, course roots, start coordinates and phase intervals</td></tr>
+<tr><td><code>silly_visibility.s</code></td><td>[9F5B..A55B)</td><td class="align-right">1536</td><td>0/1536/0/0/0</td><td>[9F53..A553)</td><td class="align-right">1536</td><td>0/1536/0/0/0</td><td class="align-right">0</td><td>Silly mask columns</td></tr>
+<tr><td><code>silly_and_masks.s</code></td><td>[A55B..B496)</td><td class="align-right">3899</td><td>0/3899/0/0/0</td><td>[A553..B48E)</td><td class="align-right">3899</td><td>0/3899/0/0/0</td><td class="align-right">0</td><td>Silly terrain and overlapping Ultimate visibility columns</td></tr>
+<tr><td><code>ultimate_terrain.s</code></td><td>[B496..BC68)</td><td class="align-right">2002</td><td>0/2002/0/0/0</td><td>[B48E..BC60)</td><td class="align-right">2002</td><td>0/2002/0/0/0</td><td class="align-right">0</td><td>Ultimate surface lists</td></tr>
+<tr><td><code>surface_controls.s</code></td><td>[BC68..BFE7)</td><td class="align-right">895</td><td>319/576/0/0/0</td><td>[BC60..BFDF)</td><td class="align-right">895</td><td>319/576/0/0/0</td><td class="align-right">0</td><td>Diagonal profiles, property pages and major-axis control readers</td></tr>
+<tr><td><code>intermediate_visibility.s</code></td><td>[BFE7..C4C2)</td><td class="align-right">1243</td><td>0/1243/0/0/0</td><td>[BFDF..C4BA)</td><td class="align-right">1243</td><td>0/1243/0/0/0</td><td class="align-right">0</td><td>Intermediate mask columns</td></tr>
+<tr><td><code>intermediate_terrain.s</code></td><td>[C4C2..CB5F)</td><td class="align-right">1693</td><td>0/1693/0/0/0</td><td>[C4BA..CB57)</td><td class="align-right">1693</td><td>0/1693/0/0/0</td><td class="align-right">0</td><td>Intermediate surface lists</td></tr>
+<tr><td><code>marble_masking.s</code></td><td>[CB5F..D04F)</td><td class="align-right">1264</td><td>1260/4/0/0/0</td><td>[CB57..D047)</td><td class="align-right">1264</td><td>1260/4/0/0/0</td><td class="align-right">0</td><td>Control transform, RAM kernels, visibility search, compositing, operand patcher</td></tr>
+<tr><td><code>checkpoints.s</code></td><td>[D04F..D456)</td><td class="align-right">1031</td><td>120/909/0/0/2</td><td>[D047..D44E)</td><td class="align-right">1031</td><td>120/909/0/0/2</td><td class="align-right">0</td><td>Checkpoint remap and placement, X/Y columns and six remap vectors</td></tr>
+<tr><td><code>visibility_shapes.s</code></td><td>[D456..DD15)</td><td class="align-right">2239</td><td>19/2204/16/0/0</td><td>[D44E..DD0D)</td><td class="align-right">2239</td><td>19/2204/16/0/0</td><td class="align-right">0</td><td>Record skipper, split column pointers, Practice masks, shape offsets and spans</td></tr>
+<tr><td><code>marble_patterns.s</code></td><td>[DD15..EA28)</td><td class="align-right">3347</td><td>383/2964/0/0/0</td><td>[DD0D..EA2D)</td><td class="align-right">3360</td><td>400/2960/0/0/0</td><td class="align-right">+13</td><td>Last raw source overlapping uploader, builder, plane masks, frame pointers and rotation</td></tr>
+<tr><td><code>aerial_visibility.s</code></td><td>[EA28..EFD6)</td><td class="align-right">1454</td><td>0/1454/0/0/0</td><td>[EA2D..EFDB)</td><td class="align-right">1454</td><td>0/1454/0/0/0</td><td class="align-right">0</td><td>Aerial mask columns</td></tr>
+<tr><td><code>aerial_terrain.s</code></td><td>[EFD6..F700)</td><td class="align-right">1834</td><td>0/1824/2/8/0</td><td>[EFDB..F700)</td><td class="align-right">1829</td><td>0/1824/2/3/0</td><td class="align-right">-5</td><td>Aerial surface lists and pre-mask fill</td></tr>
+<tr><td><code>mask_lookup.s</code></td><td>[F700..FF00)</td><td class="align-right">2048</td><td>0/2032/8/8/0</td><td>[F700..FF00)</td><td class="align-right">2048</td><td>0/2038/8/2/0</td><td class="align-right">0</td><td>Eight-byte mask rows, EU limits and six shift pages</td></tr>
+<tr><td><code>score_defaults.s</code></td><td>[FF00..FF69)</td><td class="align-right">105</td><td>0/0/0/105/0</td><td>[FF00..FF80)</td><td class="align-right">128</td><td>12/108/0/8/0</td><td class="align-right">+23</td><td>US slack; EU score seeder, records, repeat counts and player schedule</td></tr>
+<tr><td><code>bank_trampoline.s</code></td><td>[FF69..10000)</td><td class="align-right">151</td><td>67/66/14/4/0</td><td>[FF80..10000)</td><td class="align-right">128</td><td>73/34/15/6/0</td><td class="align-right">-23</td><td>Bank call, dispatch, NMI/IRQ/reset slots, copyright, redirect and vectors</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-2--19-units">Bank 2 — 19 units</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>USA</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th>Europe</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th class="align-right">Δ</th><th>Key ownership</th></tr>
+</thead>
+<tbody>
+<tr><td><code>exports.s</code></td><td>[8000..804B)</td><td class="align-right">75</td><td>36/39/0/0/0</td><td>[8000..8054)</td><td class="align-right">84</td><td>36/48/0/0/0</td><td class="align-right">+9</td><td>Export jumps, bus prefix where present and copyright</td></tr>
+<tr><td><code>course_headers.s</code></td><td>[804B..80BA)</td><td class="align-right">111</td><td>39/72/0/0/0</td><td>[8054..80C3)</td><td class="align-right">111</td><td>39/72/0/0/0</td><td class="align-right">0</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/course_headers.s#L8"><code>init_course_pointers</code></a>, six 12-byte headers</td></tr>
+<tr><td><code>silly_rows.s</code></td><td>[80BA..91E2)</td><td class="align-right">4392</td><td>0/4392/0/0/0</td><td>[80C3..91EB)</td><td class="align-right">4392</td><td>0/4392/0/0/0</td><td class="align-right">0</td><td>NT, attribute and row-sprite sources and pointers</td></tr>
+<tr><td><code>scroll_decoder.s</code></td><td>[91E2..9459)</td><td class="align-right">631</td><td>631/0/0/0/0</td><td>[91EB..9462)</td><td class="align-right">631</td><td>631/0/0/0/0</td><td class="align-right">0</td><td>OAM rows, reverse NT expansion and attribute merging</td></tr>
+<tr><td><code>ultimate_rows.s</code></td><td>[9459..A1AB)</td><td class="align-right">3410</td><td>0/3410/0/0/0</td><td>[9462..A1B4)</td><td class="align-right">3410</td><td>0/3410/0/0/0</td><td class="align-right">0</td><td>NT, attribute and row-sprite sources and pointers</td></tr>
+<tr><td><code>practice_rows.s</code></td><td>[A1AB..AC4D)</td><td class="align-right">2722</td><td>0/2722/0/0/0</td><td>[A1B4..AC56)</td><td class="align-right">2722</td><td>0/2722/0/0/0</td><td class="align-right">0</td><td>NT, attribute and row-sprite sources and pointers</td></tr>
+<tr><td><code>aerial_groups.s</code></td><td>[AC4D..B183)</td><td class="align-right">1334</td><td>581/753/0/0/0</td><td>[AC56..B18C)</td><td class="align-right">1334</td><td>581/753/0/0/0</td><td class="align-right">0</td><td>Group scan, cell programs, bounds, composition and tile placement tables</td></tr>
+<tr><td><code>beginner_sprites.s</code></td><td>[B183..B2D7)</td><td class="align-right">340</td><td>0/340/0/0/0</td><td>[B18C..B2E0)</td><td class="align-right">340</td><td>0/340/0/0/0</td><td class="align-right">0</td><td>Beginner row-sprite pointer halves (payload after attributes)</td></tr>
+<tr><td><code>scroll_events.s</code></td><td>[B2D7..B6DE)</td><td class="align-right">1031</td><td>492/539/0/0/0</td><td>[B2E0..B6E7)</td><td class="align-right">1031</td><td>492/539/0/0/0</td><td class="align-right">0</td><td>Event scan, allocation, six spawn lists and separate path pool</td></tr>
+<tr><td><code>screens.s</code></td><td>[B6DE..BB95)</td><td class="align-right">1207</td><td>202/973/32/0/0</td><td>[B6E7..BBAB)</td><td class="align-right">1220</td><td>202/986/32/0/0</td><td class="align-right">+13</td><td>Screen loader, six columns, text and attribute pairs</td></tr>
+<tr><td><code>chr_upload.s</code></td><td>[BB95..C1C1)</td><td class="align-right">1580</td><td>230/1350/0/0/0</td><td>[BBAB..C1E4)</td><td class="align-right">1593</td><td>230/1363/0/0/0</td><td class="align-right">+13</td><td>Overlapping mode entries, five-byte descriptors, glyph keys and planes</td></tr>
+<tr><td><code>beginner_rows.s</code></td><td>[C1C1..D260)</td><td class="align-right">4255</td><td>0/4255/0/0/0</td><td>[C1E4..D283)</td><td class="align-right">4255</td><td>0/4255/0/0/0</td><td class="align-right">0</td><td>NT and attribute directories, rows and sprite payloads</td></tr>
+<tr><td><code>actor_sequences.s</code></td><td>[D260..D2F2)</td><td class="align-right">146</td><td>146/0/0/0/0</td><td>[D283..D315)</td><td class="align-right">146</td><td>146/0/0/0/0</td><td class="align-right">0</td><td>Return to origin and path reader</td></tr>
+<tr><td><code>intermediate_rows.s</code></td><td>[D2F2..E1E4)</td><td class="align-right">3826</td><td>0/3826/0/0/0</td><td>[D315..E207)</td><td class="align-right">3826</td><td>0/3826/0/0/0</td><td class="align-right">0</td><td>NT, attribute and row-sprite sources and pointers</td></tr>
+<tr><td><code>aerial_rows.s</code></td><td>[E1E4..EFD0)</td><td class="align-right">3564</td><td>0/3564/0/0/0</td><td>[E207..EFF3)</td><td class="align-right">3564</td><td>0/3564/0/0/0</td><td class="align-right">0</td><td>NT, attribute and row-sprite sources and pointers</td></tr>
+<tr><td><code>projection.s</code></td><td>[EFD0..F3BB)</td><td class="align-right">1003</td><td>985/18/0/0/0</td><td>[EFF3..F3DE)</td><td class="align-right">1003</td><td>985/18/0/0/0</td><td class="align-right">0</td><td>Projection, depth sort, actor OAM interpreter and bonus sprites</td></tr>
+<tr><td><code>drawings.s</code></td><td>[F3BB..FCB2)</td><td class="align-right">2295</td><td>0/2295/0/0/0</td><td>[F3DE..FCD5)</td><td class="align-right">2295</td><td>0/2295/0/0/0</td><td class="align-right">0</td><td>Drawing pointers, metasprite records and special component tables</td></tr>
+<tr><td><code>draw_helpers.s</code></td><td>[FCB2..FF69)</td><td class="align-right">695</td><td>505/162/3/25/0</td><td>[FCD5..FF80)</td><td class="align-right">683</td><td>505/162/3/13/0</td><td class="align-right">-12</td><td>Timed overlay, orbit projection, group sort tests, no-op export target</td></tr>
+<tr><td><code>bank_trampoline.s</code></td><td>[FF69..10000)</td><td class="align-right">151</td><td>67/66/14/4/0</td><td>[FF80..10000)</td><td class="align-right">128</td><td>73/34/15/6/0</td><td class="align-right">-23</td><td>Bank call, dispatch, NMI/IRQ/reset slots, copyright, redirect and vectors</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-3--12-units">Bank 3 — 12 units</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>USA</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th>Europe</th><th class="align-right">Bytes</th><th>C/D/U/P/O</th><th class="align-right">Δ</th><th>Key ownership</th></tr>
+</thead>
+<tbody>
+<tr><td><code>exports.s</code></td><td>[8000..8048)</td><td class="align-right">72</td><td>33/39/0/0/0</td><td>[8000..8051)</td><td class="align-right">81</td><td>33/48/0/0/0</td><td class="align-right">+9</td><td>Export jumps, bus prefix where present and copyright</td></tr>
+<tr><td><code>music_sequences.s</code></td><td>[8048..8CA9)</td><td class="align-right">3169</td><td>0/3169/0/0/0</td><td>[8051..8CB2)</td><td class="align-right">3169</td><td>0/3169/0/0/0</td><td class="align-right">0</td><td>Main header, note, command and repeat-body pool</td></tr>
+<tr><td><code>ppu_blocks.s</code></td><td>[8CA9..9BB0)</td><td class="align-right">3847</td><td>184/3663/0/0/0</td><td>[8CB2..9BB9)</td><td class="align-right">3847</td><td>184/3663/0/0/0</td><td class="align-right">0</td><td>Decimal conversion, block uploader, five-byte directory, streams and run reader</td></tr>
+<tr><td><code>wave_patches.s</code></td><td>[9BB0..9D8D)</td><td class="align-right">477</td><td>34/443/0/0/0</td><td>[9BB9..9D96)</td><td class="align-right">477</td><td>34/443/0/0/0</td><td class="align-right">0</td><td>Page-one patcher, biased words and patch lists</td></tr>
+<tr><td><code>animated_patterns.s</code></td><td>[9D8D..A0C7)</td><td class="align-right">826</td><td>42/784/0/0/0</td><td>[9D96..A0D0)</td><td class="align-right">826</td><td>42/784/0/0/0</td><td class="align-right">0</td><td>Eight source words, 96-byte frames and copy loop</td></tr>
+<tr><td><code>audio_engine.s</code></td><td>[A0C7..A87D)</td><td class="align-right">1974</td><td>1388/586/0/0/0</td><td>[A0D0..A886)</td><td class="align-right">1974</td><td>1388/586/0/0/0</td><td class="align-right">0</td><td>Shared CHR/driver bytes, request queue, song setup, slot tick and command handlers</td></tr>
+<tr><td><code>audio_tables.s</code></td><td>[A87D..AA81)</td><td class="align-right">516</td><td>0/514/2/0/0</td><td>[A886..AA8A)</td><td class="align-right">516</td><td>0/514/2/0/0</td><td class="align-right">0</td><td>Period words, effect pointers and streams, song rows and short music pool</td></tr>
+<tr><td><code>hud_digits.s</code></td><td>[AA81..AFE0)</td><td class="align-right">1375</td><td>594/781/0/0/0</td><td>[AA8A..AFE9)</td><td class="align-right">1375</td><td>594/781/0/0/0</td><td class="align-right">0</td><td>Ranking, score, overlay and timer conversion, digit lookup and tile art</td></tr>
+<tr><td><code>course_patterns_front.s</code></td><td>[AFE0..D87F)</td><td class="align-right">10399</td><td>0/10399/0/0/0</td><td>[AFE9..D888)</td><td class="align-right">10399</td><td>0/10399/0/0/0</td><td class="align-right">0</td><td>Aerial and Silly course streams and intervening PPU sources</td></tr>
+<tr><td><code>course_unpack.s</code></td><td>[D87F..D935)</td><td class="align-right">182</td><td>138/44/0/0/0</td><td>[D888..D93E)</td><td class="align-right">182</td><td>138/44/0/0/0</td><td class="align-right">0</td><td>Course upload, byte emitter, seed and stream directory</td></tr>
+<tr><td><code>course_patterns_back.s</code></td><td>[D935..FF69)</td><td class="align-right">9780</td><td>0/9698/0/82/0</td><td>[D93E..FF80)</td><td class="align-right">9794</td><td>0/9698/0/96/0</td><td class="align-right">+14</td><td>Ultimate, Intermediate, Beginner and empty Practice streams</td></tr>
+<tr><td><code>bank_trampoline.s</code></td><td>[FF69..10000)</td><td class="align-right">151</td><td>75/66/6/4/0</td><td>[FF80..10000)</td><td class="align-right">128</td><td>82/34/6/6/0</td><td class="align-right">-23</td><td>Bank call, dispatch, NMI/IRQ/reset slots, copyright, redirect and vectors</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="classification-overrides-and-exclusions">Classification overrides and exclusions</h2>
+<p>These replace the baseline at the specified bytes, including corrections to some old FF runs. A dash means no counterpart. Uncalled fragments are identified by their instructions, enclosing exits and lack of an incoming edge, not merely by zero visits. The <strong>O</strong> rows are the only untyped bytes: no validated direct, split, dispatch or resource pointer and no traced read justified an interpretation. The open pairs are 00:A3D5 (US only) and 01:D0C7/D0BF. The latter follows an RTS and precedes the first course base; neither the six indexed base reads nor a branch reaches it.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Bank</th><th>USA</th><th>Europe</th><th>Class</th><th>Evidence</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>[8D65..8D67)</td><td>[8CEF..8CF1)</td><td>U</td><td>SEC; RTS skipped by JMP and BEQ</td></tr>
+<tr><td>0</td><td>[94DB..94E9)</td><td>[946D..947B)</td><td>U</td><td>Set player timer and two constants, RTS</td></tr>
+<tr><td>0</td><td>[A3D5..A3D7)</td><td>—</td><td>O</td><td>Unreferenced 14 2C before export wrapper</td></tr>
+<tr><td>0</td><td>[A3DE..A3E6)</td><td>—</td><td>U</td><td>Conditional tail call to FD23, RTS; removed on PAL</td></tr>
+<tr><td>0</td><td>[BA41..BA42)</td><td>[BA18..BA19)</td><td>U</td><td>RTS after tail jump</td></tr>
+<tr><td>0</td><td>[C09B..C0B4)</td><td>[C076..C08F)</td><td>U</td><td>Subtract A from slot Y height and reset animation, RTS</td></tr>
+<tr><td>0</td><td>[C119..C11A)</td><td>[C0F0..C0F1)</td><td>U</td><td>RTS after tail jump</td></tr>
+<tr><td>0</td><td>[E362..E363)</td><td>[E341..E342)</td><td>U</td><td>Extra RTS after signed profile</td></tr>
+<tr><td>0</td><td>[F23B..F250)</td><td>[F226..F23B)</td><td>U</td><td>Unreferenced duplicate of bank 2’s drawing escape columns (see below)</td></tr>
+<tr><td>0</td><td>[FC45..FC49)</td><td>[FC38..FC3C)</td><td>U</td><td>LDX #$88; BNE to common mode writer</td></tr>
+<tr><td>0</td><td>[FE41..FE42)</td><td>—</td><td>U</td><td>RTS after indirect jump</td></tr>
+<tr><td>0</td><td>—</td><td>[FF7F..FF80)</td><td>P</td><td>Single FF before PAL tail</td></tr>
+<tr><td>1</td><td>[D0C7..D0C9)</td><td>[D0BF..D0C1)</td><td>O</td><td>00 60 following cell setter, before bases</td></tr>
+<tr><td>1</td><td>[DBE6..DBF6)</td><td>[DBDE..DBEE)</td><td>U</td><td>Two shape bodies ($48/$49) absent from all visibility programs</td></tr>
+<tr><td>1</td><td>[F0B4..F0B6)</td><td>[F0B9..F0BB)</td><td>U</td><td>Extra shared surface word beyond side limit</td></tr>
+<tr><td>1</td><td>[F700..F708)</td><td>[F700..F708)</td><td>D</td><td>Selector 0: all-one mask, not alignment</td></tr>
+<tr><td>1</td><td>[F750..F758)</td><td>[F750..F758)</td><td>U</td><td>No selector $0A in shape rows</td></tr>
+<tr><td>1</td><td>[F8F8..F900)</td><td>—</td><td>P</td><td>FF slack before right-shift pages</td></tr>
+<tr><td>1</td><td>—</td><td>[F8FE..F900)</td><td>P</td><td>FF after relocated side limits</td></tr>
+<tr><td>1</td><td>—</td><td>[FF77..FF78)</td><td>D</td><td>Fourth frame selector (FF), not fill</td></tr>
+<tr><td>2</td><td>[BB73..BB85)</td><td>[BB89..BB9B)</td><td>U</td><td>Unselected count/value pairs (32 tiles)</td></tr>
+<tr><td>2</td><td>[BB87..BB95)</td><td>[BB9D..BBAB)</td><td>U</td><td>Unselected count/value pairs (32 tiles)</td></tr>
+<tr><td>2</td><td>[FD84..FD85)</td><td>[FDA7..FDA8)</td><td>U</td><td>Repeated final X correction, Y must be below $1C at FCE1</td></tr>
+<tr><td>2</td><td>[FE77..FE79)</td><td>[FE9A..FE9C)</td><td>U</td><td>Trailing 00 E0 after two orbit offsets; F0C0 requires slot = frame bit 0</td></tr>
+<tr><td>3</td><td>[A6D7..A6E6)</td><td>[A6E0..A6EF)</td><td>C</td><td>Tempo command $12</td></tr>
+<tr><td>3</td><td>[A850..A87D)</td><td>[A859..A886)</td><td>C</td><td>Tremolo and disable commands $10–11</td></tr>
+<tr><td>3</td><td>[A995..A997)</td><td>[A99E..A9A0)</td><td>U</td><td>Two zeros after effect $0C end, before $08 header</td></tr>
+<tr><td>0</td><td>[FFB8..FFBD)</td><td>[FFC0..FFC6)</td><td>U</td><td>Unmapped short-NMI restore copy</td></tr>
+<tr><td>1</td><td>[FFB8..FFBD)</td><td>[FFC0..FFC6)</td><td>U</td><td>Unmapped short-NMI restore copy</td></tr>
+<tr><td>2</td><td>[FFB8..FFBD)</td><td>[FFC0..FFC6)</td><td>U</td><td>Unmapped short-NMI restore copy</td></tr>
+</tbody>
+</table>
+</div>
+<p>Bank 0 F23B/F226 is a <strong>duplicate</strong>, not run data. The 80-output actor pattern starting at F1ED/F1D8 ends just before it, and the next scheduled stream begins at F250/F23B. The same 21 bytes occur exactly once elsewhere per image: bank 2 FC9D/FCC0. There the 80 escape at F1B8/F1DB selects three seven-byte columns, read at F1BE/F1C4/F1D5 (PAL +23 hex) into OAM tile, attribute and X. No equivalent pointer or reader targets the bank 0 copy. Preserve the duplicate under the bank 0 owner, without making one bank read the other.</p>
+<p>The remaining U bytes are the original NOP holes (three bytes per absent jump/call): US FFA6/FFB5/FFC9, PAL FFAE/FFBD/FFD2. Only bank 0 has the first and last transfers; only bank 3 has the middle transfer. In banks 0–2 the following short-NMI restore also executes elsewhere. Keep the original FF slack at bank ends. US 1:FF00–FF07 does register reads: in the unshifted RAM kernel the stale <code>$FF00,X</code> operand can load Y before the next LDY replaces it. This is a read of fill, not a reason to synthesize an eight-byte lookup. On PAL this area contains actual score code.</p>
+<h2 id="consumer-index-for-formerly-unknown-data">Consumer index for formerly unknown data</h2>
+<p>This is a <strong>read map</strong>, not more output sections. Ranges include intervening known/read bytes so a single column or stream need not be split into dozens of trace runs. Apply the exclusions above first. Names refer to the paired TSV entries. Internal PCs and table bases in prose are USA unless paired; the Europe column gives the exact relocated storage. Numbers in prose with hex letters or leading address digits are hexadecimal; ordinary counts are decimal.</p>
+<h3 id="bank-0-data">Bank 0 data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>USA</th><th>Europe</th><th>Reader and format</th></tr>
+</thead>
+<tbody>
+<tr><td>[82C6..82C8)</td><td>[82BA..82BC)</td><td>show_high_scores: highlight addends indexed by player ($9F/$67).</td></tr>
+<tr><td>[8AC7..8AD0)</td><td>[8A51..8A5A)</td><td>reflect_at_cell_edge: 3×3 axis/sign decision, delta cell X + 3·Y.</td></tr>
+<tr><td>[8B64..8B74)</td><td>[8AEE..8AFE)</td><td>direction_to_course_target and measure_player_proximity: four split X/Y targets.</td></tr>
+<tr><td>[8BF4..8BFA)</td><td>[8B7E..8B84)</td><td>8B9B: three X and three Z reset bytes indexed by aerial phase &gt;&gt; 3.</td></tr>
+<tr><td>[8C20..8CA2)</td><td>[8BAA..8C2C)</td><td>cycle_aerial_rectangles: four IDs, then 126 rectangle tile bytes via 8F50/8FB5.</td></tr>
+<tr><td>[8DBC..901A)</td><td>[8D46..8FA4)</td><td>queue_clipped_rectangle: six columns × 101 (world row, packed H:W, NT high/low, tile source low/high).</td></tr>
+<tr><td>[920A..925E)</td><td>[9195..91E9)</td><td>name_entry_frame: 28 X + 28 Y choices, four cursor Y/X offsets each, two pairs of player offsets; C419/C42B: eight speeds and eight directions.</td></tr>
+<tr><td>[94D5..94DB)</td><td>[9467..946D)</td><td>setup_course: course → bank 3 block byte offset.</td></tr>
+<tr><td>[9538..9544)</td><td>[94CA..94D6)</td><td>setup_course: six palette offsets, six glyph descriptor offsets.</td></tr>
+<tr><td>[9573..9996)</td><td>[9505..9928)</td><td>set_overlay: 18 words then attribute-prefixed NT runs and FF-delimited caption lines; 98DE onwards: row positions, OAM clip edges, setup bytes at 9992.</td></tr>
+<tr><td>[9D8C..9DD4)</td><td>[9D67..9DAF)</td><td>emit_score_sprites: doubled 14-entry order and 14 each Y/X/attribute; 9CC7 uses last two bytes.</td></tr>
+<tr><td>[9EE5..9F45)</td><td>[9EC0..9F20)</td><td>scroll_forward/backward: two six-byte base arrays, then high/low/pattern-group triples and reverse lists with FF FF ends (9EF1/9F1E).</td></tr>
+<tr><td>[A0FC..A102)</td><td>[A0DF..A0E5)</td><td>ready_set_go_frame: READY, SET, GO caption words.</td></tr>
+<tr><td>[A12F..A137)</td><td>[A112..A11A)</td><td>get_overlay_vertical_offset: signed offsets −8 through −1.</td></tr>
+<tr><td>[A18D..A1B3)</td><td>[A170..A196)</td><td>prepare_caption_sprite_stream: biased attribute bytes then 12 caption words for IDs 06–11 (09 null).</td></tr>
+<tr><td>[A32E..A334)</td><td>[A311..A317)</td><td>begin_course_intro: binary time grants indexed by course.</td></tr>
+<tr><td>—</td><td>[A342..A34E)</td><td>PAL setup_course: two 6-byte CHR offset columns replace the US dispatch.</td></tr>
+<tr><td>[A3E6..A79F)</td><td>[A3C8..A781)</td><td>queue_clipped_rectangle: row-major tile windows via 8F50/8FB5; duplicate IDs share windows.</td></tr>
+<tr><td>[A97A..A9AC)</td><td>[A959..A98B)</td><td>update_intermediate_waves and apply_wave_phase: phase offsets (2), leading profile (16), height/edge values (32).</td></tr>
+<tr><td>[AF5F..AFA7)</td><td>[AF3C..AF84)</td><td>test_actor_overlap: 8×8 impulse index and eight axis contributions.</td></tr>
+<tr><td>[B359..B361)</td><td>[B336..B33E)</td><td>apply_profile_drag: Y modulo eight → vertical offset.</td></tr>
+<tr><td>[B769..B773)</td><td>[B746..B750)</td><td>animate_pattern_1840_sequence: draw IDs by animation phase.</td></tr>
+<tr><td>[B7ED..B819)</td><td>[B7CA..B7F6)</td><td>animate_crushed_player: two RAM offsets, 26-byte template, 16 phase adjustments; builds drawings 67/68.</td></tr>
+<tr><td>[B885..B88B)</td><td>[B862..B868)</td><td>update_moving_press: parameter by argument (four 01 then two 41).</td></tr>
+<tr><td>[B966..B97E)</td><td>[B943..B95B)</td><td>update_moving_press: six X and six Y impulse values, twelve frame IDs.</td></tr>
+<tr><td>[BCBC..BCC8)</td><td>[BC91..BC9D)</td><td>select_path_animation_tile: frame base by 4·course + contact slot.</td></tr>
+<tr><td>[BCF7..BCFD)</td><td>[BCCC..BCD2)</td><td>apply_score_or_time_event: score increments for selectors 0–5.</td></tr>
+<tr><td>[BD77..BD7C)</td><td>[BD4C..BD51)</td><td>move_captured_player: frame &gt;&gt; 3 → paired drawing base.</td></tr>
+<tr><td>[BDD4..BE34)</td><td>[BDA9..BE09)</td><td>update_moving_captor: indexed X/Y fixed-point increments; biased operand bases BDCE/BDE6/BDFE/BE16.</td></tr>
+<tr><td>[BF25..BF31)</td><td>[BEFA..BF06)</td><td>BF11: two six-frame draw lists selected by path direction.</td></tr>
+<tr><td>[C04B..C054)</td><td>[C026..C02F)</td><td>update_shatter_debris: animation → base drawing, zero passes through.</td></tr>
+<tr><td>[C097..C09B)</td><td>[C072..C076)</td><td>update_shatter_fall/eight: frame &amp; 3 → player or FF.</td></tr>
+<tr><td>[D98D..DA05)</td><td>[D96C..D9E4)</td><td>apply_beginner_surface_forces: origins, distance indices, directions, displacement and force profiles.</td></tr>
+<tr><td>[DD40..DD44)</td><td>[DD1F..DD23)</td><td>C3D4/C3DA: two X and two Y integer launch speeds.</td></tr>
+<tr><td>[E322..E362)</td><td>[E301..E341)</td><td>apply_aerial_surface_tilt: 32 height multipliers and 32 lateral impulse bytes.</td></tr>
+<tr><td>[E3B2..E3E0)</td><td>[E391..E3BF)</td><td>cycle_ultimate_surface: second rectangle enable, biased E37B + odd descriptor ID + 1 (paired slots).</td></tr>
+<tr><td>[E3E0..E7D6)</td><td>[E3BF..E7B5)</td><td>queue_clipped_rectangle: raw NT rectangle pool, H×W from 8E21.</td></tr>
+<tr><td>[E9CF..E9ED)</td><td>[E9AE..E9CC)</td><td>animate_contact_hazard: phase tests then 14 drawing IDs.</td></tr>
+<tr><td>[EAA8..EABA)</td><td>[EA87..EA99)</td><td>move_left_and_trigger_reentry: six masks, six low and six high X limits.</td></tr>
+<tr><td>[EAEF..EAF7)</td><td>[EACE..EAD6)</td><td>update_silly_directional_animation: direction/phase drawing IDs.</td></tr>
+<tr><td>[EB1D..EB21)</td><td>[EAFC..EB00)</td><td>update_silly_axis_animation: four drawing IDs.</td></tr>
+<tr><td>[EC25..EC31)</td><td>[EC04..EC10)</td><td>steer_to_indexed_target: 6 X and 6 Y target bytes.</td></tr>
+<tr><td>[EC6A..EC7E)</td><td>[EC49..EC5D)</td><td>choose_random_heading: 5×4 speed, polarity and heading columns.</td></tr>
+<tr><td>[ECF9..ED27)</td><td>[ECD8..ED06)</td><td>test_mover_grid_bit: 16 bit masks then 30 occupancy bytes (two per X column).</td></tr>
+<tr><td>[F5F3..F609)</td><td>[F5DF..F5F5)</td><td>write_result_number and write_result_digit_by_subtraction: six high, low and prefix bytes each, then four suffix tiles.</td></tr>
+<tr><td>[F78C..F790)</td><td>[F778..F77C)</td><td>initialize_results_sprites: randomized tile IDs.</td></tr>
+<tr><td>[F816..F828)</td><td>[F802..F814)</td><td>convert_hud_digits_to_result_row: two start indices; write_cycling_palette_color and high_scores_frame: two eight-color cycles.</td></tr>
+<tr><td>[F8B3..F8F9)</td><td>[F89F..F8E5)</td><td>C32C: six course offsets; start/finish_timed_player_transfer: eight 8-byte records (XYZ, speeds, delay, event, checkpoint).</td></tr>
+<tr><td>[FAA2..FB7C)</td><td>[FA9B..FB75)</td><td>81E5: three course color columns; upload_palette: six 24-byte course palettes and 56 UI/common bytes.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-1-data">Bank 1 data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>USA</th><th>Europe</th><th>Reader and format</th></tr>
+</thead>
+<tbody>
+<tr><td>[829D..82A5)</td><td>[8295..829D)</td><td>surface_forward_step and reversed entry: four 08 then four 00 drops.</td></tr>
+<tr><td>[82E7..82F7)</td><td>[82DF..82EF)</td><td>surface_checkpoint_or_dynamic_height: 16 heights indexed by RAM cell phase.</td></tr>
+<tr><td>[8316..83D6)</td><td>[830E..83CE)</td><td>830D and surface_double_profile_height: three 8×8 drop grids, second also read doubled.</td></tr>
+<tr><td>[865B..8663)</td><td>[8653..865B)</td><td>surface_v_with_u_profile: U-indexed addition.</td></tr>
+<tr><td>[8F4E..8F4F)</td><td>[8F46..8F47)</td><td>probe_course_surface: last Practice record, forced flat 5B.</td></tr>
+<tr><td>[8F4F..90BB)</td><td>[8F47..90B3)</td><td>subtract_x_major_step, subtract_y_major_step and BF0C: two 74-entry split deltas and 34 extended low/high deltas biased by $40.</td></tr>
+<tr><td>[90BB..95C1)</td><td>[90B3..95B9)</td><td>mask_marble_by_course: Beginner visibility lists.</td></tr>
+<tr><td>[9EA8..9EAF)</td><td>[9EA0..9EA7)</td><td>probe_course_surface: Beginner final record controls and forced returns.</td></tr>
+<tr><td>[9EF4..9F0C)</td><td>[9EEC..9F04)</td><td>set_player_start_cell: twelve X and twelve Y start cells.</td></tr>
+<tr><td>[9F5B..A55B)</td><td>[9F53..A553)</td><td>mask_marble_by_course: Silly visibility lists.</td></tr>
+<tr><td>[AD8D..AD90)</td><td>[AD85..AD88)</td><td>probe_course_surface: last Silly run continues into the next list.</td></tr>
+<tr><td>[AD90..B496)</td><td>[AD88..B48E)</td><td>mask_marble_by_course: Ultimate visibility lists; first 16 bytes also terrain.</td></tr>
+<tr><td>[BC67..BC68)</td><td>[BC5F..BC60)</td><td>probe_course_surface: last Ultimate record, forced flat 5B.</td></tr>
+<tr><td>[BC68..BEA8)</td><td>[BC60..BEA0)</td><td>86CE: two 256-byte diagonal height/property maps plus two 32-byte extensions.</td></tr>
+<tr><td>[BFE7..C4C2)</td><td>[BFDF..C4BA)</td><td>mask_marble_by_course: Intermediate visibility lists.</td></tr>
+<tr><td>[CB5B..CB5F)</td><td>[CB53..CB57)</td><td>probe_course_surface: last Intermediate run and forced flat 5A.</td></tr>
+<tr><td>[D0C9..D456)</td><td>[D0C1..D44E)</td><td>place_at_checkpoint: six bases, 301 X and 301 Y bytes (carry selects +256); remap_checkpoint: six indexed lists from D329 via 8837.</td></tr>
+<tr><td>[D469..D5E9)</td><td>[D461..D5E1)</td><td>CCB8/CCBD: 6×32 low bytes then high bytes for visibility.</td></tr>
+<tr><td>[D5E9..D8EC)</td><td>[D5E1..D8E4)</td><td>mask_marble_by_course: Practice visibility lists.</td></tr>
+<tr><td>[D8EC..D9B6)</td><td>[D8E4..D9AE)</td><td>CD75/CD7A: 101 biased shape words stored as two columns.</td></tr>
+<tr><td>[D9B6..DD15)</td><td>[D9AE..DD0D)</td><td>CD81: overlapping selector sequences, then 101 vertical spans at DCB0 (CCFA/CCD5). See unused shapes below.</td></tr>
+<tr><td>[E388..E3A8)</td><td>[E38D..E3AD)</td><td>CF70: final two tiles of six-tile input at E348, frame index 38 decimal.</td></tr>
+<tr><td>[E3E8..E408)</td><td>[E3ED..E40D)</td><td>CF70: same, frame 39 at E3A8.</td></tr>
+<tr><td>[E448..E468)</td><td>[E44D..E46D)</td><td>CF70: same, frame 40 at E408.</td></tr>
+<tr><td>[E928..EA28)</td><td>[E92D..EA2D)</td><td>DE4C: rotation lookup indexed by folded position/height and phase.</td></tr>
+<tr><td>[EA28..EFD6)</td><td>[EA2D..EFDB)</td><td>mask_marble_by_course: Aerial visibility lists.</td></tr>
+<tr><td>[F6F2..F6F8)</td><td>[F6F7..F6FD)</td><td>probe_course_surface: last local Aerial record, both direction runs.</td></tr>
+<tr><td>[F700..F8F8)</td><td>[F700..F8F8)</td><td>patch_pattern_operand: 63 physical eight-byte mask rows including row zero; one inactive slot below.</td></tr>
+<tr><td>[F900..FF00)</td><td>[F900..FF00)</td><td>Patched 0700/0728 kernels: six complete 256-byte shifts.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-2-data">Bank 2 data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>USA</th><th>Europe</th><th>Reader and format</th></tr>
+</thead>
+<tbody>
+<tr><td>[AC4D..AC50)</td><td>[AC56..AC59)</td><td>AD9F: bases 0,12,24 into cell phase RAM.</td></tr>
+<tr><td>[AE95..B183)</td><td>[AE9E..B18C)</td><td>find_actor_27 and draw_aerial_group_tiles: group tables, programs, 108 sprite X/Y pairs in separate columns, tile remaps (details below).</td></tr>
+<tr><td>[B8E6..BB95)</td><td>[B901..BBAB)</td><td>upload_screen_resource: dimension-bound ASCII/raw pools and count/value pairs (unused tails below).</td></tr>
+<tr><td>—</td><td>[B8EF..B901)</td><td>PAL upload_screen_resource: end of expanded six-column directory inside the former data envelope.</td></tr>
+<tr><td>[F37B..F38D)</td><td>[F39E..F3B0)</td><td>F301/F307: two nine-byte score/event sprite tile columns.</td></tr>
+<tr><td>[F489..F4E5)</td><td>[F4AC..F508)</td><td>draw_projected_actor: six additional words and four sprite streams (details below).</td></tr>
+<tr><td>[FD24..FD85)</td><td>[FD47..FDA8)</td><td>draw_timed_actor_overlay: 50 drawing IDs, 18 Y corrections, 29 X adjustment bytes.</td></tr>
+<tr><td>[FE75..FE79)</td><td>[FE98..FE9C)</td><td>project_orbit_points: slot-indexed staging offsets (00,10), then two spare bytes.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="bank-3-data">Bank 3 data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>USA</th><th>Europe</th><th>Reader and format</th></tr>
+</thead>
+<tbody>
+<tr><td>[8CD2..8CDC)</td><td>[8CDB..8CE5)</td><td>convert_u8_digits: tens from 0 to 90.</td></tr>
+<tr><td>[9BD2..9D8D)</td><td>[9BDB..9D96)</td><td>copy_page_one_runs: 46 words, then 351 bytes of zero-ended patch lists.</td></tr>
+<tr><td>[A2F5..A300)</td><td>[A2FE..A309)</td><td>audio_init_track: tick dividers by song ID.</td></tr>
+<tr><td>[A6D1..A6D7)</td><td>[A6DA..A6E0)</td><td>audio_dispatch_command: last three command words, not opcode bytes.</td></tr>
+<tr><td>[A719..A729)</td><td>[A722..A732)</td><td>audio_write_apu_preset: four sets of four APU register bytes.</td></tr>
+<tr><td>[A87D..A91F)</td><td>[A886..A928)</td><td>audio_fetch_music_event: 81 LE periods including rest and unused entries.</td></tr>
+<tr><td>[A91F..A9F9)</td><td>[A928..AA02)</td><td>load_effect_stream: 11 LE words (first null), ten effect streams, two spare zeros.</td></tr>
+<tr><td>[AB9A..AB9C)</td><td>[ABA3..ABA5)</td><td>build_overlay_graphics: biased AB8A indexed by overlay $10/$11.</td></tr>
+<tr><td>[ACD9..AD60)</td><td>[ACE2..AD69)</td><td>build_hud_digits: four phase offsets, ten tile pointers, eleven tile bases for lay_out_overlay_digit_tiles, 100 packed decimal bytes at ACFC.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="cross-checks-and-reconstruction-constraints">Cross-checks and reconstruction constraints</h2>
+<h3 id="code-roots-and-entry-names">Code roots and entry names</h3>
+<p>Starting with each image&#39;s banked disassembly and merged CDL, follow vector words, exports, observed fetches, bank continuations, both branch outcomes, JSR plus return site, and local tail jumps. Stop on RTS/RTI, indirect dispatch and the two known constant branches identified in cartography. For the RAM jumps resume at CE36/CF5D (EU CE2E/CF55). Treat BIT skips in bank 2 as overlapping <strong>entries</strong>, not duplicate bytes. No new RTS-address-minus-one table was required: the stack PPU writer pops transfer bytes, and the course unpacker discards a return. Do not subtract one from the following direct words.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Bank</th><th>Directory USA / Europe</th><th class="align-right">Words</th><th>Dispatch</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>8532 / 84BC</td><td class="align-right">10</td><td>NMI modes</td></tr>
+<tr><td>0</td><td>8DA4 / 8D2E</td><td class="align-right">12</td><td>Width → unrolled PLA/PPUDATA tail, zero slot null</td></tr>
+<tr><td>0</td><td>9F56 / 9F31</td><td class="align-right">18</td><td>Overlay frames</td></tr>
+<tr><td>0</td><td>A35F / —</td><td class="align-right">6</td><td>US course uploads; PAL uses two byte arrays</td></tr>
+<tr><td>0</td><td>B28A / B267</td><td class="align-right">81</td><td>Contact property, including secondary dispatch</td></tr>
+<tr><td>0</td><td>B6D1 / B6AE</td><td class="align-right">45</td><td>Actor IDs 01–2D; operand points two bytes earlier</td></tr>
+<tr><td>0</td><td>FE42 / FE58</td><td class="align-right">18</td><td>Overlay raster split</td></tr>
+<tr><td>1</td><td>81D5 / 81CD</td><td class="align-right">74</td><td>Raw terrain type masked with 7F</td></tr>
+<tr><td>3</td><td>A6B1 / A6BA</td><td class="align-right">19</td><td>Sequence commands 00–12 via ($B7)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Static replay covered 12,389 / 12,483 PRG instruction starts, including 597 / 608 JSRs, 590 / 581 local absolute JMP instructions (including the two RAM transfers), and 1,639 / 1,672 branches. There are also 398 absolute or indexed non-control operands per region with bases at or above $7F00 (including the biased repeat table and mapper writes). The branch scan rejected any boundary between a branch and its target; for example B26C branches back to B235, so the contact unit starts at B221, not B25C. The 26,201 / 26,383 distinct instruction bytes plus 93 copied kernel bytes and four three-byte reset redirects give C above. The extra three audio words beyond the old 16 are <code>$10 → A850</code>, <code>$11 → A874</code>, <code>$12 → A6D7</code> (all +9 PAL). The last command adds ten to the tempo increment with overflow fallback $66. <code>$10</code> installs mode 2, extent, interval and step; <code>$11</code> clears the mode. They are legal even though only <code>$12</code> of these three was found in the song walk.</p>
+<p>The TSVs count <strong>entry points</strong>, including shared tails, not separate extents. The initial naming pass replaced <code>289</code> neutral placeholders (<code>171</code>/<code>173</code> descriptive + <code>289</code> neutral) with <code>494</code> / <code>495</code> descriptive names; subsequent refinement brought the current tables to <strong><code>517</code> (USA) / <code>518</code> (Europe) distinct routine entry PCs</strong> (<code>515</code> / <code>516</code> routine bodies plus the two overlapping <code>BIT</code>-skip aliases in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s"><code>src/bank2/chr_upload.s</code></a>; zero neutral placeholders, see <a href="names.html">names.md</a>). US has five distinct course-upload handlers replaced by columns in Europe. Europe adds the seed export and body, the qualifying-player test, two fixed-offset CHR entries and the six-pass delay. <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L542"><code>audio_step_slots</code></a> names the fall-through A5AF in USA as well as the PAL subroutine A5B8. <code>call_ppu_block</code> moves from 00:FBDC to 00:F97D among the CHR veneers; pair it by its export, not by ordinal. Other new names expose the row decoder, attribute merger, event initialization, mask compositor and major tail entries. Direction names refer to changes in the game&#39;s coordinate axes, not directions on the TV. Numbered diagonal profiles identify actual indexed pages at 86CE; they do not assign guessed hazard artwork.</p>
+<h3 id="bank-0-products-of-independent-indices">Bank 0: products of independent indices</h3>
+<p>The 101 rectangle windows cover exactly 2,093 physical bytes in three pools (126 + 953 + 1,014). Interpret the high nibble of the size as rows, low as columns. They feed the page-one queue, not the CHR run codec. The nine schedule bases at C5E2 and initial step values at C5EB precede 211 entries each of destination high/low, size, source low/high at C5F4/C6C7/C79A/C86D/C940 (EU −21 hex). F49C/F487 selects a group or the actor path. Decode literal bytes except 00/FF plus repeat count to four times the length, or 80 output bytes for the 23 actor words EE1F/EE0A. The respective unions are 8,168 and 1,006 physical bytes. Preserve shared suffixes. See the <a href="subsystems-audio-gfx-levels.html#bank-0-dynamic-nt-rectangles">per-ID map</a> for exact dimensions.</p>
+<h3 id="bank-1-the-large-unobserved-pools">Bank 1: the large unobserved pools</h3>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/surface_probe.s#L28"><code>probe_course_surface</code></a> uses the 882B/8823 roots and <code>2*max(x,y)</code>. The first byte of a row is the second direction&#39;s offset; the next word is base height. Read at +3 or +offset and walk <code>abs(x-y)</code> cells, including controls and repeats. The bounds are <strong>not</strong> byte lengths. The six sides are 75, 128, 106, 111, 123 and 104. Replaying all 71,511 cells per version using the <a href="subsystems-audio-gfx-levels.html#33-bank-1-terrain-decoder">terrain decoder</a> explains the short tails. Intermediate and Aerial share the record at 96C1/96B9. In particular Silly (0,122) and (122,0) start at AD8A/AD82 and consume through AD9F/AD97 inclusive, ending on 5B <strong>inside</strong> the first Ultimate visibility column. Do not cut at AD90/AD88.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L189"><code>mask_marble_by_course</code></a> forms <code>(course &lt;&lt; 5) OR column</code> at CCAE/CCA6. Pair D469 with D529 (EU D461/D521). For each of 192 pointers read <code>limit, shape, condition</code> with a fourth comparison byte only when shape bit 7 is clear and condition bit 5 is set. FF FF ends a list. D456/D44E supplies exactly this skip rule. Parsing each course&#39;s 32 lists ends at the next pointer, then exactly at the physical pool boundary. In course order the pools occupy <strong>771, 1,286, 1,243, 1,454, 1,536, 1,798</strong> bytes. These are visibility programs, not additional collision grids.</li>
+<li>Shape = second byte &amp; 7F. Only IDs 48 and 49 hex are absent. Combine D8EC/D951 (−8 PAL); pointers are biased, e.g. D9B5 precedes D9B6. For a hit, subtract <code>limit − span[shape]</code> from the row, read three consecutive selectors, stage at $059D/+4/+8 (PAL $059E). Spans start DCB0. Patch via D01C: negative selects abort; otherwise the row address is <code>$F700 + 8*selector</code>. The selector scan over offsets 1 through span−1 and their two successors yields 00–3E excluding 0A, plus FF. This rules out a reader for row F750; do not compress the index space. The paired kernel initially copied from CBAD/CBA5 uses the six pages F9..FE: right shifts 2,4,6 then left shifts 6,4,2, truncated to eight bits. All 1,536 entries agree with those formulas. The CC0A/CC02 phase permutation is 0,3,2,1.</li>
+<li>DEFC/DF01 gives frame words. DF34/DF39 is an interior view for <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a>; its last 64-byte source DD15/DD0D reads the first 32 bytes of the uploader. The E388/E3E8/E448 holes follow from the six-tile path, not a uniform 32-byte stride. The 256-byte rotation map ends immediately before Aerial visibility. PAL moves the 14 repeat counts to FF66 and the four-frame player schedule to FF74, so its final FF at FF77 is live data.</li>
+</ul>
+<h3 id="bank-2-streams-and-draw-records">Bank 2: streams and draw records</h3>
+<ul>
+<li>The six 12-byte headers give word bases for NT low, attributes, sprite low, events, NT high and sprite high. The low/high separation is the pointer count. Expand 759 NT row pointers to 32 bytes each; attributes are interleaved words to eight-byte windows; row sprites are <code>(tile, attribute, X)*,0</code>. <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/scroll_events.s#L7"><code>scan_scroll_events</code></a> walks 56 six-byte records plus state arguments, zero ends each list. B50F–B5A2 (EU +9) is a separate cursor pool (<code>FF,offset</code> redirects), not part of the Beginner spawn list.</li>
+<li>AC4D and AE95 select bases 0/12/24 and 0/36/72. AE98–AEB2 stores nine triples of bounds; AEB3 is the composition lookup. AF1B/AF87 are screen X and Y offset columns. AFF3 selects cell positions, B016/B025/B034 contribute tile codes. Pair B044/B047 to obtain B04A, B0AE and B0DB (EU +9). AD19 reads cell numbers below 24 hex, 50 plus four bounds, 7E/7F loop controls, high-bit delays and repeat setup. B122 remaps the composite. <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/aerial_groups.s#L267"><code>draw_aerial_group_tiles</code></a> emits at most 36 sprites for ID 5F.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/screens.s#L23"><code>upload_screen_resource</code></a> actually has <strong>53 / 56</strong>, not 53 / 53, entries per column. Source-high zero delegates; otherwise width × rows gives literal or ASCII extent, or sum count/value pairs to one width. The unions contain 655 / 650 source bytes. The two unused pair sequences each sum to 32 and begin outside every such window. CHR has a separate 36 / 37 five-byte directory (BC7B/BC91); FF-mode dictionaries are zero-ended glyph keys. Walking the five-byte directory with those dictionary exceptions covers 1,170 / 1,178 source bytes. See <a href="subsystems-audio-gfx-levels.html#bank-2-one-bit-sources">screen and CHR records</a>.</li>
+<li>F3BB/F3DE extends through ID 6C. IDs 67/68 use RAM $0108/$0128 populated by bank 0’s crush handler, <strong>not</strong> invalid ROM words. IDs 69–6C point backwards to F4D2, F4B7, F4A4, F495 (+23 hex PAL). Each starts with two positioning bytes <code>(anchor_x, anchor_y)</code>, then 4-byte <code>(tile, dy_up, dx, attr)</code> records terminated by a zero tile byte (verified at <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/projection.s"><code>src/bank2/projection.s</code></a>). The four lists abut F4E5/F508, the old first drawing. ID 03 has a null word. For IDs 17–2B, 37–38 and 3D–41, token <code>$80</code> emits the phase-indexed escape sprite and advances <strong>four</strong> input bytes (matching the 4-byte tuple stride). Walking all 106 ROM words, including shared starts, covers exactly 2,056 drawing bytes before the three special columns.</li>
+</ul>
+<h3 id="bank-3-separate-stream-grammars">Bank 3: separate stream grammars</h3>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/wave_patches.s#L7"><code>copy_page_one_runs</code></a> loads at 9BC6/9BC7 with <strong>X = 2·(6+phase)</strong> (PAL bases +9). The first real word is 9BD2, not inside the preceding instructions. A nonzero destination offset starts a sequence of nonzero page-one writes, zero ends it and zero destination returns. All 351 bytes after the 46 words are covered. Eight descending animation pointers at 9DB7 select 96-byte frames. <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L47"><code>upload_ppu_block</code></a> uses 26 five-byte descriptors including a null slot; high destination bit selects run decoding to count × 16. The A0C7/A0D0 block consumes 29 bytes of driver code. Keep <code>audio_engine.s</code> responsible for this prefix and code together. Taking the union of the block inputs, eight frames and six sparse tile streams gives 25,578 bytes in both images, 25,549 of them outside code.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L141"><code>audio_init_track</code></a> uses 11 rows × four words at A9F9/AA02, one null row. Follow three-byte headers, high-bit notes with explicit or latched duration, jumps, and one traversal of each repeated pattern with its saved return. The ten populated rows reach 14 command IDs and 64 calls to 42 distinct repeat targets. The union covers <strong>all 3,217 bytes</strong> at 8048–8CA8 and AA51–AA80 (EU +9). Effects instead use even byte offsets into A91F/A928 and header + register pairs until zero at an event boundary. The 0C header at A991 is immediately followed by end; two more zeros have no effect pointer.</li>
+<li>Course streams via D929/D932 expand to nonzero index plus 16 pattern bytes; zero index ends. Practice aliases the final two Beginner input bytes. Preserve the intervening HUD and ordinary CHR sources in physical order; the <a href="subsystems-audio-gfx-levels.html#bank-3-five-byte-directory-and-two-run-readers">block inventory</a> gives the per-stream endpoints.</li>
+</ul>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="assembly.html">&larr; C. Hand-written MOS 6502 assembly architecture</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="schedules.html">E. Cold-boot controller schedules &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

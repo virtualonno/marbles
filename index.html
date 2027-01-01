@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Madness | matching disassembly | Nintendo Entertainment System</title>
+<meta name="description" content="Marble Madness (NES) 100% matching disassembly: USA NTSC (1988) and Europe PAL (1990)">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Marble Madness | matching disassembly | Nintendo Entertainment System">
+<meta property="og:description" content="Marble Madness (NES) 100% matching disassembly: USA NTSC (1988) and Europe PAL (1990)">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marble Madness | matching disassembly | Nintendo Entertainment System">
+<meta name="twitter:description" content="Marble Madness (NES) 100% matching disassembly: USA NTSC (1988) and Europe PAL (1990)">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"Marble Madness | matching disassembly | Nintendo Entertainment System","description":"Marble Madness (NES) 100% matching disassembly: USA NTSC (1988) and Europe PAL (1990)","url":"https://virtualonno.github.io/marbles/","codeRepository":"https://github.com/virtualonno/marbles","image":"https://virtualonno.github.io/marbles/assets/social-preview.png","keywords":"marble-madness, nes, nintendo, 6502, mos6502, assembly, ca65, axrom, disasm, disassembly, matching-disassembly, reverse-engineering, game-preservation","dateModified":"2027-01-01T07:13:54Z"},{"@type":"WebSite","name":"Marble Madness | matching disassembly | Nintendo Entertainment System","url":"https://virtualonno.github.io/marbles/"}]}</script>
+<link rel="stylesheet" href="book/style.css">
+</head>
+<body>
+<main class="page">
+<header class="maketitle">
+<h1 id="marbles">Marble Madness</h1>
+<p class="doc-subtitle">Matching disassembly &middot; Nintendo Entertainment System &middot; 2027-01-01</p>
+<p class="doc-repo"><a href="https://github.com/virtualonno/marbles">github.com/virtualonno/marbles</a></p>
+<p class="doc-edition"><a href="book/complete.html">Single-page / print edition</a></p>
+</header>
+<section class="doc-preamble prose">
+<p>A matching disassembly of <strong>Marble Madness</strong> (Rare Ltd. / Milton Bradley, 1988–1990, Nintendo Entertainment System) in MOS 6502 assembly. One unified <code>ca65</code>-compatible source tree reproduces both the 1988 North American NTSC release and the 1990 European PAL release across all four 32 KiB AxROM PRG banks, with no linked vendor libraries or extracted binary blobs.</p>
+</section>
+<nav class="toc" aria-label="Table of contents">
+<h2 id="contents">Contents</h2>
+<p class="toc-part">Reference</p>
+<ol class="toc-list">
+<li><a href="book/program-map.html"><span class="toc-title">Program map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">1</span></a></li>
+<li><a href="book/formats.html"><span class="toc-title">Data and asset formats</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">2</span></a></li>
+<li><a href="book/history.html"><span class="toc-title">Release history and regional differences</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">3</span></a></li>
+</ol>
+<p class="toc-part">Systems</p>
+<ol class="toc-list">
+<li><a href="book/systems--boot-and-axrom-banking.html"><span class="toc-title">Boot sequence and AxROM banking</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">4</span></a></li>
+<li><a href="book/systems--nmi-raster-and-vblank.html"><span class="toc-title">NMI scheduler, VBlank transfer drain, and Sprite-0 raster splits</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">5</span></a></li>
+<li><a href="book/systems--isometric-scroll-and-courses.html"><span class="toc-title">Isometric scrolling, course headers, and dynamic CHR streaming</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">6</span></a></li>
+<li><a href="book/systems--terrain-surface-and-physics.html"><span class="toc-title">Terrain heightmaps, isometric physics, and surface dispatch</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">7</span></a></li>
+<li><a href="book/systems--actor-state-machine.html"><span class="toc-title">Actor state machine and entity taxonomy</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">8</span></a></li>
+<li><a href="book/systems--marble-compositing-and-occlusion.html"><span class="toc-title">Marble compositing and the self-modifying $0700 WRAM occlusion kernel</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">9</span></a></li>
+<li><a href="book/systems--ppu-assets-and-overlays.html"><span class="toc-title">PPU asset pipelines, CHR-RAM codecs, and nametable overlays</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">10</span></a></li>
+<li><a href="book/systems--audio-sequencer-and-sfx.html"><span class="toc-title">Audio sequencer, 19-opcode bytecode, and PAL tempo scaling</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">11</span></a></li>
+<li><a href="book/systems--results-particles-and-high-rollers.html"><span class="toc-title">Course completion, Victory particles, and High Rollers ranking</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">12</span></a></li>
+<li><a href="book/systems--ntsc-and-pal-engineering.html"><span class="toc-title">NTSC and PAL engineering: 1988 USA vs. 1990 Europe</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">13</span></a></li>
+</ol>
+<p class="toc-part">Investigations and findings</p>
+<ol class="toc-list">
+<li><a href="book/findings.html"><span class="toc-title">Preservation findings</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">14</span></a></li>
+<li><a href="book/findings--code-as-graphics-and-overlaps.html"><span class="toc-title">Code-as-graphics overlaps in CHR-RAM uploads</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">15</span></a></li>
+<li><a href="book/findings--shipped-bugs-and-quirks.html"><span class="toc-title">Shipped bugs and implementation quirks</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">16</span></a></li>
+<li><a href="book/findings--unused-content-and-dead-code.html"><span class="toc-title">Unused content, dead routines, and open ROM bytes</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">17</span></a></li>
+<li><a href="book/findings--magic-wand-and-hidden-mechanics.html"><span class="toc-title">Magic Wand probability gate and hidden mechanics</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">18</span></a></li>
+<li><a href="book/findings--regional-revisions-ntsc-pal.html"><span class="toc-title">Regional revision deltas (1988 USA NTSC vs. 1990 Europe PAL)</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">19</span></a></li>
+</ol>
+<p class="toc-part">Appendices</p>
+<ol class="toc-list">
+<li><a href="book/building.html"><span class="toc-title">Building and verifying</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">A</span></a></li>
+<li><a href="book/names.html"><span class="toc-title">Naming conventions and symbol provenance</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">B</span></a></li>
+<li><a href="book/assembly.html"><span class="toc-title">Hand-written MOS 6502 assembly architecture</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">C</span></a></li>
+<li><a href="book/module-map.html"><span class="toc-title">AxROM module map and resolution ledger</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">D</span></a></li>
+<li><a href="book/schedules.html"><span class="toc-title">Cold-boot controller schedules</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">E</span></a></li>
+<li><a href="book/memory-map.html"><span class="toc-title">Marble Madness — internal CPU RAM</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">F</span></a></li>
+<li><a href="book/cartography.html"><span class="toc-title">Marble Madness: AxROM runtime atlas</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">G</span></a></li>
+<li><a href="book/subsystems-audio-gfx-levels.html"><span class="toc-title">Marble Madness: static resource and driver map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">H</span></a></li>
+<li><a href="book/usa-vs-europe.html"><span class="toc-title">USA ↔ Europe: structural edit map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">I</span></a></li>
+</ol>
+<p class="toc-part">Index</p>
+<ol class="toc-list">
+<li><a href="book/index-symbols.html"><span class="toc-title">Symbol index</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">Idx</span></a></li>
+</ol>
+</nav>
+<section class="verification-ledger prose" aria-label="Verification">
+<h2>Verification</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Axis</th><th>Status</th><th>Measured scope</th></tr></thead>
+<tbody>
+<tr><td>Source matching</td><td class="ledger-status">verified</td><td>1,031 / 1,031 routines; 262,144 / 262,144 code bytes exact</td></tr>
+<tr><td>Linked-image parity</td><td class="ledger-status">verified</td><td>2 / 2 executables; 262,176 / 262,176 bytes identical</td></tr>
+<tr><td>Runtime parity</td><td class="ledger-status">verified</td><td>8 / 8 declared scenarios match retail in lockstep (53,000 steps compared)</td></tr>
+<tr><td>Symbol naming</td><td class="ledger-status">complete</td><td>1,031 / 1,031 routines; 3,797 / 3,797 data; 12 / 12 types named</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="figures" aria-label="Figures">
+<figure class="plate">
+<a href="assets/progress.png"><img src="assets/progress.png" alt="Matching progress" loading="eager"></a>
+<figcaption><strong>Figure 1:</strong> Matching progress.</figcaption>
+</figure>
+<figure class="plate">
+<a href="assets/naming.png"><img src="assets/naming.png" alt="Symbol naming" loading="lazy"></a>
+<figcaption><strong>Figure 2:</strong> Symbol naming.</figcaption>
+</figure>
+<p class="build-figures">Per-build figures: <a href="assets/builds/usa/progress.png">usa · progress</a> &middot; <a href="assets/builds/europe/progress.png">europe · progress</a> &middot; <a href="assets/builds/usa/naming.png">usa · naming</a> &middot; <a href="assets/builds/europe/naming.png">europe · naming</a></p>
+</section>
+<article class="prose doc-body">
+<h2 id="source-composition-and-verification">Source composition and verification</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Measure</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Retail cartridges reproduced</td><td>2/2 (<code>USA</code> 1988 NTSC Mapper 7 Submapper 1 and <code>EUROPE</code> 1990 PAL Mapper 7 Submapper 2; 262,144/262,144 PRG bytes exact, 0 differing bytes)</td></tr>
+<tr><td>Catalogued routines</td><td>1,031/1,031 across both builds (515 <code>USA</code> + 516 <code>EUROPE</code>; 52,778/52,778 routine bytes exact; 24,946/24,946 instructions identical; 0 placeholder names; 0 generic local labels)</td></tr>
+<tr><td>Source modules and headers</td><td>90 <code>.s</code> assembly modules and 11 <code>.inc</code> headers (0 external binary blobs, 0 vendor libraries)</td></tr>
+<tr><td>Relocation shift check</td><td>Static <code>+1</code>-byte per-bank shift resolves 28,893 (<code>USA</code>) / 28,971 (<code>EUROPE</code>) relocation records per link with 0 page-alignment warnings and 0 bus-conflict hazards; paired cold-boot emulation matches baseline output planes across all four banks through frame 690 and on Bank 2 through frame 2,447 (<code>USA</code>) / 2,088 (<code>EUROPE</code>) (<a href="book/assembly.html">Assembly</a>)</td></tr>
+<tr><td>Runtime parity scope</td><td>Cold-boot emulated runs exercise boot, menus, 2P mode, pause/resume, and all six courses across both NTSC and PAL builds (84.97% <code>USA</code> / 85.37% <code>EUROPE</code> merged PRG coverage; <a href="book/cartography.html">Cartography</a>, <a href="book/schedules.html">Schedules</a>)</td></tr>
+<tr><td>Independent toolchain cross-check</td><td>Both retail SHA-256 digests reproduce identically under upstream <code>cc65</code> (<code>ca65</code> + <code>ld65</code>) and an independent MOS 6502 assembler/linker (<a href="book/building.html">Building</a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Matching proves byte-identical output under the assembler and linker rather than literal recovery of Rare&#39;s original source text or symbol spellings. All routine, label, zero-page, and WRAM names are descriptive names established from static and runtime analysis (<a href="book/names.html">Names</a>); four bytes in <code>USA</code> and two bytes in <code>EUROPE</code> remain explicitly marked open rather than assigned speculative interpretations (<a href="book/findings--unused-content-and-dead-code.html">Unused content</a>).</p>
+<h2 id="builds">Builds</h2>
+<p>Both retail cartridges are 131,088-byte NES 2.0 Mapper 7 (AxROM) images containing a 16-byte header, four 32 KiB switchable PRG-ROM banks (<code>$8000</code>–<code>$FFFF</code>), and 8 KiB CHR-RAM. Every tile pattern, palette, screen layout, isometric heightmap, and audio sequence resides in PRG-ROM.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Region</th><th class="align-right">Year</th><th>Hardware</th><th class="align-right">Routines</th><th class="align-right">Size</th><th>SHA-256</th></tr>
+</thead>
+<tbody>
+<tr><td><code>USA</code></td><td>North America</td><td class="align-right">1988</td><td>Mapper 7, Submapper 1 (AOROM, NTSC)</td><td class="align-right">515</td><td class="align-right">131,088 B</td><td class="cell-hash"><code>1cb316770b2127666b412034a508f8209c1f1520a2bf751fea8fb300628cd91d</code></td></tr>
+<tr><td><code>EUROPE</code></td><td>Europe</td><td class="align-right">1990</td><td>Mapper 7, Submapper 2 (ANROM/AMROM, bus conflicts, PAL)</td><td class="align-right">516</td><td class="align-right">131,088 B</td><td class="cell-hash"><code>745ae21fda204bf921a10e4e61a8104b12b0b72f3d989f17727694600421d06c</code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="technical-book--documentation">Technical Book &amp; Documentation</h2>
+<h3 id="reference-and-appendices">Reference and appendices</h3>
+<ul>
+<li><a href="book/program-map.html">Program map</a></li>
+<li><a href="book/formats.html">Formats</a></li>
+<li><a href="book/history.html">Regional history</a></li>
+<li><a href="book/building.html">Building and verifying</a></li>
+<li><a href="book/assembly.html">Assembly architecture</a></li>
+<li><a href="book/names.html">Naming conventions</a></li>
+<li><a href="book/memory-map.html">Memory map</a></li>
+<li><a href="book/module-map.html">Module map</a></li>
+<li><a href="book/cartography.html">Runtime cartography</a></li>
+<li><a href="book/schedules.html">Controller schedules</a></li>
+<li><a href="book/subsystems-audio-gfx-levels.html">Subsystems reference</a></li>
+<li><a href="book/usa-vs-europe.html">USA vs. Europe alignment</a></li>
+</ul>
+<h3 id="subsystem-chapters">Subsystem chapters</h3>
+<ul>
+<li><a href="book/systems--boot-and-axrom-banking.html">Boot sequence and AxROM banking</a></li>
+<li><a href="book/systems--nmi-raster-and-vblank.html">NMI scheduler, VBlank drain, and Sprite-0 raster splits</a></li>
+<li><a href="book/systems--isometric-scroll-and-courses.html">Isometric scrolling, course headers, and dynamic CHR streaming</a></li>
+<li><a href="book/systems--terrain-surface-and-physics.html">Terrain heightmaps, isometric physics, and surface dispatch</a></li>
+<li><a href="book/systems--actor-state-machine.html">Actor state machine and entity taxonomy</a></li>
+<li><a href="book/systems--marble-compositing-and-occlusion.html">Marble compositing and the <code>$0700</code> WRAM occlusion kernel</a></li>
+<li><a href="book/systems--ppu-assets-and-overlays.html">PPU asset pipelines, CHR-RAM codecs, and nametable overlays</a></li>
+<li><a href="book/systems--audio-sequencer-and-sfx.html">Audio sequencer, 19-opcode bytecode, and PAL tempo scaling</a></li>
+<li><a href="book/systems--results-particles-and-high-rollers.html">Course completion, Victory particles, and High Rollers ranking</a></li>
+<li><a href="book/systems--ntsc-and-pal-engineering.html">NTSC and PAL engineering: 1988 USA vs. 1990 Europe</a></li>
+</ul>
+<h3 id="preservation-findings">Preservation findings</h3>
+<ul>
+<li><a href="book/findings.html">Preservation findings index</a>
+<ul>
+<li><a href="book/findings--code-as-graphics-and-overlaps.html">Code-as-graphics overlaps in CHR-RAM uploads</a></li>
+<li><a href="book/findings--shipped-bugs-and-quirks.html">Shipped bugs and implementation quirks</a></li>
+<li><a href="book/findings--unused-content-and-dead-code.html">Unused content, dead routines, and open ROM bytes</a></li>
+<li><a href="book/findings--magic-wand-and-hidden-mechanics.html">Magic Wand probability gate and hidden mechanics</a></li>
+<li><a href="book/findings--regional-revisions-ntsc-pal.html">Regional revision deltas (1988 USA NTSC vs. 1990 Europe PAL)</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="the-build">The build</h2>
+<p>No retail ROM images or external assembler binaries are committed to this repository. With <code>cc65</code> (<code>ca65</code> and <code>ld65</code>) and <code>sha256sum</code> installed, run <code>sh build.sh</code> in a standalone public export (or assemble <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/marblemadness.s"><code>src/marblemadness.s</code></a> directly with <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/link/marblemadness.cfg"><code>link/marblemadness.cfg</code></a> using the commands in <a href="book/building.html">Building and verifying</a>) and compare both output images against the SHA-256 digests above. Public exports include <code>.github/workflows/verify.yml</code> to run <code>sh build.sh</code> on GitHub Actions and verify both retail SHA-256 digests automatically.</p>
+<h2 id="layout">Layout</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Path</th><th>Holds</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/</code></td><td>Unified MOS 6502 assembly modules (<code>marblemadness.s</code>, <code>common/</code>, <code>bank0/</code> through <code>bank3/</code>)</td></tr>
+<tr><td><code>include/</code></td><td>Hardware registers (<code>nes.inc</code>), zero page (<code>zp.inc</code>), WRAM (<code>ram.inc</code>), game constants and structs (<code>constants.inc</code>), AxROM and raster timing macros (<code>axrom.inc</code>, <code>timing.inc</code>), and declarative domain macros</td></tr>
+<tr><td><code>link/</code></td><td><code>ld65</code> memory and segment layout (<code>marblemadness.cfg</code>)</td></tr>
+<tr><td><code>assets/</code></td><td>Pixel-art cover artwork for the <code>USA</code> and <code>EUROPE</code> builds</td></tr>
+<tr><td><code>docs/</code></td><td>Technical book chapters, subsystem architecture, preservation findings, and build appendices</td></tr>
+</tbody>
+</table>
+</div>
+<p>Conditional compilation uses <code>.ifdef VERSION_US</code> and <code>.ifdef VERSION_EU</code> (define exactly one per build); shared shiftable code is unguarded.</p>
+<h2 id="licence">Licence</h2>
+<p>Original software: <strong>Marble Madness</strong> is copyright Atari Games / Tengen and Rare Ltd. / Milton Bradley. No retail <code>.nes</code> ROM images or third-party toolchains are distributed in this repository; PRG-ROM graphics, course geometry, text layouts, and audio streams are represented directly as assembly source definitions in <code>src/</code> so both cartridges assemble without external binary dumps.</p>
+<p>The material authored here (reconstructed assembly source text, names, comments, documentation, and build configuration) is dual-licensed under the Viral Public License (<a href="https://github.com/virtualonno/marbles/blob/master/LICENSE-VPL">LICENSE-VPL</a>) and the Source Seppuku License (<a href="https://github.com/virtualonno/marbles/blob/master/LICENSE-SSL">LICENSE-SSL</a>). That grant covers only what is authored here; original software rights remain their respective owners&#39;.</p>
+</article>
+</main>
+</body>
+</html>

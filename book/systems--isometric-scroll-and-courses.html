@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Isometric scrolling, course headers, and dynamic CHR streaming | Marble Madness Technical Reference</title>
+<meta name="description" content="All six courses in Marble Madness are stored as compact procedural row streams in Bank 2 governed by six 12-byte CourseHeader records...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/systems--isometric-scroll-and-courses.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/systems--isometric-scroll-and-courses.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Isometric scrolling, course headers, and dynamic CHR streaming | Marble Madness Technical Reference">
+<meta property="og:description" content="All six courses in Marble Madness are stored as compact procedural row streams in Bank 2 governed by six 12-byte CourseHeader records...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Isometric scrolling, course headers, and dynamic CHR streaming | Marble Madness Technical Reference">
+<meta name="twitter:description" content="All six courses in Marble Madness are stored as compact procedural row streams in Bank 2 governed by six 12-byte CourseHeader records...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Isometric scrolling, course headers, and dynamic CHR streaming","description":"All six courses in Marble Madness are stored as compact procedural row streams in Bank 2 governed by six 12-byte CourseHeader records...","url":"https://virtualonno.github.io/marbles/book/systems--isometric-scroll-and-courses.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Isometric scrolling, course headers, and dynamic CHR streaming","item":"https://virtualonno.github.io/marbles/book/systems--isometric-scroll-and-courses.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 6. Isometric scrolling, course headers, and dynamic CHR streaming</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 6</p>
+<h1 id="isometric-scrolling-course-headers-and-dynamic-chr-streaming">Isometric scrolling, course headers, and dynamic CHR streaming</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;6.&quot;;">
+<p>All six courses in <em>Marble Madness</em> are stored as compact procedural row streams in Bank 2 governed by six 12-byte <code>CourseHeader</code> records (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/course_headers.s"><code>src/bank2/course_headers.s</code></a>), paired with nine camera-triggered mid-course CHR/palette streaming schedules (<code>Pattern Groups 0..8</code>) in Bank 0 so an 8 KiB CHR-RAM cartridge can display distinct architectural themes, enemies, and moving floors across 700–1,000 pixels of vertical scroll.</p>
+<h2 id="course-header-layout">Course header layout</h2>
+<p><code>load_course_header</code> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/scroll_decoder.s"><code>src/bank2/scroll_decoder.s</code></a>) indexes <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/course_headers.s#L40"><code>course_headers</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/course_headers.s"><code>src/bank2/course_headers.s</code></a>) by <code>zp_course * 12</code> (<code>0..5</code>: Practice, Beginner, Intermediate, Aerial, Silly, Ultimate) and unpacks the active course&#39;s row stream pointers, attribute pointers, sprite-row pointers, and camera span into zero page.</p>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 210" width="710" height="210" role="img" aria-label="CourseHeader record (src/bank2/course_headers.s, 6 courses x 12 B)">
+<defs>
+<pattern id="byf-hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">CourseHeader record (src/bank2/course_headers.s, 6 courses x 12 B) (12 B, little-endian)</text>
+<rect x="18" y="54" width="169.8" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="102.9" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">row_lo_ptr</text>
+<text x="102.9" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">split row table lo (2 B)</text>
+<rect x="187.8" y="54" width="169.8" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="189.8" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x02</text>
+<text x="272.7" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">row_hi_ptr</text>
+<text x="272.7" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">split row table hi (2 B)</text>
+<rect x="357.6" y="54" width="180.3" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="359.6" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x04</text>
+<text x="447.8" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">attr_ptr</text>
+<text x="447.8" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">interleaved NT attrs (2 B)</text>
+<rect x="537.9" y="54" width="154.1" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="539.9" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x06</text>
+<text x="615" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">spr_lo_ptr</text>
+<text x="615" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">row OAM lo ptrs (2 B)</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x08</text>
+<rect x="18" y="138" width="331.8" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x08</text>
+<text x="183.9" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">spr_hi_ptr</text>
+<text x="183.9" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">row OAM hi ptrs (2 B)</text>
+<rect x="349.8" y="138" width="342.2" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="351.8" y="134" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0A</text>
+<text x="520.9" y="161.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">scroll_meta</text>
+<text x="520.9" y="175.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">row limit + flags (2 B)</text>
+<text x="692" y="134" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x0C</text>
+</svg>
+</div>
+<figcaption><strong>Figure 6.1:</strong> CourseHeader record (src/bank2/course_headers.s, 6 courses x 12 B)</figcaption>
+</figure>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Course index</th><th>Constant</th><th>Scroll direction</th><th>Start camera (<code>zp_camera</code>)</th><th>Final camera stop</th><th>Pattern Groups</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right"><code>0</code></td><td><code>COURSE_PRACTICE</code></td><td>Downward (forward)</td><td><code>$0000</code></td><td><code>$0183</code></td><td>None</td></tr>
+<tr><td class="align-right"><code>1</code></td><td><code>COURSE_BEGINNER</code></td><td>Downward (forward)</td><td><code>$0000</code></td><td><code>$047F</code></td><td>Group 3 (<code>$03A7</code>), Group 0 (<code>$041F</code>)</td></tr>
+<tr><td class="align-right"><code>2</code></td><td><code>COURSE_INTERMEDIATE</code></td><td>Downward (forward)</td><td><code>$0000</code></td><td><code>$040B</code></td><td>Group 1 (<code>$0307</code>), Group 2 (<code>$037F</code>)</td></tr>
+<tr><td class="align-right"><code>3</code></td><td><code>COURSE_AERIAL</code></td><td>Downward (forward)</td><td><code>$0000</code></td><td><code>$03E7</code></td><td>Group 4 (<code>$01A7</code>), Group 7 (<code>$0397</code>)</td></tr>
+<tr><td class="align-right"><code>4</code></td><td><code>COURSE_SILLY</code></td><td><strong>Upward (backward)</strong></td><td><code>$03A7</code> (<code>zp_scroll_y = $D7</code>)</td><td><code>$0000</code></td><td>Group 5 (<code>$02B8</code>), Group 6 (<code>$0220</code>)</td></tr>
+<tr><td class="align-right"><code>5</code></td><td><code>COURSE_ULTIMATE</code></td><td>Downward (autoscroll &gt;= <code>$02D6</code>)</td><td><code>$0000</code></td><td><code>$0343</code></td><td>Group 8 (<code>$021F</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="isometric-row-stream-decoder-row_op_">Isometric row stream decoder (<code>ROW_OP_*</code>)</h2>
+<p>Each 8-pixel-tall horizontal nametable strip (32 tiles wide) is decoded on demand by <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/scroll_decoder.s#L7"><code>build_scroll_row</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/scroll_decoder.s"><code>src/bank2/scroll_decoder.s</code></a>) into <code>ram_scroll_row</code> (<code>$0310</code>–<code>$032F</code>) for upload during the next odd-frame Sprite-0 split. Rather than storing uncompressed 32-byte rows, <code>src/bank2/{practice,beginner,intermediate,aerial,silly,ultimate}_rows.s</code> encode runs with <code>ROW_OP_*</code> escape bytes defined in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/course_macros.inc"><code>include/course_macros.inc</code></a>:</p>
+<ul>
+<li><strong>Literal runs and single-tile RLE:</strong> emits contiguous background tile IDs or repeats a single isometric shading tile across flat plateaus and vertical walls.</li>
+<li><strong>Alternating checkerboard / dither pairs:</strong> encodes the characteristic two-tile isometric grid floor in 3 bytes instead of 32.</li>
+<li><strong>Row-anchored decorative OAM sprites:</strong> <code>spr_lo_ptr</code> / <code>spr_hi_ptr</code> attach zero-terminated <code>(tile, attr, x)</code> triples to specific scroll rows (such as Practice&#39;s recessed chute edges and Beginner&#39;s wall highlights), emitted into <code>ram_oam</code> whenever that row lies inside the active 240-pixel viewport.</li>
+</ul>
+<h2 id="nine-mid-course-pattern-groups-08">Nine mid-course Pattern Groups (<code>0..8</code>)</h2>
+<p>Because the NES PPU holds only 256 background tiles (<code>$0000</code>–<code>$0FFF</code>) and 256 sprite tiles (<code>$1000</code>–<code>$1FFF</code>) at once, <em>Marble Madness</em> dynamically repaints CHR-RAM and palettes mid-course whenever the camera crosses specific thresholds in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L24"><code>scroll_forward</code></a> or <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L74"><code>scroll_backward</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s"><code>src/bank0/race/scrolling.s</code></a>). Crossing a threshold switches <code>zp_nmi_mode</code> from <code>NMI_MODE_SCROLL</code> (<code>$02</code>) to <code>NMI_MODE_PATTERN</code> (<code>$08</code>), loads <code>zp_pattern_step</code> from <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_schedule.s#L345"><code>pattern_group_steps</code></a>, and streams pre-decoded <code>$00</code>/<code>$FF</code>-compressed runs (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_decode.s"><code>src/bank0/video/pattern_decode.s</code></a>) through <code>$0110</code> during consecutive VBlanks.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Group</th><th>Course</th><th>Trigger camera (dir)</th><th>Opposite stop</th><th class="align-right">Steps</th><th>Source module (<code>src/bank0/chr_streams/</code>)</th><th>VRAM / CHR target &amp; side effects</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right"><code>0</code></td><td>Beginner</td><td><code>$041F</code> (fwd)</td><td><code>$0420</code></td><td class="align-right">34</td><td><code>beg_interm_scroll_chr.s</code></td><td>BG <code>$0010</code>–<code>$0FB0</code>; sets <code>$3F0D..$3F0F</code> &amp; <code>$3F15..$3F17</code> palettes</td></tr>
+<tr><td class="align-right"><code>1</code></td><td>Intermediate</td><td><code>$0307</code> (fwd)</td><td><code>$0308</code></td><td class="align-right">24</td><td><code>beg_interm_scroll_chr.s</code></td><td>BG <code>$0010</code>–<code>$0FB0</code>; sets <code>$3F0D..$3F0F</code> &amp; <code>$3F15..$3F17</code> palettes</td></tr>
+<tr><td class="align-right"><code>2</code></td><td>Intermediate</td><td><code>$037F</code> (fwd)</td><td><code>$0380</code></td><td class="align-right">37</td><td><code>beg_interm_scroll_chr.s</code></td><td>BG <code>$0100</code>–<code>$0DF0</code>; resets <code>zp_surface_phase</code> &amp; <code>zp_second_wave_enabled</code> to start waves</td></tr>
+<tr><td class="align-right"><code>3</code></td><td>Beginner</td><td><code>$03A7</code> (fwd)</td><td><code>$03A8</code></td><td class="align-right">31</td><td><code>beginner_scroll_chr.s</code></td><td>BG <code>$03F0</code>–<code>$0E20</code> (mid-Beginner architectural swap)</td></tr>
+<tr><td class="align-right"><code>4</code></td><td>Aerial</td><td><code>$01A7</code> (fwd)</td><td><code>$01A8</code></td><td class="align-right">28</td><td><code>aerial_scroll_chr.s</code></td><td>BG <code>$0010</code>–<code>$0FE0</code> + inline <code>$3F04</code>/<code>$3F14</code> palettes</td></tr>
+<tr><td class="align-right"><code>5</code></td><td>Silly</td><td><code>$02B8</code> (bwd)</td><td><code>$02B7</code></td><td class="align-right">21</td><td><code>silly_scroll_chr.s</code> + <code>beginner_forces.s</code> tail</td><td>BG <code>$0330</code>–<code>$0F20</code> + Sprite <code>$1310</code>–<code>$13EF</code> (Marble Bird tiles <code>$31</code>–<code>$3E</code>) + <code>$3F14</code></td></tr>
+<tr><td class="align-right"><code>6</code></td><td>Silly</td><td><code>$0220</code> (bwd)</td><td><code>$021F</code></td><td class="align-right">17</td><td><code>silly_scroll_chr.s</code></td><td>BG <code>$0010</code>–<code>$0950</code> (upper Silly finish zone)</td></tr>
+<tr><td class="align-right"><code>7</code></td><td>Aerial</td><td><code>$0397</code> (fwd)</td><td><code>$0398</code></td><td class="align-right">11</td><td><code>actor_and_aerial_chr.s</code></td><td>Sprite <code>$1190</code>–<code>$13DF</code> (Swinging Hammer tiles <code>$19</code>–<code>$3D</code>) + <code>$3F14</code></td></tr>
+<tr><td class="align-right"><code>8</code></td><td>Ultimate</td><td><code>$021F</code> (fwd)</td><td><code>$0198</code></td><td class="align-right">8</td><td><code>ultimate_scroll_chr.s</code></td><td>BG <code>$02C0</code>–<code>$0C90</code> (lower Ultimate architecture) + <code>$3F04</code></td></tr>
+</tbody>
+</table>
+</div>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 498.2 396" width="498.2" height="396" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-1" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-1" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 232.9 44 L 232.9 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 232.9 106 L 232.9 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 232.9 168 L 232.9 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 232.9 230 L 232.9 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 332.9 285 C 465.4 285 465.4 153 414.3 153" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 232.9 308 L 232.9 352" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<rect x="119.5" y="14" width="226.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="232.9" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="232.9">Camera crosses trigger in scrolling.s</tspan></text>
+<rect x="14" y="76" width="437.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="232.9" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="232.9">Set zp_nmi_mode = NMI_MODE_PATTERN ($08), load pattern_group_steps</tspan></text>
+<rect x="51.5" y="138" width="362.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="232.9" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="232.9">Active frame: pattern_decode.s expands 1 run into $0110 buffer</tspan></text>
+<rect x="36.4" y="200" width="393" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="232.9" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="232.9">Next VBlank: nmi_pattern_step drains $0110 into PPUDATA ($2007)</tspan></text>
+<polygon points="232.9,262 332.9,285 232.9,308 132.9,285" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="232.9" y="288.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="232.9">zp_pattern_step &gt;= 0?</tspan></text>
+<rect x="29" y="352" width="407.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="232.9" y="370.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="232.9">Apply finish palette/wave hook -&gt; restore NMI_MODE_SCROLL ($02)</tspan></text>
+<rect x="446.4" y="210.5" width="29.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="461.3" y="222.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="461.3">Yes</tspan></text>
+<rect x="221" y="321.5" width="23.7" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="232.9" y="333.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="232.9">No</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="silly-upward-scrolling-and-ultimate-camera-lock">Silly upward scrolling and Ultimate camera lock</h2>
+<p>Two courses alter standard downward camera tracking in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/actors/actor_dispatch.s"><code>src/bank0/actors/actor_dispatch.s</code></a> and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s"><code>src/bank0/race/course_setup.s</code></a>:</p>
+<ul>
+<li><strong>Silly Race (<code>COURSE_SILLY = 4</code>):</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L11"><code>setup_course</code></a> initializes <code>zp_camera = $03A7</code> and <code>zp_scroll_y = $D7</code>. The marble races <em>upward</em> toward <code>$0000</code>, so <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L74"><code>scroll_backward</code></a> drives progression and triggers Pattern Groups 5 and 6; <code>actor_dispatch.s</code> mirrors projected <code>ram_screen_y</code> around page <code>$80</code> to match the inverted vertical camera.</li>
+<li><strong>Ultimate Race (<code>COURSE_ULTIMATE = 5</code>):</strong> once <code>zp_camera &gt;= $02D6</code>, <code>actor_dispatch.s</code> (<code>@check_ultimate_autoscroll</code>) forces <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L24"><code>scroll_forward</code></a> every frame regardless of player position until <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L175"><code>forward_ultimate</code></a> locks <code>zp_camera == $0343</code> (109 frames). Only when <code>zp_camera == $0343</code> does <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/terrain_response.s#L421"><code>cycle_ultimate_surface</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/terrain_response.s"><code>src/bank0/physics/terrain_response.s</code></a>) activate the 23-phase (<code>ULTIMATE_FLOOR_PHASES = $17</code>) vanishing-bridge spiral, queueing paired nametable rectangles <code>55..100</code> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/ultimate_rectangles.s"><code>src/bank0/video/ultimate_rectangles.s</code></a>) and pausing at hold phases <code>$05</code>, <code>$0B</code>, <code>$10</code>, and <code>$16</code> until <code>(zp_frame_counter &amp; $1F) == 0</code>.</li>
+</ul>
+<figure class="plate evidence-plate">
+<a href="../assets/figures/sha256/6a/6ad0c756802b5b7cca40b82f17bb1ddab435b5989a319c5c2b74c426c5862e1e.png"><img src="../assets/figures/sha256/6a/6ad0c756802b5b7cca40b82f17bb1ddab435b5989a319c5c2b74c426c5862e1e.png" alt="Course 2 (Beginner Race, USA NTSC): two Slinky path movers and the 8-octant force-field depression." width="512" height="448" loading="lazy"></a>
+<figcaption><strong>Figure 6.2:</strong> Course 2 (Beginner Race, USA NTSC): two Slinky path movers and the 8-octant force-field depression. (USA; state course-2-beginner; recipe usa-campaign, frame 2900; SHA-256 6ad0c756802b)</figcaption>
+</figure>
+<figure class="plate evidence-plate">
+<a href="../assets/figures/sha256/c6/c6c4d4f3fa7ef266e939a2dc529eb491c641cfb96c9f013ed862ac6743778121.png"><img src="../assets/figures/sha256/c6/c6c4d4f3fa7ef266e939a2dc529eb491c641cfb96c9f013ed862ac6743778121.png" alt="Course 3 (Intermediate Race, USA NTSC): P1 marble descending between an Acid Pool captor and two Slinkies." width="512" height="448" loading="lazy"></a>
+<figcaption><strong>Figure 6.3:</strong> Course 3 (Intermediate Race, USA NTSC): P1 marble descending between an Acid Pool captor and two Slinkies. (USA; state course-3-intermediate; recipe usa-campaign, frame 5200; SHA-256 c6c4d4f3fa7e)</figcaption>
+</figure>
+<figure class="plate evidence-plate">
+<a href="../assets/figures/sha256/41/41f61f66625517d728b77d084a822920dba51585056310d8f251c122f34f8e87.png"><img src="../assets/figures/sha256/41/41f61f66625517d728b77d084a822920dba51585056310d8f251c122f34f8e87.png" alt="Course 4 (Aerial Race, USA NTSC): elevated crimson architecture, catapult launch track, and dynamic Pattern Group 4 CHR tiles." width="512" height="448" loading="lazy"></a>
+<figcaption><strong>Figure 6.4:</strong> Course 4 (Aerial Race, USA NTSC): elevated crimson architecture, catapult launch track, and dynamic Pattern Group 4 CHR tiles. (USA; state course-4-aerial; recipe usa-campaign, frame 7400; SHA-256 41f61f666255)</figcaption>
+</figure>
+<figure class="plate evidence-plate">
+<a href="../assets/figures/sha256/80/80ac51a3afbabf551c3120ce4b1065fd4b04a9150d68df826401ccf9fa02f2a7.png"><img src="../assets/figures/sha256/80/80ac51a3afbabf551c3120ce4b1065fd4b04a9150d68df826401ccf9fa02f2a7.png" alt="Course 5 (Silly Race, USA NTSC): inverted upward-scrolling course with swooping Marble Birds streamed by Pattern Group 5." width="512" height="448" loading="lazy"></a>
+<figcaption><strong>Figure 6.5:</strong> Course 5 (Silly Race, USA NTSC): inverted upward-scrolling course with swooping Marble Birds streamed by Pattern Group 5. (USA; state course-5-silly; recipe usa-campaign, frame 10400; SHA-256 80ac51a3afba)</figcaption>
+</figure>
+<figure class="plate evidence-plate">
+<a href="../assets/figures/sha256/cb/cb9594939c9e617af02f5b7327bb192d7dee60656b50d90a8a9b3ece9d08c3a2.png"><img src="../assets/figures/sha256/cb/cb9594939c9e617af02f5b7327bb192d7dee60656b50d90a8a9b3ece9d08c3a2.png" alt="Course 6 (Ultimate Race, USA NTSC): deep-space palette, ice strips, Acid Pool, and Pattern Group 8 architectural transitions." width="512" height="448" loading="lazy"></a>
+<figcaption><strong>Figure 6.6:</strong> Course 6 (Ultimate Race, USA NTSC): deep-space palette, ice strips, Acid Pool, and Pattern Group 8 architectural transitions. (USA; state course-6-ultimate; recipe usa-campaign, frame 12900; SHA-256 cb9594939c9e)</figcaption>
+</figure>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/course_headers.s"><code>src/bank2/course_headers.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/course_headers.s#L40"><code>course_headers</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/scroll_decoder.s"><code>src/bank2/scroll_decoder.s</code></a>, <code>load_course_header</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/scroll_decoder.s#L7"><code>build_scroll_row</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s"><code>src/bank0/race/scrolling.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L24"><code>scroll_forward</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/scrolling.s#L74"><code>scroll_backward</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_schedule.s"><code>src/bank0/video/pattern_schedule.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_schedule.s#L4"><code>nmi_pattern_step</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_schedule.s#L345"><code>pattern_group_steps</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/pattern_decode.s"><code>src/bank0/video/pattern_decode.s</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/actors/actor_dispatch.s"><code>src/bank0/actors/actor_dispatch.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/actors/actor_dispatch.s#L4"><code>update_actor_slots</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/terrain_response.s"><code>src/bank0/physics/terrain_response.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/terrain_response.s#L421"><code>cycle_ultimate_surface</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--nmi-raster-and-vblank.html">&larr; 5. NMI scheduler, VBlank transfer drain, and Sprite-0 raster splits</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--terrain-surface-and-physics.html">7. Terrain heightmaps, isometric physics, and surface dispatch &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course completion, Victory particles, and High Rollers ranking | Marble Madness Technical Reference</title>
+<meta name="description" content="Crossing the Ultimate Race Finish Pad ($1C at cells $51..$5A, $53..$56) advances zp_course from 5 (COURSE_ULTIMATE) to 6 (COURSE_COUNT), launches...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/systems--results-particles-and-high-rollers.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/systems--results-particles-and-high-rollers.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Course completion, Victory particles, and High Rollers ranking | Marble Madness Technical Reference">
+<meta property="og:description" content="Crossing the Ultimate Race Finish Pad ($1C at cells $51..$5A, $53..$56) advances zp_course from 5 (COURSE_ULTIMATE) to 6 (COURSE_COUNT), launches...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Course completion, Victory particles, and High Rollers ranking | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Crossing the Ultimate Race Finish Pad ($1C at cells $51..$5A, $53..$56) advances zp_course from 5 (COURSE_ULTIMATE) to 6 (COURSE_COUNT), launches...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Course completion, Victory particles, and High Rollers ranking","description":"Crossing the Ultimate Race Finish Pad ($1C at cells $51..$5A, $53..$56) advances zp_course from 5 (COURSE_ULTIMATE) to 6 (COURSE_COUNT), launches...","url":"https://virtualonno.github.io/marbles/book/systems--results-particles-and-high-rollers.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Course completion, Victory particles, and High Rollers ranking","item":"https://virtualonno.github.io/marbles/book/systems--results-particles-and-high-rollers.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 12. Course completion, Victory particles, and High Rollers ranking</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 12</p>
+<h1 id="course-completion-victory-particles-and-high-rollers-ranking">Course completion, Victory particles, and High Rollers ranking</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;12.&quot;;">
+<p>Crossing the Ultimate Race Finish Pad (<code>$1C</code> at cells <code>$51..$5A</code>, <code>$53..$56</code>) advances <code>zp_course</code> from <code>5</code> (<code>COURSE_ULTIMATE</code>) to <code>6</code> (<code>COURSE_COUNT</code>), launches <code>SONG_RESULTS</code>, and hands control to <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L4"><code>setup_player_results</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s"><code>src/bank0/menus/results.s</code></a>). The Victory sequence computes a bounded death-penalty completion bonus (<code>20 - min(deaths, 20) + time_left</code> in thousands), tallies it at <code>+200</code> points/frame beneath <code>9</code> to <code>32</code> PRNG-seeded bouncing 16×16 marble sprites, and bubble-sorts the final score into the 10-entry <code>ram_high_scores</code> table.</p>
+<h2 id="finish-pad-contact-to-results-transition">Finish-pad contact to Results transition</h2>
+<p>Touchdown on any course&#39;s finish pad (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s#L202"><code>finish_flat</code></a> = <code>$1C</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s"><code>src/bank0/physics/contact_dispatch.s</code></a>) initiates a three-stage teardown before loading the next course or entering Results:</p>
+<ol>
+<li><strong>Coast and course bonus (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s#L259"><code>finish_player</code></a>):</strong> clears <code>zp_racing[x]</code> (<code>$8B</code>/<code>$8C</code>) from <code>1</code> to <code>0</code>, assigns coast velocity (<code>1.25</code> px/frame on Courses 2–6; <code>1.0</code> px/frame on Practice due to an unreachable <code>ram_vy_frac = $40</code> store after <code>bne</code>), triggers <code>SFX_FINISH_P1</code>/<code>P2</code>, and awards <code>(zp_course + 1) * 1,000</code> points (<code>+6,000</code> on Ultimate).</li>
+<li><strong>Remaining-time conversion (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s#L581"><code>update_race_bonus_and_audio</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s"><code>src/bank0/race/race_loop.s</code></a>):</strong> once <code>zp_racing | zp_racing+1 == 0</code>, waits <code>6 * 16 = 96</code> frames (<code>zp_finish_award_delay</code>), adds <code>zp_p1_time * 100</code> to <code>zp_p1_score</code>, opens <code>OVERLAY_BONUS_LEFT</code>/<code>RIGHT</code>/<code>BOTH</code>, and starts <code>SONG_BONUS_END</code>.</li>
+<li><strong>Course increment (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L149"><code>advance_course_countdown</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s"><code>src/bank0/overlays/overlay_frames.s</code></a>):</strong> counts <code>zp_overlay_phase</code> down every 4th frame, then executes <code>inc zp_course</code>. When <code>zp_course</code> reaches <code>COURSE_COUNT</code> (<code>6</code>), it loads <code>SONG_RESULTS</code> via <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/actors/projection_helpers.s#L48"><code>call_audio_init</code></a>, sets <code>zp_actor_index = 0</code>, and jumps directly to <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L4"><code>setup_player_results</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s"><code>src/bank0/menus/results.s</code></a>).</li>
+</ol>
+<figure class="diagram-figure dsl-timing">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 658.4 320.4" width="658.4" height="320.4" role="img" aria-label="Timing diagram">
+<defs>
+<marker id="tm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="6.5" markerHeight="5.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<line x1="96.2" y1="26" x2="96.2" y2="296.4" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="96.2" y="20" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">0</text>
+<line x1="204.2" y1="26" x2="204.2" y2="296.4" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="204.2" y="20" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">152</text>
+<line x1="312.2" y1="26" x2="312.2" y2="296.4" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="312.2" y="20" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">304</text>
+<line x1="420.2" y1="26" x2="420.2" y2="296.4" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="420.2" y="20" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">456</text>
+<line x1="528.2" y1="26" x2="528.2" y2="296.4" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="528.2" y="20" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">608</text>
+<line x1="636.2" y1="26" x2="636.2" y2="296.4" stroke="#d0d0d0" stroke-width="0.7" stroke-dasharray="2,3"/>
+<text x="636.2" y="20" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#333333">760</text>
+<text x="636.2" y="311.4" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9" font-style="italic" fill="#444444">(frames (NTSC))</text>
+<line x1="12" y1="26" x2="636.2" y2="26" stroke="#000000" stroke-width="0.6"/>
+<text x="86.2" y="82.2" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">RaceLoop</text>
+<line x1="12" y1="129.2" x2="636.2" y2="129.2" stroke="#000000" stroke-width="0.6"/>
+<text x="86.2" y="158.2" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">Overlay</text>
+<line x1="12" y1="209.2" x2="636.2" y2="209.2" stroke="#000000" stroke-width="0.6"/>
+<text x="86.2" y="269.4" text-anchor="end" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">Results_NMI</text>
+<line x1="12" y1="296.4" x2="636.2" y2="296.4" stroke="#000000" stroke-width="0.8"/>
+<rect x="96.2" y="65.2" width="68.2" height="28" fill="#f0f0f0" stroke="#000000" stroke-width="1.0"/>
+<text x="130.3" y="82.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">1</text>
+<rect x="164.4" y="137.2" width="173.4" height="36" fill="#f0f0f0" stroke="#000000" stroke-width="1.0"/>
+<text x="251.1" y="152.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">OVERLAY_BONUS +</text>
+<text x="251.1" y="164.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">SONG_BONUS_END</text>
+<rect x="337.8" y="248.4" width="198.9" height="36" fill="#f0f0f0" stroke="#000000" stroke-width="1.0"/>
+<text x="437.3" y="263.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">NMI_MODE_TALLY (+200</text>
+<text x="437.3" y="275.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.8" fill="#000000">pts/f + 9..32 bouncing marbles)</text>
+<rect x="536.7" y="248.4" width="99.5" height="36" fill="#f0f0f0" stroke="#000000" stroke-width="1.0"/>
+<text x="586.5" y="269.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.5" font-weight="700" fill="#000000">2</text>
+<path d="M 158.4 93.2 L 158.4 113.2 L 170.4 113.2 L 170.4 137.2" fill="none" stroke="#000000" stroke-width="0.9" stroke-dasharray="3,2" marker-end="url(#tm-arr-0)"/>
+<rect x="178.4" y="106.2" width="71.3" height="14" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="214" y="116.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.6" font-style="italic" fill="#000000">time * 100 pts</text>
+<path d="M 331.8 173.2 L 331.8 193.2 L 343.8 193.2 L 343.8 248.4" fill="none" stroke="#000000" stroke-width="0.9" stroke-dasharray="3,2" marker-end="url(#tm-arr-0)"/>
+<rect x="351.8" y="186.2" width="106.6" height="14" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="405.1" y="196.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.6" font-style="italic" fill="#000000">inc zp_course (5 -&gt; 6)</text>
+<line x1="130.3" y1="65.2" x2="130.3" y2="53.2" stroke="#555555" stroke-width="0.8"/>
+<rect x="96.2" y="34" width="184.3" height="19.2" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="102.2" y="45.3" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.6" fill="#000000">1. Coast + zp_finish_award_delay (96f)</text>
+<line x1="586.5" y1="248.4" x2="586.5" y2="236.4" stroke="#555555" stroke-width="0.8"/>
+<rect x="429.6" y="217.2" width="206.6" height="19.2" rx="2" fill="#ffffff" fill-opacity="0.96" stroke="#888888" stroke-width="0.7"/>
+<text x="435.6" y="228.5" text-anchor="start" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="8.6" fill="#000000">2. insert_player_high_score -&gt; High Rollers</text>
+</svg>
+</div>
+</figure>
+<h2 id="completion-bonus-formula-and-base-100-tally">Completion bonus formula and base-100 tally</h2>
+<p>Inside <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L4"><code>setup_player_results</code></a>, the engine computes each finishing player&#39;s completion bonus in thousands of points from their remaining seconds (<code>zp_p1_time</code> / <code>zp_p2_time</code>) and capped death counter (<code>ram_respawn_count[x]</code> at <code>$07F2</code>, saturated at <code>RESULTS_BONUS_BASE = 20</code> inside <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/player_motion.s#L4"><code>respawn_player</code></a>):</p>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">bonus_thousands:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="B_k = 20 - min(deaths, 20) + time_left"><mrow><msub><mi>B</mi><mi>k</mi></msub><mo>=</mo><mrow><mrow><mn>20</mn><mo>−</mo><mrow><mi mathvariant="normal">min</mi><mo>(</mo><mi>deaths</mi><mo>,</mo><mn>20</mn><mo>)</mo></mrow></mrow><mo>+</mo><msub><mi>time</mi><mi>left</mi></msub></mrow></mrow></math></div>
+<div class="math-row"><span class="math-label">bonus_points:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="B_pts = 1000 * B_k"><mrow><msub><mi>B</mi><mi>pts</mi></msub><mo>=</mo><mrow><mn>1000</mn><mo>·</mo><msub><mi>B</mi><mi>k</mi></msub></mrow></mrow></math></div>
+</div>
+<p>Bank 3 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/exports.s#L51"><code>export_convert_u8_digits</code></a> converts <code>B_k</code> into decimal digits (<code>zp_kernel_count = 10 * H + T</code>, <code>zp_name_key = 10 * U</code>). Under <code>NMI_MODE_TALLY</code> (<code>$06</code>), <code>nmi_results_tally</code> steps every frame:</p>
+<ul>
+<li>Adds <code>+200</code> points (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/score_and_palette.s#L51"><code>add_player_score</code></a> limb 1 <code>+= 2</code> in 3-byte base-100 MSB-first <code>zp_p1_score</code> at <code>$4A</code>–<code>$4C</code>) while decrementing <code>zp_name_key</code> twice per frame until the bonus reaches <code>0</code>.</li>
+<li>Refreshes the nametable score row (<code>$22B7</code>) and bonus row (<code>$2257</code>), and cycles palette <code>$3F0D</code> through the 8-entry blue shimmer (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L481"><code>cycling_colors</code></a>) or red/magenta shimmer (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L483"><code>ranking_colors</code></a>).</li>
+</ul>
+<h2 id="prng-seeded-bouncing-marble-particle-system">PRNG-seeded bouncing marble particle system</h2>
+<p>To celebrate clearing Course 6, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L326"><code>initialize_results_sprites</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s"><code>src/bank0/menus/results.s</code></a>) loads <code>PPU_BLOCK_RESULTS_SPRITES</code> (tiles <code>$F1</code>, <code>$F5</code>, <code>$F9</code>), clears all 32 slots (<code>RESULT_PARTICLE_COUNT = 32</code>), and draws one byte from <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/system_io.s#L150"><code>next_random</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/system_io.s"><code>src/bank0/boot/system_io.s</code></a>) to choose the active particle count:</p>
+<div class="math-block" tabindex="0">
+<div class="math-row"><span class="math-label">particles:</span> <math xmlns="http://www.w3.org/1998/Math/MathML" display="block" aria-label="N_marbles = ((next_random() &amp; 0x1f) | 0x08) + 1"><mrow><msub><mi>N</mi><mi>marbles</mi></msub><mo>=</mo><mrow><mrow><mo>(</mo><mrow><mrow><mo>(</mo><mrow><mrow><msub><mi>next</mi><mi>random</mi></msub><mo>(</mo><mo>)</mo></mrow><mo>&amp;</mo><mn>0x1f</mn></mrow><mo>)</mo></mrow><mo>|</mo><mn>0x08</mn></mrow><mo>)</mo></mrow><mo>+</mo><mn>1</mn></mrow></mrow></math></div>
+</div>
+<p>Because <code>| $08</code> forces bit 3 high while <code>&amp; $1F</code> spans <code>0..31</code>, every Victory screen spawns between <strong><code>9</code> and <code>32</code> active 16×16 bouncing marbles</strong> (inclusive). Each frame updates every active marble&#39;s <code>(X, Y)</code> position and reflects velocity whenever coordinates reach the screen boundaries <code>0</code> or <code>$F0</code>.</p>
+<h2 id="high-rollers-scorerow-layout-and-bubble-sort-insertion">High Rollers <code>ScoreRow</code> layout and bubble-sort insertion</h2>
+<p>After the tally window expires (<code>BONUS_BANNER_DURATION * 16</code> frames), <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L502"><code>insert_player_high_score</code></a> packs the player&#39;s 6-character name and 3-byte base-100 score into <code>ram_score_candidate</code> (<code>$0666</code>, 9 bytes) and bubble-sorts it upward through the 10-entry <code>ram_high_scores</code> table (<code>$060C</code>–<code>$0665</code>, 90 bytes total, defined by <code>ScoreRow</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/constants.inc"><code>include/constants.inc</code></a>):</p>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 126" width="710" height="126" role="img" aria-label="ScoreRow entry (include/constants.inc, 10 rows in ram_high_scores $060C-$0665)">
+<defs>
+<pattern id="byf-hatch-3" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">ScoreRow entry (include/constants.inc, 10 rows in ram_high_scores $060C-$0665) (9 B, big-endian)</text>
+<rect x="18" y="54" width="276.2" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="156.1" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">name[0..5]</text>
+<text x="156.1" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">6 ASCII chars (space-padded) (6 B)</text>
+<rect x="294.2" y="54" width="146.6" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="296.2" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x06</text>
+<text x="367.5" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">score_hi</text>
+<text x="367.5" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">10,000s (0..99) (1 B)</text>
+<rect x="440.8" y="54" width="130.8" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="442.8" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x07</text>
+<text x="506.2" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">score_mid</text>
+<text x="506.2" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">100s (0..99) (1 B)</text>
+<rect x="571.7" y="54" width="120.3" height="54" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="573.7" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x08</text>
+<text x="631.8" y="77.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">score_lo</text>
+<text x="631.8" y="91.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">1s (0..99) (1 B)</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x09</text>
+</svg>
+</div>
+<figcaption><strong>Figure 12.1:</strong> ScoreRow entry (include/constants.inc, 10 rows in ram_high_scores $060C-$0665)</figcaption>
+</figure>
+<aside class="latex-remark remark-invariant" aria-label="Invariant">
+<p><span class="thm-head">Invariant.</span> Because <code>zp_p1_score</code> stores base-100 limbs (<code>0..99</code> per byte, MSB-first), maximum representable score is <code>999,999</code> and comparing two <code>ScoreRow</code> records reduces to a 3-byte unsigned lexicographical compare without binary-to-BCD division.</p>
+</aside>
+<p>When both players have completed their results screens (or on Game Over / Time Over), <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/ranking_frame.s#L14"><code>enter_high_scores_screen</code></a> switches to <code>NMI_MODE_RANKING</code> (<code>$0A</code>), rendering all 10 <code>ScoreRow</code> entries and highlighting any newly inserted player row via <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s#L146"><code>score_highlight_offsets</code></a> (<code>$9F</code> P1 plane-both / <code>$67</code> P2 plane-1 in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s"><code>src/bank0/boot/reset_scores.s</code></a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s"><code>src/bank0/menus/results.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L4"><code>setup_player_results</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L326"><code>initialize_results_sprites</code></a>, <code>nmi_results_tally</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L502"><code>insert_player_high_score</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L481"><code>cycling_colors</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/results.s#L483"><code>ranking_colors</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s"><code>src/bank0/physics/contact_dispatch.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s#L202"><code>finish_flat</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s#L259"><code>finish_player</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s"><code>src/bank0/race/race_loop.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s#L581"><code>update_race_bonus_and_audio</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s"><code>src/bank0/overlays/overlay_frames.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L149"><code>advance_course_countdown</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s"><code>src/bank0/boot/reset_scores.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s#L146"><code>score_highlight_offsets</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/hud_digits.s"><code>src/bank3/hud_digits.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L9"><code>convert_u8_digits</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--audio-sequencer-and-sfx.html">&larr; 11. Audio sequencer, 19-opcode bytecode, and PAL tempo scaling</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--ntsc-and-pal-engineering.html">13. NTSC and PAL engineering: 1988 USA vs. 1990 Europe &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

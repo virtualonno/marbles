@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release history and regional differences | Marble Madness Technical Reference</title>
+<meta name="description" content="Two retail NES releases of Marble Madness build from the unified source tree (VERSION_US and VERSION_EU).">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/history.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/history.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Release history and regional differences | Marble Madness Technical Reference">
+<meta property="og:description" content="Two retail NES releases of Marble Madness build from the unified source tree (VERSION_US and VERSION_EU).">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Release history and regional differences | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Two retail NES releases of Marble Madness build from the unified source tree (VERSION_US and VERSION_EU).">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Release history and regional differences","description":"Two retail NES releases of Marble Madness build from the unified source tree (VERSION_US and VERSION_EU).","url":"https://virtualonno.github.io/marbles/book/history.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Release history and regional differences","item":"https://virtualonno.github.io/marbles/book/history.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 3. Release history and regional differences</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 3</p>
+<h1 id="release-history-and-regional-differences">Release history and regional differences</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;3.&quot;;">
+<p>Two retail NES releases of <em>Marble Madness</em> build from the unified source tree (<code>VERSION_US</code> and <code>VERSION_EU</code>). Both cartridges are 131,088-byte NES 2.0 Mapper 7 images (16-byte header + four 32,768-byte switchable PRG-ROM banks, 8 KiB CHR-RAM); the header differs in exactly two bytes (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/header.s"><code>src/common/header.s</code></a>): byte 8 (<code>$10</code> to <code>$20</code>, Mapper 7 Submapper 1 to 2) and byte 12 (<code>$00</code> to <code>$01</code>, NTSC to PAL).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Build</th><th>Region</th><th>Copyright string</th><th>Year</th><th>Mapper variant</th><th>CPU clock / frame rate</th><th class="align-right">PRG exports</th></tr>
+</thead>
+<tbody>
+<tr><td><code>USA</code></td><td>North America</td><td><code>(C) COPYRIGHT 1988 RARE LTD. ENGLAND.</code></td><td>1988</td><td>Mapper 7, Submapper 1 (AOROM, no bus conflicts)</td><td>Ricoh 2A03, 1.789773 MHz / ~60.10 Hz</td><td class="align-right">32</td></tr>
+<tr><td><code>EUROPE</code></td><td>Europe</td><td><code>(C) COPYRIGHT 1990 RARE LTD.</code></td><td>1990</td><td>Mapper 7, Submapper 2 (ANROM/AMROM, bus conflicts)</td><td>Ricoh 2A07, 1.662607 MHz / ~50.01 Hz</td><td class="align-right">33</td></tr>
+</tbody>
+</table>
+</div>
+<p>Across all 131,072 PRG bytes, structural alignment (<code>docs/usa-vs-europe.md</code>) identifies 122,800 identical aligned bytes, 122 localized block replacements (2,073 bytes), and 3,534 changed equal-length runs (6,199 bytes, predominantly relocated addresses and branch displacements). Moving from the 1988 NTSC AOROM board to the 1990 PAL ANROM/AMROM board required five concrete engineering changes across hardware banking, audio pacing, Bank 1 storage allocation, raster timing, and licensing UI.</p>
+<h2 id="bus-conflict-protection-across-all-four-banks">Bus-conflict protection across all four banks</h2>
+<p>North American AOROM boards (Submapper 1) disable PRG-ROM output during writes to <code>$8000</code>–<code>$FFFF</code>, so <code>sta bank_bus_table</code> (<code>$8000</code>) latches the accumulator value regardless of what byte sits at <code>$8000</code> in the outgoing bank. USA therefore emits an 8-byte <code>$00..$07</code> table only in Bank 0 (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/bank_table.s"><code>src/bank0/boot/bank_table.s</code></a>) and starts Banks 1–3 export jump tables directly at <code>$8000</code>.</p>
+<p>European ANROM/AMROM boards (Submapper 2) do not suppress PRG-ROM output during mapper writes: the cartridge latch receives <code>A &amp; ROM[addr]</code>. If the outgoing bank&#39;s ROM byte at the write address has a <code>0</code> bit where <code>A</code> has a <code>1</code> bit, the wrong bank or nametable bit latches. Europe solves this by pinning a 20-byte identity table (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L2"><code>PAL_BUS_PREFIX</code></a>, <code>$00..$13</code>, covering banks <code>0..3</code> with <code>AXROM_PAGE_BIT = $10</code> both clear and set) at <code>$8000</code> in every bank (<code>BANK0_HEAD</code>–<code>BANK3_HEAD</code>, checked by <code>.assert bank_bus_table[_1..3] = $8000</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/marblemadness.s"><code>src/marblemadness.s</code></a>) and rewriting mapper stores through four macros in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/axrom.inc"><code>include/axrom.inc</code></a>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Macro (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/axrom.inc"><code>include/axrom.inc</code></a>)</th><th>USA emission (cycles)</th><th>Europe emission (cycles)</th><th>Where used</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/axrom.inc#L28"><code>AXROM_WRITE_ZERO</code></a></td><td><code>sta bank_bus_table</code> (4)</td><td><code>sta bank_bus_table</code> (4; <code>0 &amp; ROM == 0</code>)</td><td>Reset, full NMI, bank-0 reset</td></tr>
+<tr><td><code>AXROM_WRITE_CONST val</code></td><td><code>sta bank_bus_table</code> (4)</td><td><code>sta bank_bus_table + val</code> (4)</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L93"><code>short_nmi</code></a> (<code>$8003</code>), <code>AXROM_PAGE_BIT</code> (<code>$8010</code>)</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/axrom.inc#L18"><code>AXROM_WRITE_A_CLOBBER_Y</code></a></td><td><code>sta bank_bus_table</code> (4)</td><td><code>tay; sta bank_bus_table,y</code> (7)</td><td><code>bank_call</code> entry, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L93"><code>short_nmi</code></a> restore, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/system_io.s#L90"><code>clear_selected_nametable</code></a></td></tr>
+<tr><td><code>AXROM_WRITE_A_PRESERVE_Y</code></td><td><code>sta bank_bus_table</code> (4)</td><td><code>sty zp_bank_target_lo; tay; sta bank_bus_table,y; ldy zp_bank_target_lo</code> (13)</td><td><code>bank_call</code> return (preserves callee&#39;s returned <code>Y</code>, clobbering <code>$0F</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Two structural shifts follow directly from adding <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L2"><code>PAL_BUS_PREFIX</code></a>:</p>
+<ul>
+<li><strong>Export table shift (<code>+$14</code>):</strong> All Bank 1–3 export jump tables move from <code>$8000</code> (USA) to <code>$8014</code> (Europe). Because <code>zp_bank_target_hi</code> stays <code>$80</code> and all 33 exports fit inside page <code>$80xx</code> (guarded by link-time <code>.assert</code>s), callers simply load <code>&lt;export_*</code> symbolically.</li>
+<li><strong>Synchronized tail relocation (<code>$FF69</code> to <code>$FF80</code>):</strong> Adding indexed bus-conflict writes inside <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L28"><code>BANK_TRAMPOLINE</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s"><code>src/common/bank_trampoline.s</code></a>) grew the trampoline instructions by 7 bytes per bank (6 active bytes plus 1 unreachable short-NMI restore byte in Bank 0). To preserve headroom and keep all four banks aligned on <code>$FFFA</code> hardware vectors, Europe drops the 21-byte USA developer signature (<code>&quot; PAUL.P &amp; RACHEL.M.E &quot;</code>) and shortens the copyright banner from 39 bytes to 28 bytes (<code>&quot;(C) COPYRIGHT 1990 RARE LTD.&quot;</code>), shrinking the synchronized tail from 151 bytes (<code>$FF69</code>–<code>$FFFF</code>, 4 <code>$FF</code> pad bytes) to 128 bytes (<code>$FF80</code>–<code>$FFFF</code>, 6 <code>$FF</code> pad bytes) and reclaiming 23 bytes at the top of every bank.</li>
+</ul>
+<h2 id="pal-50-hz-audio-pacing-with-pal_audio_phase_step-33">PAL 50 Hz audio pacing with <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code>)</h2>
+<p>The Ricoh 2A07 PAL console fires NMI at ~50.01 Hz instead of NTSC&#39;s ~60.10 Hz. Running the music sequencer once per PAL NMI would slow every track to 83.2% of NTSC speed. Rather than rewriting <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L135"><code>song_dividers</code></a> (<code>$01, $02, $03, ...</code>) or rescaling note durations across 10 songs, Europe inserts 15 bytes (<code>$A5A9</code>–<code>$A5B7</code>) at the top of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L526"><code>audio_tick</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a>, <code>$A5A6</code> Europe vs <code>$A5AC</code> USA) to run a fractional phase accumulator (<code>PAL_AUDIO_PHASE_STEP = $33</code>) in the PAL-only WRAM byte <code>ram_pal_audio_phase</code> (<code>$0560</code>).</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 549.6 410" width="549.6" height="410" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 274.8 44 L 274.8 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 274.8 106 L 274.8 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 274.8 168 L 274.8 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 274.8 230 L 274.8 262" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 274.8 308 C 274.8 330 125.6 330 125.6 352" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 274.8 308 C 274.8 330 397.3 330 397.3 352 L 397.3 359" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="148" y="14" width="253.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="274.8" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="274.8">audio_tick called once per 50 Hz PAL NMI</tspan></text>
+<rect x="84.5" y="76" width="380.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="274.8" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="274.8">jsr audio_poll_request (poll 1 of 4 ZP SFX slots ONCE per frame)</tspan></text>
+<rect x="112.1" y="138" width="325.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="274.8" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="274.8">jsr audio_step_slots (unconditional 1st sequencer step)</tspan></text>
+<rect x="59" y="200" width="431.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="274.8" y="218.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="274.8">ram_pal_audio_phase += PAL_AUDIO_PHASE_STEP (#$33 = +51 mod 256)</tspan></text>
+<polygon points="274.8,262 379.4,285 274.8,308 170.1,285" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="274.8" y="288.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="274.8">Carry set? (sum ≥ 256)</tspan></text>
+<rect x="14" y="352" width="223.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="125.6" y="370.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="125.6">bcs audio_step_slots (2nd sequencer</tspan><tspan x="125.6" dy="15">step: 51 times per 256 calls)</tspan></text>
+<rect x="259.1" y="359" width="276.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="397.3" y="377.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="397.3">rts (1 step this frame: 205 times per 256 calls)</tspan></text>
+<rect x="144.4" y="321.5" width="111.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="200.2" y="333.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="200.2">Yes (51 / 256 calls)</tspan></text>
+<rect x="279.3" y="321.5" width="113.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="336.1" y="333.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="336.1">No (205 / 256 calls)</tspan></text>
+</svg>
+</div>
+</figure>
+<h3 id="worked-arithmetic-of-pal_audio_phase_step-33">Worked arithmetic of <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code>)</h3>
+<p>Adding <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code>, <code>51</code> decimal) modulo <code>256</code> on every call of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L526"><code>audio_tick</code></a> satisfies <code>gcd(51, 256) = 1</code>, so <code>ram_pal_audio_phase</code> visits every residue <code>0..255</code> once across a 256-frame cycle and generates exact integer totals:</p>
+<ul>
+<li><strong>Extra sequencer steps per 256 PAL frames:</strong> <code>51</code> carries (<code>51 / 256 = 0.19921875</code>).</li>
+<li><strong>Total sequencer steps per 256 PAL frames:</strong> <code>256 + 51 = 307</code> calls to <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L542"><code>audio_step_slots</code></a>.</li>
+<li><strong>Effective cadence at 50.00 Hz PAL:</strong> <code>50 × 307 / 256 = 59.9609375</code> steps/s (<code>~59.97</code> steps/s at exact 50.0070 Hz 2C07 VBlank), matching NTSC&#39;s 60.0988 Hz within 0.23%.</li>
+<li><strong>Carry spacing pattern:</strong> Starting from <code>ram_pal_audio_phase = 0</code>, five additions reach <code>5 × 51 = 255</code> (<code>$FF</code>) without carry, and the sixth wraps to <code>50</code> (<code>$32</code>) with carry set; from <code>50</code>, five more additions reach <code>305</code> (<code>49</code> with carry). Across each 256-frame cycle, 50 double-step intervals span 5 frames and 1 interval spans 6 frames (<code>50 × 5 + 1 × 6 = 256</code>).</li>
+</ul>
+<p>Two architectural properties of the Europe audio driver follow directly from <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a> and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s"><code>src/bank3/audio_tables.s</code></a>:</p>
+<ol>
+<li><strong>SFX mailbox polling stays 1× per frame.</strong> <code>jsr audio_poll_request</code> executes before the <code>#$33</code> accumulator, so the extra carry pass branches into <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L542"><code>audio_step_slots</code></a>, never back to <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a>.</li>
+<li><strong>Pitch table is unmodified.</strong> All 81 little-endian words of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s#L4"><code>note_periods</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_tables.s"><code>src/bank3/audio_tables.s</code></a>) are byte-identical between USA and Europe. Because the PAL 2A07 CPU runs at 1.662607 MHz versus NTSC&#39;s 1.789773 MHz, equal APU timer reloads sound at <code>1.662607 / 1.789773 ≈ 0.92895</code> of NTSC frequency (~1.28 semitones flat).</li>
+</ol>
+<p>Separately, Europe deletes USA&#39;s three <code>ram_race_music_gate</code> (<code>$05CA</code>) output-suppression checks inside <code>audio_engine.s</code>. On pause, USA clears <code>ram_race_music_gate</code> and writes <code>SFX_MUTE</code> (<code>$0C</code>) into all four <code>zp_sound_requests</code> slots (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s"><code>src/bank0/race/race_loop.s</code></a>), whereas Europe writes <code>0</code> directly to <code>APU_STATUS</code> (<code>$4015</code>) on pause and restores <code>$0F</code> (<code>APU_ENABLE_ALL_MELODY</code>) on resume and course setup.</p>
+<h2 id="the-33rd-cross-bank-export-and-bank-1-slack-reclamation">The 33rd cross-bank export and Bank 1 slack reclamation</h2>
+<p>PAL raster-split delays, pause gating, and extra music ticks increased code size in Bank 0. To recover 100 bytes in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s"><code>src/bank0/boot/reset_scores.s</code></a> (442 bytes in USA down to 342 bytes in Europe), Europe moves the 90-byte <code>initial_high_scores</code> table (<code>10 × ScoreRow</code>) and its 12-byte initialization loop out of Bank 0 into Bank 1&#39;s <code>BANK1_MASKS</code> slack region (<code>$FF00</code>–<code>$FF65</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/eu/score_defaults.s"><code>src/bank1/eu/score_defaults.s</code></a>, which was 105 bytes of <code>$FF</code> fill in USA) and exposes it as Bank 1&#39;s tenth export (the cartridge&#39;s 33rd cross-bank export):</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/exports.s#L47"><code>export_seed_high_scores</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/exports.s"><code>src/bank1/exports.s</code></a>, <code>$802F</code>) jumps to <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/eu/score_defaults.s#L8"><code>seed_high_scores</code></a> (<code>$FF00</code>), called once from <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s#L4"><code>reset_main</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s"><code>src/bank0/boot/reset_scores.s</code></a>).</li>
+<li>Alongside <code>initial_high_scores</code>, Europe relocates <code>surface_repeat_counts</code> (14 bytes, <code>3..16</code>) and <code>player_frame_schedule</code> (4 bytes, <code>$00, $FF, $01, $FF</code>) to <code>$FF66</code>–<code>$FF77</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/eu/score_defaults.s"><code>src/bank1/eu/score_defaults.s</code></a>, and moves <code>course_side_limits</code> (6 bytes: <code>$4B, $80, $6A, $6F, $7B, $68</code>) into the 8-byte alignment gap at <code>$F8F8</code>–<code>$F8FD</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/mask_lookup.s"><code>src/bank1/marble/mask_lookup.s</code></a>.</li>
+<li>All 10 default high-score values (<code>52,500</code> down to <code>10,250</code>, 3 base-100 bytes each) stay identical, while all 10 default 6-character names change:</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th class="align-right">Rank</th><th class="align-right">Default score</th><th>USA name (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s"><code>src/bank0/boot/reset_scores.s</code></a>)</th><th>Europe name (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/eu/score_defaults.s"><code>src/bank1/eu/score_defaults.s</code></a>)</th></tr>
+</thead>
+<tbody>
+<tr><td class="align-right">1</td><td class="align-right">52,500</td><td><code>SWEEP </code></td><td><code>PAUL  </code></td></tr>
+<tr><td class="align-right">2</td><td class="align-right">52,250</td><td><code>JULIE </code></td><td><code>TIM   </code></td></tr>
+<tr><td class="align-right">3</td><td class="align-right">42,000</td><td><code>TESS  </code></td><td><code>CAROLE</code></td></tr>
+<tr><td class="align-right">4</td><td class="align-right">41,750</td><td><code>BARRY </code></td><td><code>CHRIS </code></td></tr>
+<tr><td class="align-right">5</td><td class="align-right">31,500</td><td><code>KEV   </code></td><td><code>MARK  </code></td></tr>
+<tr><td class="align-right">6</td><td class="align-right">31,250</td><td><code>POPPI </code></td><td><code>SIMON </code></td></tr>
+<tr><td class="align-right">7</td><td class="align-right">21,000</td><td><code>RACHEL</code></td><td><code>STEVEN</code></td></tr>
+<tr><td class="align-right">8</td><td class="align-right">20,750</td><td><code>PAUL  </code></td><td><code>HUW   </code></td></tr>
+<tr><td class="align-right">9</td><td class="align-right">10,500</td><td><code>ALI   </code></td><td><code>JOE   </code></td></tr>
+<tr><td class="align-right">10</td><td class="align-right">10,250</td><td><code>SIMON </code></td><td><code>SAM   </code></td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="raster-timing-memory-shifts-and-regional-gameplay-or-ui-edits">Raster timing, memory shifts, and regional gameplay or UI edits</h2>
+<p>No wholesale PAL physics conversion exists in the matched source: <code>RACE_SECOND_FRAMES = 70</code> (<code>$46</code>), <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L646"><code>course_time_grants</code></a> (<code>60, 65, 35, 30, 20, 20</code>), airborne gravity (<code>$19</code>/<code>$0A</code>), slope accelerations, and drag tables are unchanged, so simulation and countdown timers advance at 50 frames/s wall time on PAL while music runs near 59.96 steps/s. The remaining verified regional changes fall into four groups:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Subsystem</th><th>Source files</th><th>USA (NTSC)</th><th>Europe (PAL)</th></tr>
+</thead>
+<tbody>
+<tr><td>Zero page and WRAM layout</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/zp.inc"><code>include/zp.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/ram.inc"><code>include/ram.inc</code></a></td><td><code>ZP_REGION_SHIFT = 0</code> (<code>zp_sound_requests = $D3</code>); <code>RAM_REGION_SHIFT = 0</code>; overlay readback shares <code>ram_scroll_row</code> (<code>$0310</code>)</td><td><code>ZP_REGION_SHIFT = -2</code> (<code>zp_sound_requests = $D1</code>, freeing <code>$FE</code> for <code>zp_pal_pause_gate</code>); <code>RAM_REGION_SHIFT = +1</code> (allocating <code>ram_pal_audio_phase</code> at <code>$0560</code>); dedicated 32-byte <code>ram_pal_ppu_row</code> at <code>$05D1</code></td></tr>
+<tr><td>Mid-frame sprite-0 split and intro raster splits</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/timing.inc"><code>include/timing.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s"><code>src/bank0/video/raster.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s"><code>src/bank0/race/race_loop.s</code></a></td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L5"><code>wait_sprite_zero_split</code></a> (<code>$FCA0</code>) uses <code>SPLIT_LEAD_DELAY = $0D</code> (90 static cycles to first <code>PPUMASK</code> write), <code>SPLIT_BLANK_MASK = $16</code> (sprites on); <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L267"><code>run_intro_pattern_splits</code></a> uses NTSC loop pads</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L5"><code>wait_sprite_zero_split</code></a> (<code>$FCA0</code>) snapshots <code>zp_nmi_mode</code> into <code>zp_pal_pause_gate</code>, uses <code>SPLIT_LEAD_DELAY = $0C</code> (91 static cycles), <code>SPLIT_BLANK_MASK = $01</code> (grayscale); <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L267"><code>run_intro_pattern_splits</code></a> adds <code>lda #$3F; lda ram_page_one</code> / <code>lda #$1E; lda ram_page_one</code> pads and <code>$07</code>/<code>$01</code> <code>nop</code> cadence; <code>race_loop.s</code> inserts 58-byte <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s#L111"><code>pal_delay_after_upload</code></a> / <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L782"><code>count_split_delay_players</code></a> path</td></tr>
+<tr><td>Pause, wand, and player recovery</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/race_loop.s"><code>src/bank0/race/race_loop.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/checkpoints.s"><code>src/bank1/terrain/checkpoints.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s"><code>src/bank1/marble/marble_patterns.s</code></a></td><td>Pause tests <code>zp_p1_pressed</code> AND <code>BTN_START</code>; wand PRNG targets <code>$52</code>/<code>$4D</code>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L60"><code>build_marble_patterns</code></a> clears marble on <code>STATE_RESPAWN</code>/<code>STATE_REENTRY_WAIT</code></td><td>Pause requires (<code>zp_nmi_mode</code> OR <code>zp_pal_pause_gate</code>) == <code>NMI_MODE_SCROLL</code> and tests (<code>zp_p1_pressed</code> OR <code>zp_p2_pressed</code>) AND <code>BTN_START</code>; wand PRNG targets <code>$4D</code>/<code>$5A</code> and also tests <code>zp_player_offset</code>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L60"><code>build_marble_patterns</code></a> also blanks on <code>STATE_TRANSFER_FINISH</code> and falls back to the active player in 2P; two respawn X cells shift by ±1 cell (<code>+8</code>/<code>-8</code> px in Beginner and Ultimate)</td></tr>
+<tr><td>Licensing credits, font glyphs, and course CHR table</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/screens.s"><code>src/bank2/screens.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s"><code>src/bank2/chr_upload.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/score_and_palette.s"><code>src/bank0/video/score_and_palette.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s"><code>src/bank0/overlays/overlay_frames.s</code></a></td><td>53 screen descriptors (<code>NINTENDO OF AMERICA INC.</code>, <code>RARE COIN-IT, INC.</code>); 36 glyph descriptors; 6-entry jump table <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L694"><code>course_upload_handlers</code></a></td><td>56 screen descriptors (<code>LICENSED BY NINTENDO.</code>, <code>RARE / RARE COIN-IT, INC.</code>, 4-resource <code>SCREEN_BOOT_CREDIT_TAIL</code> = <code>$34</code>..<code>$37</code>); 37th glyph descriptor <code>CHR_DESC_PAL_SLASH_GLYPH</code> (<code>$B4</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s#L223"><code>pal_glyph_set_36</code></a>, diagonal slash <code>/</code>) + factored <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/score_and_palette.s#L10"><code>upload_menu_font_chr</code></a>/<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/score_and_palette.s#L5"><code>upload_dash_glyph_chr</code></a>; replaces <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L694"><code>course_upload_handlers</code></a> with 12-byte <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L686"><code>course_chr_primary</code></a>/<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s#L690"><code>course_chr_secondary</code></a> pair tables</td></tr>
+</tbody>
+</table>
+</div>
+<p>See <a href="usa-vs-europe.html">usa-vs-europe.md</a> for the complete byte-by-byte alignment ledger and executable verification script across all four PRG banks.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="formats.html">&larr; 2. Data and asset formats</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--boot-and-axrom-banking.html">4. Boot sequence and AxROM banking &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

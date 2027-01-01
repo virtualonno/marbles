@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPU asset pipelines, CHR-RAM codecs, and nametable overlays | Marble Madness Technical Reference</title>
+<meta name="description" content="With zero external CHR-ROM, Marble Madness streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/systems--ppu-assets-and-overlays.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/systems--ppu-assets-and-overlays.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="PPU asset pipelines, CHR-RAM codecs, and nametable overlays | Marble Madness Technical Reference">
+<meta property="og:description" content="With zero external CHR-ROM, Marble Madness streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="PPU asset pipelines, CHR-RAM codecs, and nametable overlays | Marble Madness Technical Reference">
+<meta name="twitter:description" content="With zero external CHR-ROM, Marble Madness streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"PPU asset pipelines, CHR-RAM codecs, and nametable overlays","description":"With zero external CHR-ROM, Marble Madness streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM...","url":"https://virtualonno.github.io/marbles/book/systems--ppu-assets-and-overlays.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"PPU asset pipelines, CHR-RAM codecs, and nametable overlays","item":"https://virtualonno.github.io/marbles/book/systems--ppu-assets-and-overlays.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 10. PPU asset pipelines, CHR-RAM codecs, and nametable overlays</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 10</p>
+<h1 id="ppu-asset-pipelines-chr-ram-codecs-and-nametable-overlays">PPU asset pipelines, CHR-RAM codecs, and nametable overlays</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;10.&quot;;">
+<p>With zero external CHR-ROM, <em>Marble Madness</em> streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM (<code>$0000</code>–<code>$1FFF</code>) and internal CIRAM nametables (<code>$2000</code>/<code>$2400</code>) through four distinct Bank 2, Bank 3, and Bank 0 decoders. Understanding these four pipelines exposes both the overlapping <code>BIT</code>-skip glyph uploader in Bank 2 and the famous Practice-course RLE overrun from <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L5"><code>ppu_block_01</code></a> into <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> in Bank 3.</p>
+<h2 id="chr-ram-8-kib-partition-during-gameplay">CHR-RAM 8 KiB partition during gameplay</h2>
+<p>During active racing, <code>PPUCTRL</code> assigns pattern table 0 (<code>$0000</code>–<code>$0FFF</code>) to isometric background terrain and pattern table 1 (<code>$1000</code>–<code>$1FFF</code>) to OAM sprites, dynamic marble masks, and HUD digits:</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 605.1 679.8" width="605.1" height="679.8" role="img" aria-label="8 KiB PPU CHR-RAM live map during active gameplay ($0000-$1FFF)">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="302.5" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">8 KiB PPU CHR-RAM live map during active gameplay ($0000-$1FFF)</text>
+<rect x="64.5" y="42" width="516.6" height="76" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="53" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0000</text>
+<text x="56.5" y="115" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0FEF</text>
+<text x="322.8" y="77" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Isometric terrain BG tiles (course base + Pattern Groups 0..8)</text>
+<text x="322.8" y="90.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">4.0 KiB</text>
+<line x1="64.5" y1="125" x2="581.1" y2="125" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="132" width="516.6" height="52" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="143" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0FF0</text>
+<text x="56.5" y="181" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0FFF</text>
+<rect x="132.1" y="141" width="381.3" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="322.8" y="155" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Tile $FF: Sprite-0 split marker tile (patch_split_marker_tile)</text>
+<text x="322.8" y="168.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">15 B</text>
+<line x1="64.5" y1="191" x2="581.1" y2="191" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="198" width="516.6" height="73" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="209" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1000</text>
+<text x="56.5" y="268" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x17FF</text>
+<text x="322.8" y="231.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Course-specific sprite tiles (flags, Slinkies, Acid Pools, Hammers, Birds)</text>
+<text x="322.8" y="245" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">2.0 KiB</text>
+<line x1="64.5" y1="278" x2="581.1" y2="278" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="285" width="516.6" height="58.1" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="296" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1800</text>
+<text x="56.5" y="340.2" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x183F</text>
+<rect x="131.9" y="297.1" width="381.7" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="322.8" y="311.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Player 1/2 auxiliary masked marble CHR ($1800 P1 / $1820 P2)</text>
+<text x="322.8" y="324.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">63 B</text>
+<line x1="64.5" y1="350.2" x2="581.1" y2="350.2" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="357.2" width="516.6" height="58.1" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="368.2" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1840</text>
+<text x="56.5" y="412.3" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x187F</text>
+<rect x="76.5" y="369.3" width="492.6" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="322.8" y="383.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Dynamic 64 B aux actor slot (Steelie / Acid dissolution via upload_pattern_1840)</text>
+<text x="322.8" y="396.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">63 B</text>
+<line x1="64.5" y1="422.3" x2="581.1" y2="422.3" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="429.3" width="516.6" height="69.5" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="440.3" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1880</text>
+<text x="56.5" y="495.8" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1BFF</text>
+<text x="322.8" y="461.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Common sprites (broom, poof, orbit sparkle, dizzy stars, captions)</text>
+<text x="322.8" y="474.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">895 B</text>
+<line x1="64.5" y1="505.8" x2="581.1" y2="505.8" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="512.8" width="516.6" height="68.8" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="523.8" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1C00</text>
+<text x="56.5" y="578.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1EFF</text>
+<text x="322.8" y="544.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">HUD digits and bonus text glyphs (16 B/frame via build_hud_digits)</text>
+<text x="322.8" y="557.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">767 B</text>
+<line x1="64.5" y1="588.7" x2="581.1" y2="588.7" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="595.7" width="516.6" height="64.1" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="606.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1F00</text>
+<text x="56.5" y="656.8" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x1FFF</text>
+<rect x="106.6" y="610.8" width="432.3" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="322.8" y="624.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Masked player marbles ($1F80 P1 / $1FC0 P2, 64 B even-frame upload)</text>
+<text x="322.8" y="638.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">255 B</text>
+</svg>
+</div>
+<figcaption><strong>Figure 10.1:</strong> 8 KiB PPU CHR-RAM live map during active gameplay ($0000-$1FFF)</figcaption>
+</figure>
+<h2 id="four-prg-to-ppu-streaming-codecs">Four PRG-to-PPU streaming codecs</h2>
+<h3 id="1-bank-2-bit-skip-1-bpp-glyph-uploader-srcbank2chr_uploads">1. Bank 2 <code>BIT</code>-skip 1-bpp glyph uploader (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s"><code>src/bank2/chr_upload.s</code></a>)</h3>
+<p>Menu fonts, intro captions, overlay letters, and the title font are stored as 1-bpp tiles (8 bytes per tile instead of 16) referenced by 5-byte <code>ChrDescriptor</code> records (<code>word src</code>, <code>byte ppu_hi</code>, <code>byte ppu_lo</code>, <code>byte tile_count</code>, indexed by <code>CHR_DESC_*</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/constants.inc"><code>include/constants.inc</code></a>). Three exported entry points share one 8-byte prologue via overlapping <code>BIT abs</code> (<code>$2C</code>) instructions:</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s#L13"><code>upload_chr_mode_zero</code></a> (<code>+0</code>): <code>A = $00</code> -&gt; emits <code>(bits, $00)</code> (palette color 1).</li>
+<li><code>upload_chr_mode_ff</code> (<code>+3</code>): <code>A = $FF</code> -&gt; emits <code>($00, bits)</code> (palette color 2) and switches to <code>&#39;@&#39;</code>-based ASCII dictionary lookup into <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s#L275"><code>glyph_set_00</code></a> for course title banners and common race glyphs, seeking <code>PPUADDR</code> to <code>$14E0</code> after <code>&#39;Y&#39;</code>, <code>$1840</code> after <code>&#39;K&#39;</code>, and <code>$1800</code> after <code>&#39;T&#39;</code> when the selector is negative.</li>
+<li><code>upload_chr_mode_one</code> (<code>+6</code>): <code>A = $01</code> -&gt; emits <code>(bits, bits)</code> (palette color 3).</li>
+</ul>
+<figure class="diagram-figure dsl-bytefield">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 130" width="710" height="130" role="img" aria-label="ChrDescriptor record (5 B, shared by Bank 2 chr_upload.s and Bank 3 ppu_blocks.s)">
+<defs>
+<pattern id="byf-hatch-1" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+</defs>
+<text x="355" y="20" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">ChrDescriptor record (5 B, shared by Bank 2 chr_upload.s and Bank 3 ppu_blocks.s) (5 B, little-endian)</text>
+<rect x="18" y="54" width="203.8" height="58" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="20" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x00</text>
+<text x="119.9" y="79.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">src_ptr</text>
+<text x="119.9" y="93.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PRG source pointer (2 B)</text>
+<rect x="221.8" y="54" width="195.9" height="58" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="223.8" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x02</text>
+<text x="319.8" y="73.5" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">ppu_hi</text>
+<text x="319.8" y="88" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PPUADDR hi (bit 7 = CHR_FLAG_RUNS</text>
+<text x="319.8" y="99.5" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">in Bank 3) (1 B)</text>
+<rect x="417.7" y="54" width="131.9" height="58" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="419.7" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x03</text>
+<text x="483.7" y="79.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">ppu_lo</text>
+<text x="483.7" y="93.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">PPUADDR lo (1 B)</text>
+<rect x="549.6" y="54" width="142.4" height="58" fill="#ffffff" stroke="#000000" stroke-width="1.0"/>
+<text x="551.6" y="50" text-anchor="start" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x04</text>
+<text x="620.8" y="79.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-weight="700" fill="#000000">tile_count</text>
+<text x="620.8" y="93.8" text-anchor="middle" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.2" fill="#333333">tiles x 16 B (1 B)</text>
+<text x="692" y="50" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="8.5" fill="#222222">+0x05</text>
+</svg>
+</div>
+<figcaption><strong>Figure 10.2:</strong> ChrDescriptor record (5 B, shared by Bank 2 chr_upload.s and Bank 3 ppu_blocks.s)</figcaption>
+</figure>
+<h3 id="2-bank-3-rle-and-raw-pattern-blocks-srcbank3ppu_blockss">2. Bank 3 RLE and raw pattern blocks (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s"><code>src/bank3/ppu_blocks.s</code></a>)</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L47"><code>upload_ppu_block</code></a> indexes 26 five-byte <code>ChrDescriptor</code> rows (<code>PPU_BLOCK_*</code>, with slot 23 unused <code>0, $0000, 0</code>). Bit 7 of <code>ppu_hi</code> (<code>CHR_FLAG_RUNS = $80</code>) selects between verbatim copy and <code>$00</code>/<code>$FF</code> run-length expansion (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L960"><code>expand_chr_runs</code></a>): encountering <code>$00</code> or <code>$FF</code> reads the next byte as a repeat count (<code>1..255</code>, or <code>256</code> on <code>0</code>), emitting that many copies of <code>$00</code>/<code>$FF</code>. Because <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L960"><code>expand_chr_runs</code></a> terminates solely on emitted output byte count (<code>tile_count * 16</code>) with no input sentinel, <code>PPU_BLOCK_PRACTICE_OBJ</code> (<code>$05</code>, 48 tiles = 768 bytes) overruns <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L5"><code>ppu_block_01</code></a> and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L62"><code>ppu_block_05</code></a> by 29 bytes straight into <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a>.</p>
+<h3 id="3-bank-3-sparse-tile-lists-srcbank3course_unpacks">3. Bank 3 sparse tile lists (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/course_unpack.s"><code>src/bank3/course_unpack.s</code></a>)</h3>
+<p>Initial background tile sets for each course (<code>course_patterns_front.s</code>, <code>course_patterns_back.s</code>) use sparse streams of <code>(tile_id, 16 pattern bytes)</code> written to <code>PPUADDR = tile_id &lt;&lt; 4</code> until a <code>$00</code> tile terminator. Intermediate&#39;s dynamic wave tiles (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/wave_patches.s"><code>src/bank3/wave_patches.s</code></a>) separately stage zero-delimited strips into page one (<code>$0100</code>) before VBlank transfer.</p>
+<h3 id="4-bank-0-overlays-and-hud-digits-srcbank0overlays-srcbank3hud_digitss">4. Bank 0 overlays and HUD digits (<code>src/bank0/overlays/</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/hud_digits.s"><code>src/bank3/hud_digits.s</code></a>)</h3>
+<p>Eighteen runtime overlays (<code>OVERLAY_PAUSE</code>, bonus banners, extra-time prompts, Game Over) are stored as <code>.charmap</code>-encoded text and blanking boxes in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_text.s"><code>src/bank0/overlays/overlay_text.s</code></a>, paired with 18-entry screen position, nametable starting column, and OAM clip-rectangle tables. Before drawing an overlay onto the playfield nametable, <code>overlay_upload.s</code> saves the displaced playfield tiles (<code>ram_scroll_row</code> on USA, dedicated 32-byte <code>ram_pal_ppu_row</code> on Europe) so unpausing restores the isometric course cleanly. Score digits (<code>zp_p1_score</code>, <code>zp_p2_score</code>, base-100 MSB-first) are rendered into 1-bpp-styled 2bpp sprite tiles at <code>$1C00</code>–<code>$1EFF</code> by Bank 3 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/hud_digits.s#L303"><code>build_hud_digits</code></a>, uploading one 16-byte tile per even-frame Sprite-0 split.</p>
+<h2 id="nametable-screen-descriptors-srcbank2screenss">Nametable screen descriptors (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/screens.s"><code>src/bank2/screens.s</code></a>)</h2>
+<p>All non-gameplay screens (licensing credits, title logo, 1P/2P selector, name entry grid, control select, course intros, Results, and High Rollers) are constructed from parallel descriptor tables (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/screens.s#L156"><code>SCREEN_TABLE</code></a>, 53 entries in USA, 56 in Europe) combining literal ASCII text streams, attribute RLE runs, and cursor rows. Europe adds three extra descriptors (<code>SCREEN_BOOT_CREDIT_TAIL</code> <code>$34</code>–<code>$37</code>) and a 37th glyph descriptor (<code>CHR_DESC_PAL_SLASH_GLYPH</code> = <code>$B4</code>) to render <code>&quot;RARE / RARE COIN-IT, INC.&quot;</code> and <code>&quot;LICENSED BY NINTENDO.&quot;</code> without overflowing USA&#39;s screen table.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s"><code>src/bank2/chr_upload.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s#L13"><code>upload_chr_mode_zero</code></a>, <code>upload_chr_mode_ff</code>, <code>upload_chr_mode_one</code>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/screens.s"><code>src/bank2/screens.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/screens.s#L23"><code>upload_screen_resource</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s"><code>src/bank3/ppu_blocks.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L47"><code>upload_ppu_block</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L960"><code>expand_chr_runs</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/course_unpack.s"><code>src/bank3/course_unpack.s</code></a>, <code>unpack_course_patterns</code>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/hud_digits.s"><code>src/bank3/hud_digits.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/hud_digits.s#L303"><code>build_hud_digits</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_upload.s"><code>src/bank0/overlays/overlay_upload.s</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_text.s"><code>src/bank0/overlays/overlay_text.s</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_frames.s"><code>src/bank0/overlays/overlay_frames.s</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--marble-compositing-and-occlusion.html">&larr; 9. Marble compositing and the self-modifying $0700 WRAM occlusion kernel</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--audio-sequencer-and-sfx.html">11. Audio sequencer, 19-opcode bytecode, and PAL tempo scaling &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

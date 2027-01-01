@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USA ↔ Europe: structural edit map | Marble Madness Technical Reference</title>
+<meta name="description" content="Scope: the two local retail files, no external symbols. CPU addresses hex, USA first. A slash separates USA/EU, not high/low bytes.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/usa-vs-europe.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/usa-vs-europe.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="USA ↔ Europe: structural edit map | Marble Madness Technical Reference">
+<meta property="og:description" content="Scope: the two local retail files, no external symbols. CPU addresses hex, USA first. A slash separates USA/EU, not high/low bytes.">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="USA ↔ Europe: structural edit map | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Scope: the two local retail files, no external symbols. CPU addresses hex, USA first. A slash separates USA/EU, not high/low bytes.">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"USA ↔ Europe: structural edit map","description":"Scope: the two local retail files, no external symbols. CPU addresses hex, USA first. A slash separates USA/EU, not high/low bytes.","url":"https://virtualonno.github.io/marbles/book/usa-vs-europe.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"USA ↔ Europe: structural edit map","item":"https://virtualonno.github.io/marbles/book/usa-vs-europe.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix I. USA ↔ Europe: structural edit map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix I</p>
+<h1 id="usa--europe-structural-edit-map">USA ↔ Europe: structural edit map</h1>
+</header>
+<section class="chapter-lead">
+<p>Scope: the two local retail files, no external symbols. CPU addresses hex, USA first. A slash separates USA/EU, not high/low bytes. File offsets = <code>16 + 32768*bank + (CPU-$8000)</code>. See <a href="subsystems-audio-gfx-levels.html">resource map</a> for decoded data. The executable alignment at the end covers <strong>every byte</strong>, including changes not interesting enough to warrant a source conditional. Interpreting a byte as a relocation requires its consumer; equal arithmetic by itself does not prove a pointer.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#inventory-and-evidence">Inventory and evidence</a></li>
+<li><a href="#shared-abi-and-every-mapper-store">Shared ABI and every mapper store</a></li>
+<li><a href="#bank-0-functional-and-layout-changes-below-ff69">Bank 0: functional and layout changes below FF69</a></li>
+<li><a href="#bank-1-rankings-recovery-and-marble-update">Bank 1: rankings, recovery and marble update</a></li>
+<li><a href="#bank-2-license-text-and-display-commands">Bank 2: license text and display commands</a></li>
+<li><a href="#bank-3-actual-audio-delta">Bank 3: actual audio delta</a></li>
+<li><a href="#source-blueprint">Source blueprint</a></li>
+<li><a href="#executable-byte-ledger">Executable byte ledger</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;I.&quot;;">
+<h2 id="inventory-and-evidence">Inventory and evidence</h2>
+<ul>
+<li>Both files 131088 bytes. First 16 bytes: <code>4E 45 53 1A 08 00 70 08 10 00 00 07 00 00 00 01</code> → <code>4E 45 53 1A 08 00 70 08 20 00 00 07 01 00 00 01</code>. Exactly offset <strong>08:10→20</strong> (mapper 7 submapper 1→2) and <strong>0C:00→01</strong> (NTSC→PAL). No size or CHR change.</li>
+<li>Alignment: byte sequence matching with a penalty for opening gaps, then <strong>re-bound</strong> on entry PCs, instruction edges, tables, literal strings, source/destination pointers and padding. In particular split low-byte tables appear to slide horizontally in a naive match; keep index zero paired with index zero. Check all aligned substitutions, not just insertions. In this inventory an unequal-length interval is one replacement even if one side is empty. Within each equal-length interval count maximal contiguous unequal-byte runs, without joining across boundaries. Counts depend on these explicit landmarks, not a purported number of developer edits or bugfixes.</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>bank</th><th>intervals</th><th>replacements</th><th>old bytes</th><th>new bytes</th><th>aligned runs</th><th>changed bytes in runs</th><th>identical aligned bytes</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>151</td><td>76</td><td>616</td><td>616</td><td>1526</td><td>2163</td><td>29989</td></tr>
+<tr><td>1</td><td>26</td><td>13</td><td>757</td><td>757</td><td>1036</td><td>1381</td><td>30630</td></tr>
+<tr><td>2</td><td>34</td><td>20</td><td>490</td><td>490</td><td>598</td><td>2257</td><td>30021</td></tr>
+<tr><td>3</td><td>25</td><td>13</td><td>210</td><td>210</td><td>374</td><td>398</td><td>32160</td></tr>
+<tr><td>PRG</td><td>236</td><td>122</td><td>2073</td><td>2073</td><td>3534</td><td>6199</td><td>122800</td></tr>
+</tbody>
+</table>
+</div>
+<p>For comparison only, same-offset PRG mismatch counts are 31,485 / 27,627 / 29,245 / 30,248. They drastically overstate the edits. <strong>122</strong> block replacements plus <strong>3,534</strong> runs is the reproducible structural count; the latter includes pointer relocations. The two header bytes are additional.</p>
+<h2 id="shared-abi-and-every-mapper-store">Shared ABI and every mapper store</h2>
+<p><strong>All banks</strong>: EU emits a 20-byte identity table <code>00..13</code> at 8000, allowing conflict-safe writes of any bank including the $10 page bit. US has only <code>00..07</code> and only in bank 0. Bank 1–3 JMP slots move +14 <strong>even when their targets move backwards</strong>. Reset sets the indirect high byte $10 to 80 at 0:821A/8217. All <code>LDA #slot</code> calls through 0:FF69/FF80 must use the regional low byte, including 2:B6E2/B6EB for the bank 3 logo. USA/EU targets:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>B</th><th>US slot</th><th>EU slot</th><th>US target</th><th>EU target</th></tr>
+</thead>
+<tbody>
+<tr><td>1</td><td>8000</td><td>8014</td><td>806E</td><td>8066</td></tr>
+<tr><td>1</td><td>8003</td><td>8017</td><td>DD74</td><td>DD67</td></tr>
+<tr><td>1</td><td>8006</td><td>801A</td><td>9EAF</td><td>9EA7</td></tr>
+<tr><td>1</td><td>8009</td><td>801D</td><td>DDF3</td><td>DDF8</td></tr>
+<tr><td>1</td><td>800C</td><td>8020</td><td>D055</td><td>D04D</td></tr>
+<tr><td>1</td><td>800F</td><td>8023</td><td>D04F</td><td>D047</td></tr>
+<tr><td>1</td><td>8012</td><td>8026</td><td>8056</td><td>804E</td></tr>
+<tr><td>1</td><td>8015</td><td>8029</td><td>DD35</td><td>DD2D</td></tr>
+<tr><td>1</td><td>8018</td><td>802C</td><td>CB5F</td><td>CB57</td></tr>
+<tr><td>1</td><td>—</td><td>802F</td><td>—</td><td>FF00</td></tr>
+<tr><td>2</td><td>8000</td><td>8014</td><td>804B</td><td>8054</td></tr>
+<tr><td>2</td><td>8003</td><td>8017</td><td>91E2</td><td>91EB</td></tr>
+<tr><td>2</td><td>8006</td><td>801A</td><td>D2D4</td><td>D2F7</td></tr>
+<tr><td>2</td><td>8009</td><td>801D</td><td>B2D7</td><td>B2E0</td></tr>
+<tr><td>2</td><td>800C</td><td>8020</td><td>FEFA</td><td>FF1D</td></tr>
+<tr><td>2</td><td>800F</td><td>8023</td><td>AC50</td><td>AC59</td></tr>
+<tr><td>2</td><td>8012</td><td>8026</td><td>B6EC</td><td>B6F5</td></tr>
+<tr><td>2</td><td>8015</td><td>8029</td><td>BB95</td><td>BBAB</td></tr>
+<tr><td>2</td><td>8018</td><td>802C</td><td>BB98</td><td>BBAE</td></tr>
+<tr><td>2</td><td>801B</td><td>802F</td><td>BB9B</td><td>BBB1</td></tr>
+<tr><td>2</td><td>801E</td><td>8032</td><td>EFD3</td><td>EFF6</td></tr>
+<tr><td>2</td><td>8021</td><td>8035</td><td>F0C0</td><td>F0E3</td></tr>
+<tr><td>3</td><td>8000</td><td>8014</td><td>8CDC</td><td>8CE5</td></tr>
+<tr><td>3</td><td>8003</td><td>8017</td><td>AC37</td><td>AC40</td></tr>
+<tr><td>3</td><td>8006</td><td>801A</td><td>AB9C</td><td>ABA5</td></tr>
+<tr><td>3</td><td>8009</td><td>801D</td><td>AA81</td><td>AA8A</td></tr>
+<tr><td>3</td><td>800C</td><td>8020</td><td>D87F</td><td>D888</td></tr>
+<tr><td>3</td><td>800F</td><td>8023</td><td>A300</td><td>A309</td></tr>
+<tr><td>3</td><td>8012</td><td>8026</td><td>A5AC</td><td>A5A6</td></tr>
+<tr><td>3</td><td>8015</td><td>8029</td><td>A2D0</td><td>A2D9</td></tr>
+<tr><td>3</td><td>8018</td><td>802C</td><td>9BB0</td><td>9BB9</td></tr>
+<tr><td>3</td><td>801B</td><td>802F</td><td>9D8D</td><td>9D96</td></tr>
+<tr><td>3</td><td>801E</td><td>8032</td><td>8CA9</td><td>8CB2</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="top-of-all-four-banks">Top of all four banks</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>US PC</th><th>EU PC</th><th>bytes / semantics</th></tr>
+</thead>
+<tbody>
+<tr><td>FF69</td><td>FF80</td><td><code>85 0F A5 00 48 29 10 85 00 98 05 00 85 00</code> unchanged. Save old shadow and combine Y bank with old bit 4.</td></tr>
+<tr><td>FF77</td><td>FF8E</td><td><code>8D 00 80</code> → <code>A8 99 00 80</code> (store PC FF8F). Y on entry to export no longer necessarily just bank number.</td></tr>
+<tr><td>FF7A</td><td>FF92</td><td><code>20 84 FF 68 85 00</code> → <code>20 A1 FF 68 85 00</code>; thunk FF84/FFA1 = <code>6C 0F 00</code>.</td></tr>
+<tr><td>FF80</td><td>FF98</td><td><code>8D 00 80 60</code> → <code>84 0F A8 99 00 80 A4 0F 60</code>. Save <strong>returned</strong> Y in $0F, indexed store FF9B, restore Y. $0F is not preserved.</td></tr>
+<tr><td>FF87–FF9B</td><td>absent at FFA4</td><td>remove <code>PAUL.P &amp; RACHEL.M.E</code> (21 bytes including spaces).</td></tr>
+<tr><td>FF9C</td><td>FFA4</td><td>NMI. <code>48 A5 03 30 08 A9 00 8D 00 80</code> (zero stores FFA3/FFAB); FFA6/FFAE is <code>4C 0B 85</code>/<code>4C 95 84</code> in bank 0, <code>EA EA EA</code> elsewhere.</td></tr>
+<tr><td>FFA9</td><td>FFB1</td><td>short NMI saves Y/X, reads 4017, loads 03; FFB2/FFBA <code>8D 00 80</code> → <code>8D 03 80</code>. FFB5/FFBD is <code>20 AC A5</code>/<code>20 A6 A5</code> <strong>only in bank 3</strong>, else three EA.</td></tr>
+<tr><td>FFBA</td><td>FFC2</td><td>after <code>A5 00</code>, <code>8D 00 80</code> → <code>A8 99 00 80</code> (store FFC3); restore X,Y,A and RTI. IRQ RTI FFC3/FFCC.</td></tr>
+<tr><td>FFC4</td><td>FFCD</td><td>RESET <code>A9 00 8D 00 80</code> (FFC6/FFCF), FFC9/FFD2 = <code>4C FC 81</code>/<code>4C FA 81</code> in bank 0 only, else three EA.</td></tr>
+<tr><td>FFCC–FFF2</td><td>FFD5–FFF0</td><td><code>(C) COPYRIGHT 1988 RARE LTD. ENGLAND.</code> → <code>(C) COPYRIGHT 1990 RARE LTD.</code>; FF fill 4→6 bytes. FFF7 <code>6C FC FF</code> unchanged.</td></tr>
+<tr><td>FFFA</td><td>FFFA</td><td>LE words FF9C,FFC4,FFC3 → FFA4,FFCD,FFCC.</td></tr>
+</tbody>
+</table>
+</div>
+<p><strong>Other stores (only bank 0):</strong></p>
+<ul>
+<li>A=10 direct <code>8D 00 80</code> → <code>8D 10 80</code>: 803A/803B, 809C/809D, 8105/80FE, 81B0/81AE, FD18/FD21, FEBF/FEE1.</li>
+<li>Zero <code>8D 00 80</code> remains: 8217/8214, FC70/FC63, FE21/FE2E. FBED/FBDF becomes <code>A8 99 00 80</code> (store FBE0); FBE3/FBD5 also calls that same code with A=10. Thus <strong>10 local + 6×4 shared store sites</strong> in either PRG. Do not blanket-patch all writes to $8003.</li>
+</ul>
+<p>The same copyright strings appear at 0:8008/8014, 1:801B/8032, 2:8024/8038, 3:8021/8035. Guard identity table, copyright text and the signature separately, not the whole suffix. Keep post-STA continuations at matching PCs within each version even in non-target banks.</p>
+<h2 id="bank-0-functional-and-layout-changes-below-ff69">Bank 0: functional and layout changes below FF69</h2>
+<p>Addresses below are instruction/field starts or ranges; see final ledger for the exact edges including branch displacements. Timing loop parameters are hex <strong>not</strong> clock cycles. Exports, LE operands, pointer halves and relative branches rebased to the same target are not additional features.</p>
+<h3 id="boot-title-and-overlays">Boot, title and overlays</h3>
+<ul>
+<li>802F/8030 through 81FB/81F9: overlay byte slots move (e.g. <code>$CC→CA, $CE→CC, $CB→C9, $D2→D0</code>). 80B4–FB / 80B5–F4 replaces repeated <code>JMP F98B</code> with BNE/BCC to 80CB <code>JMP F984</code> for nonzero X, including 4B/50. 8159/8152 EU inserts <code>A2 C8 20 14 FE</code> after scroll restore on ID 09. 81A8/81A6 and 81C1/81BF: PPU-copy scratch <code>$0310,Y→$05D1,Y</code> (the independent game row buffer stays $0310).</li>
+<li>81FC/81FA init: <code>LDA #00;STA $2000;STA $2001;CLD;LDX #FF</code> becomes load/store X=0 then CLD/DEX; same TXS. 8227/8224 moves <code>$03=FF</code> after the descending APU clear (STX), clears $12/41/42 there with A=0, derives <code>$4017=80</code> by ASL of C0 instead of LDA. 8244/8244 local X=59 loop becomes <code>A9 2F A0 01 20 80 FF</code>. US defaults 835C–83B5 disappear; EU uses <strong>1:FF00</strong>, below. Ranking renderer 825A/824E otherwise rebases.</li>
+<li>83B6/8350 common screen: factor X=0F via F96D; 83DD/8375 two FC96 calls become <code>LDA #2;JMP 8FED</code>. Initial screen handler 83E3/837A <strong>drops</strong> JSR 84A7 (PRESS START alternation), <code>$05CA=0F</code> and <code>$0C&amp;10</code> shortcut, tests <code>$0A &amp; 0F</code> instead of <code>&amp;3F</code> at 83FD/8386. 841F redundant JMP gone. 8422/83A8 selection still draws entries 03–06 then 08; 8431/83B7 four calls replaced with counted loop. 844A/83C9 licensing screen: factor X=41 via F969, add X=B4 glyph after X=46, <code>$78=0A→0C</code> (reuse A=0C for state). 8473/83F3 boot adds B4,41 glyphs; after entry 2E, 849B/8423 displays <strong>four</strong> entries 34–37 instead of 34 only; initial <code>$78=14→19</code> at 849F/8429. Exact NT and credit changes in bank 2 below.</li>
+<li>NMI selector words 8532/84BC still indexed by even state: 00/02/04/06/08/0A/0C/0E/10/12. EU adds <code>JSR F8EE</code> music ticks at 84F0 and 903C (before US 8566,90B4); US 929B <code>A0 0A 20 F9 F8</code> ranking exit song start removed before EU 9226. 903D/8FC7 and FEE9/FF11 X=0F use new helper. 8A95/8A22 dual-axis flip moved from 8ABC before the second EOR, eliminating JMP; selection unchanged.</li>
+<li>92CB/9251 course setup: 9304/928A and A35F–A389/A342–A34D replace indirect six-way code (<code>A36B,A370,A37A,A384,A389,A37A</code>) by two X arrays <code>50 55 28 14 00 28</code> and <code>50 28 23 14 00 23</code>. If first zero skip both; else call F97D twice. Thus Practice and Aerial <strong>repeat</strong> one upload, no new artwork. EU adds <code>STX $4015</code> with X=0F at 92F2 and F508 (US insertion points 9369, F51D); latter results flow also factors X=41. 9456/93E2 and 94B6/9445 insert <code>AD 02 20</code> before the tile-marker code. 94BC/944E enables shifted flags $05CB/$05CE. No change to six time grants, palette data, NT text, object spawn records or base speeds here.</li>
+</ul>
+<h3 id="live-game-waits-and-pause">Live game, waits and pause</h3>
+<ul>
+<li>9A44/99D6 replaces <code>A5 9A F0 43</code> decision by the 58-byte PAL delay path. Nonempty queue still goes to 9A48/9A10. Otherwise JSR FC67, delay X=F0 through FE18 on Practice, on Silly with $31=02/04, or Intermediate with $31=00. Call A3A0; if no qualifying players, delay again X=96,FF. Resume 9A56. Also X=C8 via FE14 inserted 9A99/9A61 during initial scroll. EU A3A0–A3C7 counts <code>$0408,Y</code> for Y=1,0 <strong>excluding</strong> 00,08,0B,1B,1C,1E,26 and ends CPX #0. US A3D5 <code>14 2C</code> and A3DE <code>A5 FF D0 03 4C 23 FD 60</code> absent; A3D7 export wrapper remains at A399. 9B29/9AF9 setup uses X=0/INX instead of A=0/1 to reset queue and flags.</li>
+<li><strong>Pause/resume</strong> 9AF4/9AC1 and 9FBD/9F98: US tests <code>$0C &amp; 10</code>. EU first requires <code>($03 | $FE)==2</code>, then <code>($0C | $0E)&amp;10</code> (either controller, state gate). 9B0C/9AE3 wait Y=07→04, X=C8. Afterward US clears $05CA and queues 0C in D3–D6 at 9B16; EU clears $05CB and directly <code>8C 15 40</code> at 9AED (Y=0). 9FE4/9FC9 US waits C8,07 and increments $05CA; EU increments $05CB with no wait and <code>A9 0F 8D 15 40</code>.</li>
+<li><strong>Random +10 time event:</strong> 9B47/9B16 counts the active flag mod 128 and awards both eligible players via A29F/A282. Gate 9B5F/9B2E retains course exclusions 0,5 and two nonzero counters. PRNG FC22/FC15 now compared to <strong>4D not 52</strong> (9B75/9B44); <code>($0A &amp; 1F) | 40</code> compared to <strong>5A not 4D</strong> (9B7F/9B4E). EU checks $E2 for P1 and $E3 for P2 in addition to active state 01: 9B60,9B6F,9B80 at US 9B91,9B9C,9BA9. These are <strong>EU</strong> E2/E3 (US E4/E5), not the separate shifted surface flag. 9B9C BEQ → 9B73 BNE after the extra test. 0:B589/B566 when the event is active jumps to B6BC/B58A respectively: US skips straight to the bank 2 tail, EU skips the collision test but runs the intervening scroll/coordinate code.</li>
+<li><strong>No general PAL physics conversion found.</strong> A2C0/A2A3 still uses Y compare <code>C0 46</code>, <code>$0A &amp; 07</code> gating and <code>E9 46</code>. The six grants A32E/A311 <code>3C 41 23 1E 14 14</code>, saturation and +5 transfer match. Gravity and drag examples C1DE/C1B5 (<code>19</code> or <code>0A</code> to B1DD/B1BA), E195/E174 (<code>02</code>), slope acceleration E157/E136 and E17E/E15D are unchanged apart from RAM, branches and calls. Same frame counts are not same wall time. A7C1/A7A3 <code>4A</code>×6 → <code>0A 0A 2A</code> before <code>AND #1</code> still extracts bit 6. AEA3/AE82 removes <code>18 60</code>; AED0/AED6 branches now share AF2B instead of the earlier CLC/RTS. No evidence of wholesale PAL velocity or friction tables.</li>
+<li>B993,B9AB,BA2D,BC0E,EDEC / B970,B986,BA06,BBE5,EDD7 remove <code>A9 00</code> and target new EDFC prefix before EE13/EDFE, sharing zero-frame submission. C03A/C00F RTS becomes <code>A2 C8 A0 03 4C 1A FE</code> on transition to state 09. C112/C0ED drops two redundant LDA #1 before JMP C1DE/C1B5. C3AF/C386 inserts <code>8A 48 A2 96 20 18 FE 68 AA</code> after state 07. C508/C4E8 removes RTS, C502/EU C4E2 branch displacement 05→F7 reuses C4DA. C5DF/C5BE patch completion jumps to 99E6 instead of 9A8E (extra restore/delay). ED66/ED45 moves state 1E assignment up, tests A3A0, waits X=96 if zero, reloads X=$3C, then resets respawn variables. See bank 1 for two actual recovery-coordinate edits.</li>
+<li>F97D/F96F, F984/F976, F993/F98C dispatch bank 2 planes, new EU F969 <code>A2 41 D0 02</code> and F96D <code>A2 0F</code> prefixes. FBDC→F97D moves bank 3 loader between those routines. F98B/F984 still calls glyph loader then waits. Padding FC9D–9F / FC90–9F realigns FCA0; FF59–68 / FF7F aligns shared tail.</li>
+<li><strong>Raster and HUD:</strong> FCA0 in both waits for sprite-zero hit. EU inserts <code>A5 03 85 FE</code> at FCA7; X=0D→0C. FCAC/FCB0 mask pulse <code>A9 16 8D 01 20 A9 00 8D 01 20</code> → <code>A9 01 8D 01 20 EA 8E 01 20</code> (X=0). FCE8/FCEB adds <code>$8B|$8C==0</code> route to upload even with special flag ($FF→FD). Wait instead of upload X=09→07,Y=02; post-upload delay 51→4F. FE0B/FE18 ordinary wait gets EU FE14 <code>A0 06 D0 02</code> alternate entry. FE24/FE31 inserts restore and wait C8,06 then resumes controller path; FE41 lone RTS gone, FE42 table → FE58. FE6D/FE83 reads $01 instead of $00, uses X,Y=56,05 instead of 54,07. FE76/FE8C and FE85/FEA0 add <code>A9 3F AD 00 01</code> and <code>A9 1E AD 00 01</code> around PPUCTRL 98/88; delay masks 03,07 → 07,01 with each <code>D0 00</code> → <code>D0 01 EA</code>. FEC2/FEE4 RTS becomes wait C8,06 then return. These are cycle/phase changes, not course data.</li>
+</ul>
+<h2 id="bank-1-rankings-recovery-and-marble-update">Bank 1: rankings, recovery and marble update</h2>
+<ul>
+<li>8042–804F <code>03..10</code> repeat counts move to FF66–FF73 (BEDE and BF8A operands <code>7FE0→FF04</code>); 8050–8055 side lengths to F8F8–F8FD. 8056–DD6E / 804E–DD66 generally −8, including height data. D469/D529 and D8EC/D951 are <strong>split</strong> low/high pointers (192 and 101 indices), not two large art edits.</li>
+<li>1:D118/D110 <code>56→57</code> and D1FB/D1F3 <code>61→60</code> are X coordinates consumed at D060 or D081 (EU D058/D079): <code>D0CF + 49</code> = Beginner base 2B + 1E, <code>D0CF + 12C</code> = Ultimate base F2 + 3A. X becomes <code>8*byte+4</code>, shifts +8 and −8 pixels. The two Y arrays are views of D1FC plus index; not a new heightmap. D04F also permits a remap through $EA/$E8 first. This establishes the data difference, not how often either recovery is reached.</li>
+<li>DD6F <code>00 FF 01 FF</code> moves to FF74, DD73 RTS folded into DD62. DD74/DD67 checks frame phase, DD80/DD73 two-player branch now tests <code>LDA $8D,X; ORA $0408,X</code> and toggles player with TXA/EOR #1/TAX when zero, rather than always using the scheduled slot. DD9F/DDA0 inserts <code>C0 1C F0 12</code>, sending state 1C as well as 09 and 0B to D030 (US D038 clear 96 bytes). DD9F–F6F7 / DDA4–F6FC +5 including frame pointers. FF padding shortens at F6F8/F6FD, F900 realigns.</li>
+<li>New 802F <code>4C 00 FF</code> reaches FF00 <code>A2 59 BD 0C FF 9D 0C 06 CA 10 F7 60</code>. 0:835C→1:FF0C ten nine-byte default records; same trailing score bytes, different names (spaces pad to six):</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>0 US</th><th>name</th><th>1 EU</th><th>name</th><th>unchanged score</th></tr>
+</thead>
+<tbody>
+<tr><td>835C</td><td>SWEEP</td><td>FF0C</td><td>PAUL</td><td>05 19 00</td></tr>
+<tr><td>8365</td><td>JULIE</td><td>FF15</td><td>TIM</td><td>05 16 32</td></tr>
+<tr><td>836E</td><td>TESS</td><td>FF1E</td><td>CAROLE</td><td>04 14 00</td></tr>
+<tr><td>8377</td><td>BARRY</td><td>FF27</td><td>CHRIS</td><td>04 11 32</td></tr>
+<tr><td>8380</td><td>KEV</td><td>FF30</td><td>MARK</td><td>03 0F 00</td></tr>
+<tr><td>8389</td><td>POPPI</td><td>FF39</td><td>SIMON</td><td>03 0C 32</td></tr>
+<tr><td>8392</td><td>RACHEL</td><td>FF42</td><td>STEVEN</td><td>02 0A 00</td></tr>
+<tr><td>839B</td><td>PAUL</td><td>FF4B</td><td>HUW</td><td>02 07 32</td></tr>
+<tr><td>83A4</td><td>ALI</td><td>FF54</td><td>JOE</td><td>01 05 00</td></tr>
+<tr><td>83AD</td><td>SIMON</td><td>FF5D</td><td>SAM</td><td>01 02 32</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="bank-2-license-text-and-display-commands">Bank 2: license text and display commands</h2>
+<ul>
+<li>804B–B7A7 / 8054–B7B0 +9 except operands. B7A8/B7B1 six parallel arrays grow 53→56 elements each. Changed descriptors below include all changed content, size, mode or screen positions; unchanged descriptors can still have moved source pointers. <code>PPU width×rows text</code> or pair data. Padding indicated by lengths. Screen X is a byte index, NOT the glyph descriptor offset.</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>X</th><th>USA src → PPU / tiles</th><th>EU src → PPU / tiles</th></tr>
+</thead>
+<tbody>
+<tr><td>13</td><td>BAA5 → 21CB / 11 <code>LICENSED BY</code></td><td>BAC2 → 21C5 / 22 <code>LICENSED BY NINTENDO. </code></td></tr>
+<tr><td>15</td><td>BAB1 → 2204 / 24 <code>NINTENDO OF AMERICA INC.</code></td><td>BAD7 → 2204 / 1 blank</td></tr>
+<tr><td>16</td><td>BAE4 → 22A8 / 18 <code>RARE COINZIT, INC.</code></td><td>BAF4 → 22A5 / 24 <code>RARE Q RARE COINZIT,INC.</code></td></tr>
+<tr><td>2E</td><td>BAA5 → 2385 / 23 <code>LICENSED BY NINTENDO OF</code></td><td>BAC2 → 23A6 / 23 <code>LICENSED BY NINTENDO.  </code></td></tr>
+<tr><td>34</td><td>BABD → 23AA / 12 <code>AMERICA INC.</code></td><td>BAD8 → 23A4 / 1 blank</td></tr>
+<tr><td>35</td><td>—</td><td>BAD9 → 22C3 / 27 <code>PROGRAM AND AUDIO VISUAL BY</code></td></tr>
+<tr><td>36</td><td>—</td><td>BAF4 → 2305 / 24 <code>RARE Q RARE COINZIT,INC.</code></td></tr>
+<tr><td>37</td><td>—</td><td>B9D7 → 23F0 / 8 pairs</td></tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li>B8E6/B901 text pool; EU B9D7 <code>08 05</code> additional pair before former B9BC. At BAB9/BAD6 <code> OF AMERICA INC.</code> becomes <code>.  </code>; BAE4/BAF4 <code>RARE COINZIT, INC.</code> → <code>RARE Q RARE COINZIT,INC.</code>. Q/Z are overwritten font slots (slash/hyphen). BAF6–BD2E / BB0C–BD44 +16 hex. EU BD45 <code>92 BD 01 10 01</code> new glyph descriptor X=B4, data BD92 <code>03 06 0C 18 30 60 C0 00</code>. BD2F/BD4A first bitmap group, BD77/BD9A onwards +23. FF50/FF73 to tail = FF padding. No changes to decoded course NT/attribute/OAM rows, entity records or paths; split row pointer low/high bytes must both relocate (e.g. Ultimate borrows E2DE from Aerial). B044/B047 is another three-way split table.</li>
+</ul>
+<h2 id="bank-3-actual-audio-delta">Bank 3: actual audio delta</h2>
+<ul>
+<li>8048/8051 +9. Queue at A2D6,A2DE / A2DF,A2E7 uses D1 instead of D3. A30C/A315 F9→02 and A317/A320 A9→AA form A9F9/AA02 (song table), <strong>not pitch</strong>. A4F8/A501 drops <code>AD CA 05 F0 20</code>; A546/A54A drops <code>F0 19 AD CA 05</code> leaving <code>F0 14</code> as the branch on overlay status; A56C/A56B drops <code>AD CA 05 F0 28</code>. The US $05CA music-output guard is removed; see pause and $4015 edits. A5AC/A5A6 still starts by polling once.</li>
+<li>A5AF/A5A9 inserts <strong>15 bytes</strong> <code>20 B8 A5 AD 60 05 18 69 33 8D 60 05 B0 01 60</code>. JSR the normal body, accumulate 51/256, branch on carry over RTS to that same body at A5B8. The music-branch displacement A5E4/A5ED C4→B5 crosses this insertion. From A5AF/A5B8 to FF16/FF1F +9 again. No change to command meanings, song dividers, period words, SFX event data or song material after addressing. The only unequal bytes fetched by the graphics streams are from the Practice read into relocated audio code, not a repainted sprite set. FF17/FF20 to tail padding.</li>
+</ul>
+<h2 id="source-blueprint">Source blueprint</h2>
+<ol>
+<li>Require exactly one build symbol. Region-guard header bytes, bus-safe prefix, copyright macro and top stubs. Select export offsets by <code>EXPORT_BASE + 3*index</code> with <code>EXPORT_BASE=$00/$14</code>; export addresses are relative to $8000, not file starts. Keep the extra EU ranking entry last in bank 1. Put the common dispatch slab at FF69/FF80, not a hardcoded FF80 for both. Assert post-store PC positions FFA6/FFAE, FFB5/FFBD, FFC9/FFD2 and vectors FFFA in all four copies.</li>
+<li>Use shared labels for each local target (including suffix-sharing records), <code>&lt;</code>/<code>&gt;</code> arrays for split tables, genuine absolute addressing for e.g. <code>$0044,Y</code>, symbolic RAM aliases <strong>per use</strong>. Tested relocation groups include US <code>$C5→C3, CA–D2→C8–D0, D3–D6→D1–D4, D7–DA→D5–D8, DB–DD→D9–DB, DE–FF→DC–FD</code> for affected variables, not a global byte substitution. EU FE now remembers $03. <code>$0565,0575,057D,0585,058D,0595,059D,05A1,05A5,05A9,05B9,05C1,05C9..CE</code> references move +1 where observed; e.g. <code>$0560</code> new accumulator, <code>$05CA</code> in EU now frame selector rather than US audio gate. Leave $066F etc. alone. Recompute relative branches. Keep zero-source/table holes intact.</li>
+<li>Guard only code/data edits described above, not relocation-only runs. Separate the rankings and three relocated bank 1 small tables; keep a single set of names per version and common score tuples. Generate six bank 2 columns from regional records; insert B4 and slash only for EU. Bank 3 command, note, song, SFX and graphics tables use labels, with only the three guards, queue offsets, tick wrapper and address arithmetic differing. Assert resource overlaps; do not emit two copies to satisfy two pointers.</li>
+<li>Exact conditional shape for the tick (conceptual names):</li>
+</ol>
+<pre class="listing"><code class="language-asm">AudioTick:
+    jsr PollMailbox
+.ifdef VERSION_EU
+    jsr UpdateChannels
+    lda palPhase
+    clc
+    adc #$33
+    sta palPhase
+    bcs UpdateChannels
+    rts
+.endif
+UpdateChannels:
+    lda songTableEndOffset
+    ; common body
+</code></pre>
+<h2 id="executable-byte-ledger">Executable byte ledger</h2>
+<p>Run this Python block from the repository root. It only reads the authenticated originals. <code>US:EU</code> landmarks are <strong>half-open</strong> (10000 = end); repeated coordinate means insertion/deletion. Unequal spans are the regional blocks, not necessarily different at every byte. Equal spans have a constant PC delta. The output shows <em>every</em> replacement and aligned change with bank, PC on both sides and exact old/new hex, including relocated operands, padding and empty sides. This is a byte-accounting check, not an assembler, a patch file, or a claim that every replacement is a functional change.</p>
+<pre class="listing"><code class="language-python">from pathlib import Path
+from hashlib import sha256
+from itertools import groupby
+
+def load(region, expected):
+    data = Path(f&#39;Marble Madness ({region}).nes&#39;).read_bytes()
+    assert len(data)==131088 and sha256(data).hexdigest()==expected
+    return data
+u = load(&#39;USA&#39;,&#39;1cb316770b2127666b412034a508f8209c1f1520a2bf751fea8fb300628cd91d&#39;)
+e = load(&#39;Europe&#39;,&#39;745ae21fda204bf921a10e4e61a8104b12b0b72f3d989f17727694600421d06c&#39;)
+for i in range(16):
+    if u[i]!=e[i]: print(&#39;header&#39;, f&#39;{i:02X} {u[i]:02X} -&gt; {e[i]:02X}&#39;)
+tail = &quot;&quot;&quot;
+FF69:FF80 FF77:FF8E FF7A:FF92 FF80:FF98 FF84:FFA1 FF87:FFA4 FF9C:FFA4 FFBA:FFC2 FFBD:FFC6
+FFCC:FFD5 FFF3:FFF1 FFF7:FFF7 10000:10000
+&quot;&quot;&quot;
+banks = [
+    &quot;&quot;&quot; #0
+8000:8000 8008:8008 802F:8030 80B4:80B5 80FC:80F5 8159:8152 8159:8157 81FC:81FA 8208:8205
+8227:8224 8257:824B 835C:8350 83B6:8350 83BD:8357 83C2:835A 83DD:8375 83E3:837A 83E6:837A
+83EF:8383 83FA:8383 841F:83A8 8422:83A8 8431:83B7 843D:83BC 845C:83DB 8461:83DE 8466:83E3
+8466:83E8 846E:83F0 8470:83F0 8479:83F9 8479:8401 849B:8423 849E:8428 8566:84F0 8566:84F3
+8A95:8A22 8A95:8A2A 8ABC:8A51 8AC7:8A51 903D:8FC7 903F:8FC7 90B4:903C 90B4:903F 929B:9226
+92A0:9226 9304:928A 9313:929C 9369:92F2 9369:92F5 9456:93E2 9456:93E5 94B6:9445 94B6:9448
+9A44:99D6 9A48:9A10 9A99:9A61 9A99:9A66 9AF4:9AC1 9AFA:9AD1 9B16:9AED 9B20:9AF0 9B29:9AF9
+9B38:9B07 9B91:9B60 9B91:9B64 9B9C:9B6F 9B9C:9B73 9BA9:9B80 9BA9:9B84 9FBD:9F98 9FC3:9FA8
+9FE4:9FC9 9FEE:9FD1 A35F:A342 A38A:A34E A3D5:A399 A3D7:A399 A3DE:A3A0 A3E6:A3C8 A7C1:A7A3
+A7C7:A7A6 AEA3:AE82 AEA5:AE82 B993:B970 B995:B970 B9AB:B986 B9AD:B986 BA2D:BA06 BA2F:BA06
+BC0E:BBE5 BC10:BBE5 C03A:C00F C03B:C016 C112:C0ED C116:C0ED C3AF:C386 C3AF:C38F C508:C4E8
+C509:C4E8 ED66:ED45 ED75:ED60 EDEC:EDD7 EDEE:EDD7 EE13:EDFC EE13:EDFE F51D:F508 F525:F511
+F97D:F969 F97D:F96F F98B:F97D F98B:F984 FBDC:FBD5 FBE3:FBD5 FBED:FBDF FBED:FBE0 FC9D:FC90
+FCA0:FCA0 FCA7:FCA7 FCA7:FCAB FCB1:FCB5 FCB6:FCB9 FCE8:FCEB FCE8:FCF1 FE0B:FE14 FE0B:FE18
+FE24:FE31 FE24:FE3B FE41:FE58 FE42:FE58 FE76:FE8C FE76:FE91 FE85:FEA0 FE91:FEB3 FEC2:FEE4
+FEC3:FEEB FEE9:FF11 FEEB:FF11 FF59:FF7F
+    &quot;&quot;&quot;,
+    &quot;&quot;&quot; #1
+8000:8000 8000:8014 801B:802F 8056:804E DD6F:DD67 DD74:DD67 DD80:DD73 DD82:DD83 DD9F:DDA0
+DD9F:DDA4 F6F8:F6FD F8F8:F8F8 F900:F900 FF00:FF00
+    &quot;&quot;&quot;,
+    &quot;&quot;&quot; #2
+8000:8000 8000:8014 8024:8038 804B:8054 B7A8:B7B1 B7DD:B7E9 B812:B821 B847:B859 B87C:B891
+B8B1:B8C9 B8E6:B901 B9BC:B9D7 B9BC:B9D9 BAB9:BAD6 BAC9:BAD9 BAE4:BAF4 BAF6:BB0C BD2F:BD45
+BD2F:BD4A BD77:BD92 BD77:BD9A FF50:FF73
+    &quot;&quot;&quot;,
+    &quot;&quot;&quot; #3
+8000:8000 8000:8014 8021:8035 8048:8051 A4F8:A501 A4FD:A501 A546:A54A A54B:A54A A56C:A56B
+A571:A56B A5AF:A5A9 A5AF:A5B8 FF17:FF20
+    &quot;&quot;&quot;,
+]
+for bank, desc in enumerate(banks):
+    desc = desc.split(&#39;\n&#39;,1)[1]   # discard bank annotation
+    a = [tuple(int(v,16) for v in pair.split(&#39;:&#39;)) for pair in (desc+tail).split()]
+    assert a[0]==(32768,32768) and a[-1]==(65536,65536)
+    off = 16+bank*32768-32768
+    blocks=runs=diff=old=new=shared=0
+    def emit(tag,s,t,x,y):
+        print(bank,tag,f&#39;{s:04X}:{t:04X}&#39;,x.hex() or &#39;-&#39;, &#39;-&gt;&#39;,y.hex() or &#39;-&#39;)
+    for (s,t),(p,q) in zip(a,a[1:]):
+        assert p&gt;=s and q&gt;=t
+        x,y=u[off+s:off+p],e[off+t:off+q]
+        if len(x)!=len(y):
+            emit(&#39;block&#39;,s,t,x,y)
+            blocks+=1; old+=len(x); new+=len(y)
+        else:
+            for changed,indices in groupby(range(len(x)),lambda i:x[i]!=y[i]):
+                g=list(indices); i,j=g[0],g[-1]+1
+                if changed:
+                    runs+=1; diff+=j-i
+                    emit(&#39;run&#39;,s+i,t+i,x[i:j],y[i:j])
+                else: shared+=j-i
+    assert old+diff+shared==new+diff+shared==32768
+    print(&#39;total&#39;,bank,len(a)-1,blocks,old,new,runs,diff,shared)
+</code></pre>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="subsystems-audio-gfx-levels.html">&larr; H. Marble Madness: static resource and driver map</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="../index.html">Title page &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

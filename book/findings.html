@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Preservation findings | Marble Madness Technical Reference</title>
+<meta name="description" content="Five code-read and emulator-backed forensic dossiers document Marble Madness&#39;s hardware overlaps, shipped retail bugs, unreached code and data assets...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/findings.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/findings.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Preservation findings | Marble Madness Technical Reference">
+<meta property="og:description" content="Five code-read and emulator-backed forensic dossiers document Marble Madness&#39;s hardware overlaps, shipped retail bugs, unreached code and data assets...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Preservation findings | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Five code-read and emulator-backed forensic dossiers document Marble Madness&#39;s hardware overlaps, shipped retail bugs, unreached code and data assets...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Preservation findings","description":"Five code-read and emulator-backed forensic dossiers document Marble Madness's hardware overlaps, shipped retail bugs, unreached code and data assets...","url":"https://virtualonno.github.io/marbles/book/findings.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Investigations and findings"},{"@type":"ListItem","position":3,"name":"Preservation findings","item":"https://virtualonno.github.io/marbles/book/findings.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 14. Preservation findings</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 14</p>
+<h1 id="preservation-findings">Preservation findings</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;14.&quot;;">
+<p>Five code-read and emulator-backed forensic dossiers document <em>Marble Madness</em>&#39;s hardware overlaps, shipped retail bugs, unreached code and data assets, hidden probability mechanics, and regional engineering changes across the 1988 North American NTSC (<code>usa</code>) and 1990 European PAL (<code>europe</code>) releases.</p>
+<p>Each dossier below traces every behavioral claim directly to matched MOS 6502 routines, data tables, and deterministic emulator runs, distinguishing proven static facts from runtime observations and keeping unverified ROM bytes explicitly open.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Dossier</th><th>Focus</th><th>Builds</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="findings--code-as-graphics-and-overlaps.html">Code-as-graphics overlaps</a></td><td>Practice <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L5"><code>ppu_block_01</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> RLE overrun into sprite tile <code>$30</code>; Bank 1 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a> overrun into tiles <code>$86</code>–<code>$87</code></td><td><code>usa</code>, <code>europe</code></td></tr>
+<tr><td><a href="findings--shipped-bugs-and-quirks.html">Shipped bugs and quirks</a></td><td>Dead Aerial Vacuum Cleaner Y pull, Practice coast fractional speed bug, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L737"><code>rotation_lookup</code></a> typo, EU double CHR upload, USA Magic Wand and transfer bugs</td><td><code>usa</code>, <code>europe</code></td></tr>
+<tr><td><a href="findings--unused-content-and-dead-code.html">Unused content, dead code, and open bytes</a></td><td>Five uncalled routines, five unused audio opcodes, null <code>SONG_8</code>, four uncalled <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/surface_probe.s#L243"><code>surface_handlers</code></a>, unused visibility shapes, 72 dead overlay bytes, and the 4 USA / 2 Europe open bytes</td><td><code>usa</code>, <code>europe</code></td></tr>
+<tr><td><a href="findings--magic-wand-and-hidden-mechanics.html">Magic Wand and hidden mechanics</a></td><td>Exact <code>1 / 8,192</code> Magic Wand PRNG gate, 127-frame freeze, Silly accelerating tempo, Transfer Tube bonus split, and Victory bouncing marble count (<code>9..32</code>)</td><td><code>usa</code>, <code>europe</code></td></tr>
+<tr><td><a href="findings--regional-revisions-ntsc-pal.html">Regional revision deltas (1988 NTSC vs. 1990 PAL)</a></td><td>Submapper 2 bus-conflict immunity, <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code>) cadence, 33rd export, default High Rollers overhaul, checkpoint shifts, and licensing screens</td><td><code>usa</code>, <code>europe</code></td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--ntsc-and-pal-engineering.html">&larr; 13. NTSC and PAL engineering: 1988 USA vs. 1990 Europe</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="findings--code-as-graphics-and-overlaps.html">15. Code-as-graphics overlaps in CHR-RAM uploads &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

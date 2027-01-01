@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming conventions and symbol provenance | Marble Madness Technical Reference</title>
+<meta name="description" content="No original symbol table, map file, or source listing survives for Marble Madness on NES.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/names.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/names.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Naming conventions and symbol provenance | Marble Madness Technical Reference">
+<meta property="og:description" content="No original symbol table, map file, or source listing survives for Marble Madness on NES.">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Naming conventions and symbol provenance | Marble Madness Technical Reference">
+<meta name="twitter:description" content="No original symbol table, map file, or source listing survives for Marble Madness on NES.">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Naming conventions and symbol provenance","description":"No original symbol table, map file, or source listing survives for Marble Madness on NES.","url":"https://virtualonno.github.io/marbles/book/names.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Naming conventions and symbol provenance","item":"https://virtualonno.github.io/marbles/book/names.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix B. Naming conventions and symbol provenance</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix B</p>
+<h1 id="naming-conventions-and-symbol-provenance">Naming conventions and symbol provenance</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;B.&quot;;">
+<p>No original symbol table, map file, or source listing survives for <em>Marble Madness</em> on NES. Every routine, label, zero-page, WRAM, and constant name in this repository is a descriptive name chosen from static disassembly and runtime execution evidence.</p>
+<h2 id="naming-rules">Naming rules</h2>
+<ul>
+<li><strong>Hardware registers and flags (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/nes.inc"><code>include/nes.inc</code></a>):</strong> Standard Ricoh 2A03/2C02 NESdev register names and bitmasks in <code>UPPER_SNAKE_CASE</code> (<code>PPUCTRL</code>, <code>PPUMASK</code>, <code>PPUSTATUS</code>, <code>OAMDMA</code>, <code>APU_STATUS</code>, <code>JOY1</code>, <code>JOY2</code>, <code>PPUCTRL_*</code>, <code>PPUMASK_*</code>, <code>OAM_*</code>, <code>APU_*</code>, <code>BTN_*</code>, <code>AXROM_*</code>).</li>
+<li><strong>Constants (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/constants.inc"><code>include/constants.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/course_macros.inc"><code>include/course_macros.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/terrain_macros.inc"><code>include/terrain_macros.inc</code></a>):</strong> <code>UPPER_SNAKE_CASE</code> with subsystem prefixes (<code>BANK_*</code>, <code>COURSE_*</code>, <code>NMI_MODE_*</code>, <code>OVERLAY_*</code>, <code>STATE_*</code>, <code>SCREEN_*</code>, <code>PPU_BLOCK_*</code>, <code>CHR_DESC_*</code>, <code>EVENT_*</code>, <code>AXIS_*</code>, <code>PATH_*</code>, <code>CONTACT_MODE_*</code>, <code>PROBE_MODE_*</code>, <code>PAL_OFFSET_*</code>, <code>AERIAL_OP_*</code>, <code>SFX_*</code>, <code>SONG_*</code>, <code>SEQ_*</code>, <code>ROW_OP_*</code>, <code>TERRAIN_*</code>), plus non-emitting <code>.struct</code> field layouts (<code>OamEntry</code>, <code>ScoreRow</code>, <code>ChrDescriptor</code>, <code>CourseHeader</code>, <code>VoiceSlot</code>, <code>VoiceRegs</code>, <code>VoiceReturn</code>, <code>VoiceCommand</code>, <code>VoiceVibrato</code>, <code>VoiceMod</code>, <code>VoiceBend</code>, <code>VoiceEnvelope</code>) guarded by <code>.assert</code> invariants.</li>
+<li><strong>Zero page and WRAM (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/zp.inc"><code>include/zp.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/ram.inc"><code>include/ram.inc</code></a>):</strong> <code>lower_snake_case</code> prefixed with <code>zp_</code> or <code>ram_</code>. Where a scratch address or page-one buffer serves different roles across banks or screens, storage keeps one primary allocation and contextual view aliases name the live role at each consumer (<a href="memory-map.html">memory-map.md</a>).</li>
+<li><strong>Routines (<code>src/</code>):</strong> Verb-first or role-descriptive <code>lower_snake_case</code> names (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s#L4"><code>reset_main</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/title_menus.s#L240"><code>nmi_main</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/overlays/overlay_upload.s#L14"><code>upload_overlay_attributes</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/surface_probe.s#L28"><code>probe_course_surface</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L526"><code>audio_tick</code></a>). Corresponding routines in <code>USA</code> and <code>EUROPE</code> share identical names across the unified source tree (515 USA / 516 Europe disjoint catalogued bodies — 510 paired, 521 distinct names, 1,031 across both builds — plus 2 overlapping <code>BIT</code>-operand entry aliases per build in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/chr_upload.s"><code>src/bank2/chr_upload.s</code></a> for 517 USA / 518 Europe declared routine entrypoints).</li>
+<li><strong>Local labels:</strong> Scoped <code>@</code>-prefixed names describing the branch condition, iteration unit, join invariant, or observable outcome (<code>@first_vblank</code>, <code>@silence_apu</code>, <code>@seed_rankings</code>, <code>@emit_score_oam</code>, <code>@copy_course_header</code>). Generic control-flow placeholders (<code>@loop</code>, <code>@done</code>, <code>@skip</code>, <code>@next</code>, <code>@return</code>, <code>@check</code>, etc., bare or numbered) and raw hex address labels are disallowed (<code>0.00%</code> generic local labels).</li>
+<li><strong>Cross-bank exports:</strong> Prefixed with <code>export_</code> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/exports.s"><code>src/bank1/exports.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/exports.s"><code>src/bank2/exports.s</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/exports.s"><code>src/bank3/exports.s</code></a> so callers reference <code>&lt;export_*</code> symbolically through <code>bank_call</code>.</li>
+</ul>
+<h2 id="evidence-standard">Evidence standard</h2>
+<p>Names reflect observed control flow, hardware writes, memory accesses, and format decoding documented in <a href="program-map.html">program-map.md</a>, <a href="cartography.html">cartography.md</a>, <a href="memory-map.html">memory-map.md</a>, and <a href="subsystems-audio-gfx-levels.html">subsystems-audio-gfx-levels.md</a>. Unproven regions remain explicitly noted as open rather than given speculative names.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="building.html">&larr; A. Building and verifying</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="assembly.html">C. Hand-written MOS 6502 assembly architecture &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

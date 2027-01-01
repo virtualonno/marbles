@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble Madness — internal CPU RAM | Marble Madness Technical Reference</title>
+<meta name="description" content="This is a map of uses, not a claim that every address has one permanent type. The table is the index to include/zp.inc and include/ram.inc.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/memory-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/memory-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Marble Madness — internal CPU RAM | Marble Madness Technical Reference">
+<meta property="og:description" content="This is a map of uses, not a claim that every address has one permanent type. The table is the index to include/zp.inc and include/ram.inc.">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marble Madness — internal CPU RAM | Marble Madness Technical Reference">
+<meta name="twitter:description" content="This is a map of uses, not a claim that every address has one permanent type. The table is the index to include/zp.inc and include/ram.inc.">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Marble Madness — internal CPU RAM","description":"This is a map of uses, not a claim that every address has one permanent type. The table is the index to include/zp.inc and include/ram.inc.","url":"https://virtualonno.github.io/marbles/book/memory-map.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Marble Madness — internal CPU RAM","item":"https://virtualonno.github.io/marbles/book/memory-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix F. Marble Madness — internal CPU RAM</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix F</p>
+<h1 id="marble-madness--internal-cpu-ram">Marble Madness — internal CPU RAM</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;F.&quot;;">
+<p>This is a map of <strong>uses</strong>, not a claim that every address has one permanent type. The table is the index to <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/zp.inc"><code>include/zp.inc</code></a> and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/ram.inc"><code>include/ram.inc</code></a>. Addresses and byte values are hexadecimal, sizes decimal. Two addresses mean <strong>USA / Europe</strong>; <code>VERSION_EU</code> selects the latter. An absent US address means a PAL-only use. Pairs are low first unless explicitly noted. Contextual aliases for shared zero-page and WRAM bytes are defined in the headers. CPU RAM mirrors every <code>$800</code> bytes; page-one staging shares <code>$0100</code> (<code>ram_page_one</code>) with the hardware stack.</p>
+<h2 id="reproduction-and-interpretation">Reproduction and interpretation</h2>
+<p>Use the cases and frame convention in <a href="cartography.html">cartography</a>. The CLI&#39;s <code>observer.ram[a]</code> is an <strong>access summary</strong>, not final RAM. For each merged case a local probe replayed the same P1/P2 schedule from a zeroed power-on state, dumping the 2,048-byte internal CPU RAM slice after each frame to <code>build/traces/&lt;region&gt;-&lt;case&gt;.ram</code> and checking each frame&#39;s SHA-256 against <code>frames[i].planes.ram</code>. Thus frame <em>f</em>, address <em>a</em> is at <code>2048*(f-1)+a</code>. Additional single-variable controls used the same button masks. No ROM/RAM patches or savestate edits.</p>
+<p>Each row below gives <strong>one example writer and reader</strong> per region, not necessarily a producer/consumer pair in one frame. They are instruction PCs, not return addresses. <code>†</code> means static evidence only, <code>—</code> no selected non-clear access. Ranges include initialization, scratch aliases and bus effects across <strong>all bytes in the row</strong>. For exhaustive observed site sets and extrema use <code>&lt;region&gt;-cdl-merged.json</code> → <code>ram[a]</code> → <code>writers</code>, <code>readers</code>, <code>min</code>, <code>max</code>, <code>writes</code>, <code>reads</code>; split each integer PC at bit 16. In particular do not infer a ZP scan from the reset <code>STA $4000,X</code> site (00:822F / 8228): wrapped bus accesses appear in the summaries. Bank 0&#39;s bulk clear (00:FBB3 / FBAC) also reaches most fields without owning them. RAM instruction fetches appear as reads, e.g. <code>00:0700</code> is internal RAM, not bank 0 PRG.</p>
+<h2 id="evidence-keys">Evidence keys</h2>
+<ul>
+<li><strong>B — Boot/NMI.</strong> Compare <code>attract</code> and <code>gameplay</code>. The mode byte becomes $FF at frame 5, $0A at 11/10, $04 at 304/414 in gameplay, $0E at 502, $12 at 632, $02 at 694/693. USA 00:850B increments $0A, sends A=2 to $4014 at 851D, resets SP and indexes the word table at 8532 using <strong>byte</strong> offset $03. Europe: 8495, 84A7, 84BC. Negative $03 bypasses that path; the short interrupt calls the audio engine. The counter is not absolute emulator time. The bank shadow ranges through $13; the trampoline saves it, keeps bit 4, ORs in Y and restores it. Some direct writes (e.g. split-screen $10) bypass the shadow. $01/$02 are reapplied after the two scroll writes, not authoritative during blanking. $10 = $80 is set once; PAL&#39;s return path uses $0F as scratch, so it need not still contain an export offset after return.</li>
+<li><strong>I — Idle/menu.</strong> No input through frame 9000. USA 00:84E4 increments $13 and shifts the old low bit to alternate 825A and 844A. Boot copies 90 bytes from 00:835C (EU 01:FF0C) to $060C. The high-score renderer steps by 9; bank 3 reads the digits following six name characters. Presentation changes are not race simulation.</li>
+<li><strong>J — Controllers.</strong> USA 00:FB7C / EU 00:FB75 strobes $4016, polls both ports eight times using <code>AND #3; CMP #1; ROL</code>, then stores <code>new</code> and <code>(old XOR new) AND new</code>. In <code>2p</code>, Select at 450 toggles $12; name/control input leaves <code>$0600..060B = 01 00 00 00 00 00 01 00 00 00 00 00</code>, <code>$41:42 = 00 01</code> at 850. At 1250, A+Down vs P2 Down+Left yields <code>$0B..0E = 84 84 06 06</code>, at 1270 <code>84 00 06 00</code> in both builds. Name entry uses held directions: a <strong>single</strong> Up frame at A wraps to V, then one Left selects END; a held direction can overshoot. Bank 1&#39;s control export uses $41,X to change the direction transform.</li>
+<li><strong>RNG — Feedback, not a constant seed.</strong> Inspect 00:FC22 / FC15. Mask $04 by $48, ADC $38 immediate, shift twice, rotate $06/$05/$04, increment $04 and mix $0B,$0C,$07..0A and $0D immediate through carry. The mixed return byte is masked with $1F and biased by $30 after the surface restore (USA 00:BFF0). No nonzero fixed initial seed is assumed. The second player byte $0D is <strong>not</strong> the last addend.</li>
+<li><strong>P — Controlled steering and projection.</strong> Run the solo setup, then no input (<code>play</code>) or just one direction from 1120 through 1259 (<code>di&lt;button&gt;</code>). The table below is frame 1150 in <strong>both</strong> builds, slot 0. <code>X</code>, <code>Y</code> are world integer.low-fraction in hex, not horizontal/vertical pixels. Upper integer bytes are zero here. Speed columns are unsigned 8.8 magnitudes; signs are separate. No input leaves both axes at $005C.00.</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Pad</th><th>$0B</th><th>X</th><th>Y</th><th>speed X/Y</th><th>subtract X/Y</th><th>screen X/Y</th></tr>
+</thead>
+<tbody>
+<tr><td>idle</td><td>00</td><td>5C.00</td><td>5C.00</td><td>0000/0000</td><td>0/0</td><td>80/34</td></tr>
+<tr><td>Right</td><td>01</td><td>69.D8</td><td>4F.11</td><td>00E4/00C7</td><td>0/1</td><td>9A/34</td></tr>
+<tr><td>Left</td><td>02</td><td>4F.11</td><td>69.D8</td><td>00C7/00E4</td><td>1/0</td><td>65/34</td></tr>
+<tr><td>Down</td><td>04</td><td>69.DA</td><td>69.DA</td><td>00E5/00E5</td><td>0/0</td><td>80/42</td></tr>
+<tr><td>Up</td><td>08</td><td>4F.13</td><td>4F.13</td><td>00C6/00C6</td><td>1/1</td><td>80/26</td></tr>
+<tr><td>Right+Down</td><td>05</td><td>69.D7</td><td>5C.00</td><td>00E2/0000</td><td>0/0</td><td>8D/3A</td></tr>
+<tr><td>Left+Down</td><td>06</td><td>5C.00</td><td>69.D7</td><td>0000/00E2</td><td>0/0</td><td>72/3A</td></tr>
+</tbody>
+</table>
+</div>
+<p>USA 00:B101 (EU B0DE) calls the Z integrator then selects add/subtract per horizontal axis. Each position is a <strong>24-bit split value with eight fractional bits</strong>. Z is screen-down, not conventional positive height. 02:EFD3 / EFF6 projects <code>X-Y+$80</code> modulo 256 with fractional borrow, computes depth by halving the sum, subtracts camera minus $C0 and adds integer Z. The page comparison is $80. At 1754 USA <code>gameplay</code> slot 0 has X=475, Y=529 and Z integer $8069; screen X=73 after fractional borrow. In <code>2p</code>, slot 1 screen X goes $90→$5E (EU $5C) between 1250 and 1300, while slot 0 remains $80. The update loop (00:B563 / B540) scans 7 down to 0; a nonzero state indexes a word by twice the ID. Slots 2 and 3 have states $16/$17 alongside both players at frame 1250. This proves shared actor storage, <strong>not</strong> a particular enemy species per slot.</p>
+<ul>
+<li><strong>F — Failure and re-entry.</strong> <code>fall</code> holds A+Down from 900; state $01→$09→$0B→$01 at 1168/1169/1207 US, one frame earlier PAL. In <code>gameplay</code> the first such sequence is 1256/1257/1296 and 1255/1256/1295. USA 01:8060 sets $09 for player indices on a failed surface path. State 9 enters 00:BFCE, calls bank 1 checkpoint placement, increments a capped counter and sets $0B plus two countdowns in the sign arrays. The one-frame directional role is therefore not valid during respawn. Bank 1 divides both axes by eight, follows the per-course surface directory and selects a handler; $88,X can be replaced via a second course pointer. $07/$08 are separate phases that can lead to $09 (USA 00:C054/C012). Not every fall has the same cause.</li>
+<li><strong>T — Time/pause.</strong> In <code>controls</code>, $44 reaches 60, then 59 at 1158/1157, 58 at 1230/1229. Start at 1650 sets $48=$0F; $44 remains 53 through 1800; normal mode returns at 1801. $43 reaches threshold $46 and the decrement waits for <code>$0A &amp; 7 == 0</code>, then retains the remainder (00:A2C0 / A2A3). These are not exact seconds. <code>timeout</code> clears P1 participation at 5294/5293. Intro uses steps of five and caps time at 99. Course finish and timeout differ in $8D.</li>
+<li><strong>S — Finish and score.</strong> <code>gameplay</code> changes $8B from 1 to 0 with $8D still 1 at 1754/1753. The displayed score at USA 1754 is represented by <code>00 0A 46</code> = 1,070; at 1846 it is <code>00 3D 46</code> = 6,170. 00:9D1A awards the remaining 51 timer units to digit index 1. 00:F99A / F993 selects player offset 0 or 3, propagates carry at 100 toward lower addresses and stops at the preceding field boundary. At USA 4800 <code>01 03 1E</code> = 10,330. Course progression uses <code>INC $34; LDA $34; CMP #6</code> (A03E / A021); $34 is also forced to zero by the name cursor builder.</li>
+<li><strong>V — Video.</strong> Compare the name scene, race and <code>paused</code> screenshots with writers in <code>gameplay</code>. OAM starts at $0200 because $2003 is cleared and DMA uses page 2. At 2745/2740 <code>$63..68 = 00 00 12 10 01 50</code>: the indirect copy reads $0110, four bytes per iteration, writes $1200 onward, stops at Y=$50. Another upload pops data through a length-selected JMP vector. $0310 and $0330 feed the reverse 32-byte row and eight attribute writes (00:FDB0 / FDB9). Bank 2 initializes six pointers from 12 bytes per course; e.g. 02:92A8/92AC combine split tables. Bank 3 combines two digit nibbles into $02F0+Y with Y=$10..1F, producing $0300..030F, <strong>not</strong> OAM. In <code>campaign</code>, $03=$08 at 5259/5254 with $96=30 and $97=3. Uploads use $0110, four output bytes per count; the mode returns to $02 at 5291/5286. The split waits for sprite zero (00:FCA0); $066F and $06AF are uploaded with fixed high bytes $1F and $18. Some buffers are reused in other modes.</li>
+<li><strong>K — Executable WRAM.</strong> The 93-byte copy from 01:CBAD / CBA5 is not just graphics. USA 01:CDFE/CE03 patch the first return to CE36, CF14/CF19 the second to CF5D. <code>JMP $0700</code> and <code>JMP $0728</code> at CE33/CF5A enter the loops; the RAM readers include the RAM PCs themselves. PAL returns to CE2E/CF55. Fetches there do not count as PRG opcodes.</li>
+<li><strong>A — Audio.</strong> Compare <code>attract</code> with <code>gameplay</code> APU writers, $D3..D6 (EU $D1..D4) and $04A0..055F. The normal tick export <strong>and</strong> the short NMI reach 03:A5AC / A5A6. Setup at 03:A300 / A309 initializes four slots with X=0,4,8,12. Request polling consumes one of four bytes according to frame &amp; 3; upper slots use X=$10,$14,$18,$1C. The tick loop advances by four up to $20. The indexed bands below describe the <strong>addressing layout</strong>, not proof every byte is used. Commands <code>$00</code>–<code>$12</code> (19 opcodes; <code>&lt; $10</code> on the SFX path) dispatch via the <code>$B7</code> vector table. PAL adds <code>$33</code> to <code>$0560</code> at <code>03:A5AC</code> and performs an extra pass on carry. Bulk clear, initialization, polling and handlers disprove exclusive writes by one instruction. Across the 11 traces, bank 3 wrote 126 distinct bytes in $04A0..055F in USA, 127 in $04A0..0560 in Europe. The only other recorded writers in those intervals were the two bank 0 page-clear stores FBB9/FBBC and FBB2/FBB5 respectively. This is observed ownership, not a proof over all paths.</li>
+</ul>
+<h2 id="field-index">Field index</h2>
+<h3 id="frame-and-input">Frame and input</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$00</td><td><code>zp_bank_shadow</code></td><td class="align-right">1</td><td>Bank-call save/restore byte: bank in bits 0..1, CIRAM page in bit 4; not a live mapper readback. <strong>B</strong></td><td>00:FF75 → 00:FF6B</td><td>00:FF8C → 00:FF82</td><td>00–13 / 00–13</td></tr>
+<tr><td>$01</td><td><code>zp_ppuctrl_shadow</code></td><td class="align-right">1</td><td>Restore value for $2000, not every temporary write. <strong>B</strong></td><td>00:FC51 → 00:FC8B</td><td>00:FC44 → 00:FC7E</td><td>00–98 / 00–98</td></tr>
+<tr><td>$02</td><td><code>zp_ppumask_shadow</code></td><td class="align-right">1</td><td>Restore value for $2001. <strong>B</strong></td><td>00:FC53 → 00:FC90</td><td>00:FC46 → 00:FC83</td><td>00–1E / 00–1E</td></tr>
+<tr><td>$03</td><td><code>zp_nmi_mode</code></td><td class="align-right">1</td><td>Negative selects audio-only; otherwise byte offset into NMI handler words. <strong>B</strong></td><td>00:FC55 → 00:FF9D</td><td>00:FC48 → 00:FFA5</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$04</td><td><code>zp_rng_state</code></td><td class="align-right">3</td><td>Rotate chain $06 to $05 to $04, with feedback and input mixing into $04. <strong>RNG</strong></td><td>00:FC2E → 00:FC22</td><td>00:FC21 → 00:FC15</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0A</td><td><code>zp_frame_counter</code></td><td class="align-right">1</td><td>8-bit main NMI counter, also initialized/adjusted by game logic. <strong>B</strong></td><td>00:850B → 00:850B</td><td>00:8495 → 00:8495</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0B</td><td><code>zp_p1_held</code></td><td class="align-right">1</td><td>Current serial sample; A B Select Start U D L R from bit 7 down. <strong>J</strong></td><td>00:FBA1 → 00:C130</td><td>00:FB9A → 00:C107</td><td>00–8A / 00–8A</td></tr>
+<tr><td>$0C</td><td><code>zp_p1_pressed</code></td><td class="align-right">1</td><td>Newly set P1 bits only. <strong>J</strong></td><td>00:FBA5 → 00:84C7</td><td>00:FB9E → 00:8451</td><td>00–84 / 00–84</td></tr>
+<tr><td>$0D</td><td><code>zp_p2_held</code></td><td class="align-right">1</td><td>Second port, same order. <strong>J</strong></td><td>00:FBAC → 00:FBAA</td><td>00:FBA5 → 00:FBA3</td><td>00–80 / 00–80</td></tr>
+<tr><td>$0E</td><td><code>zp_p2_pressed</code></td><td class="align-right">1</td><td>Newly set P2 bits only. <strong>J</strong></td><td>00:FBB0 → 00:856B</td><td>00:FBA9 → 00:9ACB</td><td>00–80 / 00–80</td></tr>
+<tr><td>$0F</td><td><code>zp_bank_target_lo</code></td><td class="align-right">1</td><td>Export CPU address low; EU also saves return Y here. <strong>B</strong></td><td>00:FF69 → 01:FF84</td><td>00:FF80 → 00:FF9E</td><td>00–21 / 00–FF</td></tr>
+<tr><td>$10</td><td><code>zp_bank_target_hi</code></td><td class="align-right">1</td><td>Initialized to $80 and used by indirect bank dispatcher. <strong>B</strong></td><td>00:821C → 01:FF84</td><td>00:8219 → 01:FFA1</td><td>80–80 / 80–80</td></tr>
+<tr><td>$12</td><td><code>zp_two_player</code></td><td class="align-right">1</td><td>Player-count selector: 0 solo, 1 two-player. <strong>J</strong></td><td>00:84D1 → 00:84B8</td><td>00:845B → 00:8442</td><td>00–01 / 00–01</td></tr>
+<tr><td>$13</td><td><code>zp_attract_phase</code></td><td class="align-right">1</td><td>Incremented on menu timeout; old low bit alternates scores and credits. <strong>I</strong></td><td>00:84E6 → 00:84E4</td><td>00:8470 → 00:846E</td><td>00–08 / 00–08</td></tr>
+<tr><td>$14</td><td><code>zp_scratch</code></td><td class="align-right">2</td><td>Shared temps; e.g. score add saves Y and X here. Not persistent. <strong>S</strong></td><td>00:F99C → 00:F9A3</td><td>00:F995 → 00:F99C</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$1C</td><td><code>zp_name_key</code></td><td class="align-right">1</td><td>Name grid index at aligned cursor; shared scratch elsewhere. <strong>J</strong></td><td>00:90EA → 00:9151</td><td>00:9075 → 00:90DC</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$1E</td><td><code>zp_input_scratch</code></td><td class="align-right">1</td><td>Name write cursor; also current actor input before axis mapping. <strong>J</strong></td><td>00:C133 → 01:CB69</td><td>00:C10A → 01:CB61</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$20</td><td><code>zp_scroll_x</code></td><td class="align-right">1</td><td>First $2005 write (zero observed). <strong>B</strong></td><td>00:FC09 → 00:FC81</td><td>00:FBFC → 00:FC74</td><td>00–00 / 00–00</td></tr>
+<tr><td>$21</td><td><code>zp_scroll_y</code></td><td class="align-right">1</td><td>Second $2005 write, distinct from world scroll. <strong>B</strong></td><td>00:83BB → 00:FC86</td><td>00:8355 → 00:FC79</td><td>00–EF / 00–EF</td></tr>
+<tr><td>$22</td><td><code>zp_pad_shift_p1</code></td><td class="align-right">1</td><td>ROL accumulator during P1 read; also reused as scratch pointer low. <strong>J</strong></td><td>00:FB8E → 00:FB8E</td><td>00:FB87 → 00:FB87</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$23</td><td><code>zp_pad_shift_p2</code></td><td class="align-right">1</td><td>ROL accumulator during P2 read; also scratch high. <strong>J</strong></td><td>00:FB97 → 00:FB97</td><td>00:FB90 → 00:FB90</td><td>00–F0 / 00–F0</td></tr>
+<tr><td>$26</td><td><code>zp_src_lo</code></td><td class="align-right">1</td><td>Shared indirect source pointer low, including PPU streams. <strong>V</strong></td><td>00:8D36 → 00:8D51</td><td>00:8CC0 → 00:8CDB</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$27</td><td><code>zp_src_hi</code></td><td class="align-right">1</td><td>Shared indirect source high. <strong>V</strong></td><td>00:8D3B → 01:811A</td><td>00:8CC5 → 01:8112</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$28</td><td><code>zp_dispatch_lo</code></td><td class="align-right">1</td><td>Shared JMP vector low; reused for PPU destination low. <strong>B</strong></td><td>00:8528 → 00:852F</td><td>00:84B2 → 00:84B9</td><td>00–F4 / 00–FE</td></tr>
+<tr><td>$29</td><td><code>zp_dispatch_hi</code></td><td class="align-right">1</td><td>Shared JMP vector high; reused for PPU destination high. <strong>B</strong></td><td>00:852D → 00:852F</td><td>00:84B7 → 00:84B9</td><td>00–FE / 00–FE</td></tr>
+<tr><td>$2A</td><td><code>zp_oam_cursor</code></td><td class="align-right">1</td><td>OAM byte offset, advanced by emitters; zero also terminates output. <strong>V</strong></td><td>00:949D → 00:9B02</td><td>00:942C → 00:9AD9</td><td>00–FC / 00–FC</td></tr>
+<tr><td>$2D</td><td><code>zp_chr_mode</code></td><td class="align-right">1</td><td>Bank 2 descriptor mode $00/$FF/$01; also sprite/overlay temp. <strong>V</strong></td><td>02:BB9D → 02:BBC6</td><td>02:BBB3 → 02:BBDC</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$2E</td><td><code>zp_cursor_x</code></td><td class="align-right">1</td><td>Name screen X, also sprite X scratch. <strong>J</strong></td><td>00:9053 → 00:90D4</td><td>00:8FDB → 00:905F</td><td>00–F8 / 00–F8</td></tr>
+<tr><td>$2F</td><td><code>zp_cursor_y</code></td><td class="align-right">1</td><td>Name screen Y, also sprite Y scratch. <strong>J</strong></td><td>00:9055 → 00:90DB</td><td>00:8FDD → 00:9066</td><td>00–FF / 00–FF</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="race-display-and-courses">Race, display and courses</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$30</td><td><code>zp_camera_lo</code></td><td class="align-right">1</td><td>Vertical world scroll low; feeds row selection and projection. <strong>P</strong></td><td>00:93B4 → 00:92B6</td><td>00:9340 → 00:923C</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$31</td><td><code>zp_camera_hi</code></td><td class="align-right">1</td><td>Vertical world scroll high. <strong>P</strong></td><td>00:93B6 → 00:92BA</td><td>00:9342 → 00:9240</td><td>00–05 / 00–05</td></tr>
+<tr><td>$34</td><td><code>zp_course</code></td><td class="align-right">1</td><td>Zero-based index; compare with 6 after increment. <strong>S</strong></td><td>00:A03E → 00:A03E</td><td>00:A021 → 00:A021</td><td>00–02 / 00–02</td></tr>
+<tr><td>$35</td><td><code>zp_attr_dest</code></td><td class="align-right">1</td><td>Low destination for attribute row in $23xx. <strong>V</strong></td><td>00:A347 → 00:FDF8</td><td>00:A32A → 00:FE01</td><td>00–F8 / 00–F8</td></tr>
+<tr><td>$36</td><td><code>zp_row_index</code></td><td class="align-right">1</td><td>Tile row derived from scroll plus offset. <strong>V</strong></td><td>00:A349 → 02:93CF</td><td>00:A32C → 02:93D8</td><td>00–1D / 00–1D</td></tr>
+<tr><td>$37</td><td><code>zp_row_dest_lo</code></td><td class="align-right">1</td><td>Nametable row PPU address low. <strong>V</strong></td><td>00:93B8 → 00:FDB5</td><td>00:9344 → 00:FDBE</td><td>00–E0 / 00–E0</td></tr>
+<tr><td>$38</td><td><code>zp_row_dest_hi</code></td><td class="align-right">1</td><td>Nametable row PPU address high. <strong>V</strong></td><td>00:93E2 → 00:FDB0</td><td>00:936E → 00:FDB9</td><td>00–23 / 00–23</td></tr>
+<tr><td>$39</td><td><code>zp_split_addr_lo</code></td><td class="align-right">1</td><td>Mid-frame $2006 low. <strong>V</strong></td><td>00:93BA → 00:8D88</td><td>00:9346 → 00:8D12</td><td>00–E0 / 00–E0</td></tr>
+<tr><td>$3A</td><td><code>zp_split_addr_hi</code></td><td class="align-right">1</td><td>Mid-frame $2006 high. <strong>V</strong></td><td>00:FA14 → 00:FA37</td><td>00:FA0D → 00:FA30</td><td>00–23 / 00–23</td></tr>
+<tr><td>$3B</td><td><code>zp_split_tile</code></td><td class="align-right">1</td><td>Mid-frame $2007 byte at that address. <strong>V</strong></td><td>00:FA28 → 00:FCC0</td><td>00:FA21 → 00:FCC3</td><td>00–EA / 00–EA</td></tr>
+<tr><td>$3C</td><td><code>zp_actor_index</code></td><td class="align-right">1</td><td>Saved X for slot dispatch; player index on name screen. <strong>P</strong></td><td>00:B570 → 00:B57F</td><td>00:B54D → 00:B55C</td><td>00–04 / 00–04</td></tr>
+<tr><td>$3D</td><td><code>zp_pattern_ptr_a</code></td><td class="align-right">2</td><td>First little-endian indirect pattern source used by bank 1. <strong>V</strong></td><td>01:DE60 → 01:CE50</td><td>01:DE65 → 01:CE48</td><td>00–E9 / 00–ED</td></tr>
+<tr><td>$3F</td><td><code>zp_pattern_ptr_b</code></td><td class="align-right">2</td><td>Second little-endian pattern pointer in same builder. <strong>V</strong></td><td>01:DE65 → 01:CE58</td><td>01:DE6A → 01:CE50</td><td>00–F0 / 00–F5</td></tr>
+<tr><td>$41</td><td><code>zp_control_type</code></td><td class="align-right">2</td><td>One byte per player: 0 for 90 degrees, 1 for 45 degrees. <strong>J</strong></td><td>00:8576 → 01:CB65</td><td>00:8232 → 01:CB5D</td><td>00–01 / 00–01</td></tr>
+<tr><td>$43</td><td><code>zp_timer_phase</code></td><td class="align-right">1</td><td>Counts active updates toward next timer tick. <strong>T</strong></td><td>00:A2CD → 00:A2CD</td><td>00:A2B0 → 00:A2B0</td><td>00–4E / 00–4E</td></tr>
+<tr><td>$44</td><td><code>zp_p1_time</code></td><td class="align-right">1</td><td>Binary timer units for P1. <strong>T</strong></td><td>00:A2EB → 00:A2EB</td><td>00:A2CE → 00:A2CE</td><td>00–46 / 00–46</td></tr>
+<tr><td>$45</td><td><code>zp_p2_time</code></td><td class="align-right">1</td><td>Binary timer units for P2. <strong>T</strong></td><td>00:A2EB → 00:A2EB</td><td>00:A2CE → 00:A2CE</td><td>00–41 / 00–41</td></tr>
+<tr><td>$47</td><td><code>zp_hud_tile_dest</code></td><td class="align-right">1</td><td>Low PPU address for $1Cxx digit tile. <strong>V</strong></td><td>03:AC47 → 00:FF02</td><td>03:AC50 → 00:FF28</td><td>00–F0 / 00–F0</td></tr>
+<tr><td>$48</td><td><code>zp_overlay</code></td><td class="align-right">1</td><td>$FF for normal play, $0F pause, $0C solo finish, 0/1 first two intros. <strong>T</strong></td><td>00:9544 → 00:FE14</td><td>00:94D6 → 00:FE21</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$49</td><td><code>zp_overlay_step</code></td><td class="align-right">1</td><td>Transition step; negative selects steady overlay processing. <strong>T</strong></td><td>00:9555 → 00:FE18</td><td>00:94E7 → 00:FE25</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$4A</td><td><code>zp_p1_score</code></td><td class="align-right">3</td><td>Three base-100 digits, most significant first. <strong>S</strong></td><td>00:F9B4 → 00:F841</td><td>00:F9AD → 00:F82D</td><td>00–5A / 00–5A</td></tr>
+<tr><td>$4D</td><td><code>zp_p2_score</code></td><td class="align-right">3</td><td>Same format at +3 (selector table 0,3). <strong>S</strong></td><td>00:F9B4 → 03:AB0E</td><td>00:F9AD → 03:AB17</td><td>00–3C / 00–3C</td></tr>
+<tr><td>$50</td><td><code>zp_time_award</code></td><td class="align-right">1</td><td>Intro countdown transferred in steps to player time. <strong>T</strong></td><td>00:A264 → 00:9F82</td><td>00:A247 → 00:9F5D</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$51</td><td><code>zp_intro_scroll</code></td><td class="align-right">1</td><td>Nonzero requests initial scrolling, cleared at $00F8. <strong>P</strong></td><td>00:93C4 → 00:949F</td><td>00:9350 → 00:942E</td><td>00–3E / 00–3E</td></tr>
+<tr><td>$63</td><td><code>zp_upload_gate</code></td><td class="align-right">1</td><td>Zero enables indirect PPU copy; nonzero skips it. <strong>V</strong></td><td>00:93F1 → 00:9A16</td><td>00:937D → 00:99A8</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$64</td><td><code>zp_upload_dest_lo</code></td><td class="align-right">1</td><td>$2006 low for indirect copy. <strong>V</strong></td><td>00:F484 → 00:9A1F</td><td>00:F46F → 00:99B1</td><td>00–A0 / 00–A0</td></tr>
+<tr><td>$65</td><td><code>zp_upload_dest_hi</code></td><td class="align-right">1</td><td>$2006 high for indirect copy. <strong>V</strong></td><td>00:F48F → 00:9A1A</td><td>00:F47A → 00:99AC</td><td>00–12 / 00–12</td></tr>
+<tr><td>$66</td><td><code>zp_upload_src_lo</code></td><td class="align-right">1</td><td>CPU upload pointer low; $10 in static setup. <strong>V</strong></td><td>00:F472 → 00:9A26</td><td>00:F45D → 00:99B8</td><td>00–10 / 00–10</td></tr>
+<tr><td>$67</td><td><code>zp_upload_src_hi</code></td><td class="align-right">1</td><td>CPU upload pointer high; $01 in static setup. <strong>V</strong></td><td>00:F47B → 00:9A26</td><td>00:F466 → 00:99B8</td><td>00–01 / 00–01</td></tr>
+<tr><td>$68</td><td><code>zp_upload_length</code></td><td class="align-right">1</td><td>End offset for unrolled four-byte copy; $50 in static setup. <strong>V</strong></td><td>00:F497 → 00:9A3E</td><td>00:F482 → 00:99D0</td><td>00–50 / 00–50</td></tr>
+<tr><td>$69</td><td><code>zp_row_lo_table</code></td><td class="align-right">2</td><td>Pointer to table of row pointer low bytes. <strong>V</strong></td><td>02:805A → 02:92A8</td><td>02:8063 → 02:92B1</td><td>00–F2 / 00–E4</td></tr>
+<tr><td>$6B</td><td><code>zp_attr_table</code></td><td class="align-right">2</td><td>Pointer to interleaved attribute pointers. <strong>V</strong></td><td>02:805A → 02:93C6</td><td>02:8063 → 02:93CF</td><td>00–DF / 00–DF</td></tr>
+<tr><td>$6D</td><td><code>zp_row_sprite_lo_table</code></td><td class="align-right">2</td><td>Low-byte table pointer used by row sprite pass. <strong>V</strong></td><td>02:805A → 02:923B</td><td>02:8063 → 02:9244</td><td>00–FD / 00–E0</td></tr>
+<tr><td>$6F</td><td><code>zp_scroll_events</code></td><td class="align-right">2</td><td>Pointer to scroll-event stream indexed by event offset. <strong>V</strong></td><td>02:805A → 02:B2EF</td><td>02:8063 → 02:B2F8</td><td>00–E2 / 00–EB</td></tr>
+<tr><td>$71</td><td><code>zp_row_hi_table</code></td><td class="align-right">2</td><td>High-byte counterpart to $69. <strong>V</strong></td><td>02:805A → 02:92AC</td><td>02:8063 → 02:92B5</td><td>00–FC / 00–D3</td></tr>
+<tr><td>$73</td><td><code>zp_row_sprite_hi_table</code></td><td class="align-right">2</td><td>High-byte counterpart to $6D. <strong>V</strong></td><td>02:805A → 02:923F</td><td>02:8063 → 02:9248</td><td>00–E0 / 00–E0</td></tr>
+<tr><td>$75</td><td><code>zp_visible_last</code></td><td class="align-right">1</td><td>Last visible-list index; $FF empty. <strong>P</strong></td><td>00:9C58 → 02:F03D</td><td>00:9C33 → 02:F060</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$76</td><td><code>zp_camera_bias</code></td><td class="align-right">2</td><td>Little-endian camera minus $C0 used for Y projection. <strong>P</strong></td><td>02:EFD8 → 02:F023</td><td>02:EFFB → 02:F046</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$78</td><td><code>zp_menu_delay</code></td><td class="align-right">1</td><td>Title/menu delay decremented on masked frame boundaries; reused. <strong>I</strong></td><td>00:82C0 → 00:8400</td><td>00:82B4 → 00:8389</td><td>00–14 / 00–19</td></tr>
+<tr><td>$7C</td><td><code>zp_draw_last</code></td><td class="align-right">1</td><td>Last queued slot index; $FF empty. <strong>P</strong></td><td>00:B565 → 00:EE16</td><td>00:B542 → 00:EE01</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$88</td><td><code>zp_checkpoint</code></td><td class="align-right">2</td><td>Saved surface/checkpoint selector per player. <strong>F</strong></td><td>01:8807 → 01:D05B</td><td>01:87FF → 01:D053</td><td>00–28 / 00–28</td></tr>
+<tr><td>$8B</td><td><code>zp_racing</code></td><td class="align-right">2</td><td>Per-player race-active flag, decremented at finish and cleared on timeout. <strong>S</strong></td><td>00:B40B → 00:B40B</td><td>00:B3E8 → 00:B3E8</td><td>00–01 / 00–01</td></tr>
+<tr><td>$8D</td><td><code>zp_in_game</code></td><td class="align-right">2</td><td>Player participation; unlike $8B retained across finish, cleared on timeout. <strong>T</strong></td><td>00:94ED → 00:8B76</td><td>00:947F → 00:8B00</td><td>00–01 / 00–01</td></tr>
+<tr><td>$96</td><td><code>zp_pattern_step</code></td><td class="align-right">1</td><td>Countdown for NMI mode 8 upload, negative ends the stream. <strong>V</strong></td><td>00:9E6A → 00:C51A</td><td>00:9E45 → 00:C4F9</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$97</td><td><code>zp_pattern_group</code></td><td class="align-right">1</td><td>Group selector for mode 8 pattern source/destination tables. <strong>V</strong></td><td>00:9E64 → 00:C51E</td><td>00:9E3F → 00:C4FD</td><td>00–03 / 00–03</td></tr>
+<tr><td>$98</td><td><code>zp_stack_upload_vector</code></td><td class="align-right">2</td><td>Alternate indirect JMP to unrolled PLA to $2007 sequence. <strong>V</strong></td><td>00:8D25 → 00:9A55</td><td>00:8CAF → 00:9A1D</td><td>00–9A / 00–9A</td></tr>
+<tr><td>$9A</td><td><code>zp_stack_upload_count</code></td><td class="align-right">1</td><td>Accumulated transfer count tested before stack upload. <strong>V</strong></td><td>00:8D31 → 00:8D2F</td><td>00:8CBB → 00:8CB9</td><td>00–0B / 00–0B</td></tr>
+<tr><td>$AF</td><td><code>zp_course_surface_ptr</code></td><td class="align-right">2</td><td>Little-endian bank 1 surface directory pointer. <strong>F</strong></td><td>01:9EC3 → 01:80EC</td><td>01:9EBB → 01:80E4</td><td>00–C4 / 00–C4</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="audio-and-other-shared-state">Audio and other shared state</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$B1</td><td><code>zp_track_index</code></td><td class="align-right">1</td><td>Track selection on entry, scaled/advanced during setup. <strong>A</strong></td><td>00:F8F9 → 03:A304</td><td>00:F8E5 → 03:A30D</td><td>00–58 / 00–58</td></tr>
+<tr><td>$B2</td><td><code>zp_audio_phase</code></td><td class="align-right">1</td><td>Tick phase, compared with $B3 on ordinary path. <strong>A</strong></td><td>03:A302 → 03:A523</td><td>03:A30B → 03:A527</td><td>00–03 / 00–03</td></tr>
+<tr><td>$B3</td><td><code>zp_audio_period</code></td><td class="align-right">1</td><td>Period selected from track table. <strong>A</strong></td><td>03:A309 → 03:A5C9</td><td>03:A312 → 03:A5D2</td><td>00–03 / 00–03</td></tr>
+<tr><td>$B4</td><td><code>zp_audio_stream</code></td><td class="align-right">2</td><td>Little-endian temporary stream pointer in bank 3. <strong>A</strong></td><td>03:A336 → 03:A345</td><td>03:A33F → 03:A34E</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$B6</td><td><code>zp_audio_scratch</code></td><td class="align-right">1</td><td>Request ID or saved slot X during opcode dispatch. <strong>A</strong></td><td>03:A2D9 → 03:A35B</td><td>03:A2E2 → 03:A364</td><td>00–F2 / 00–FB</td></tr>
+<tr><td>$B7</td><td><code>zp_audio_vector</code></td><td class="align-right">2</td><td>Little-endian audio handler vector, also setup pointer. <strong>A</strong></td><td>03:A6A5 → 03:A6AE</td><td>03:A6AE → 03:A6B7</td><td>00–F9 / 00–C4</td></tr>
+<tr><td>$D3/$D1</td><td><code>zp_sound_requests</code></td><td class="align-right">4</td><td>Four request bytes polled by frame low bits; consumed by audio code. <strong>A</strong></td><td>00:9B18 → 03:A2D5</td><td>00:8AA2 → 03:A2DE</td><td>00–14 / 00–14</td></tr>
+<tr><td>$D7/$D5</td><td><code>zp_event_offset</code></td><td class="align-right">1</td><td>Offset into scroll-event stream. <strong>P</strong></td><td>02:8065 → 02:B2ED</td><td>02:806E → 02:B2F6</td><td>00–4C / 00–4C</td></tr>
+<tr><td>$D8/$D6</td><td><code>zp_event_index</code></td><td class="align-right">1</td><td>Index into event flags. <strong>P</strong></td><td>02:8067 → 02:B2FC</td><td>02:8070 → 02:B305</td><td>00–0A / 00–0A</td></tr>
+<tr><td>$D9/$D7</td><td><code>zp_marble_chr_dest</code></td><td class="align-right">1</td><td>PPU low address for 64-byte $1Fxx marble upload. <strong>V</strong></td><td>01:DD8D → 00:FD28</td><td>01:DD8E → 00:FD31</td><td>00–C0 / 00–C0</td></tr>
+<tr><td>$DA/$D8</td><td><code>zp_marble_aux_dest</code></td><td class="align-right">1</td><td>PPU low address for 32-byte $18xx companion upload. <strong>V</strong></td><td>01:DD92 → 00:FD6E</td><td>01:DD93 → 00:FD77</td><td>00–20 / 00–20</td></tr>
+<tr><td>$EA/$E8</td><td><code>zp_checkpoint_remap</code></td><td class="align-right">2</td><td>Bank 1 pointer for checkpoint selector remapping. <strong>F</strong></td><td>01:9ECD → 01:D051</td><td>01:9EC5 → 01:D049</td><td>00–D3 / 00–D3</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="dma-and-scroll-staging">DMA and scroll staging</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$0200</td><td><code>ram_oam</code></td><td class="align-right">256</td><td>OAM DMA page: 64 <code>OamEntry</code> records of Y (<code>+0</code>), tile (<code>ram_oam_tile</code>), attr (<code>ram_oam_attr</code>), X (<code>ram_oam_x</code>). <strong>V</strong></td><td>00:FC18 → 00:851D</td><td>00:FC0B → 00:84A7</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0300</td><td><code>ram_hud_tile</code></td><td class="align-right">16</td><td>Digit pattern staging, two groups of eight bytes (also <code>ram_result_x_frac</code> during results). <strong>V</strong></td><td>03:ACD0 → 00:FF09</td><td>03:ACD9 → 00:FF2F</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0310</td><td><code>ram_scroll_row</code></td><td class="align-right">32</td><td>Reverse-order nametable row; USA also uses it for overlay readback. <strong>V</strong></td><td>02:92B7 → 00:FDE6</td><td>02:92C0 → 00:FDEF</td><td>00–FF / 00–FE</td></tr>
+<tr><td>$0330</td><td><code>ram_scroll_attributes</code></td><td class="align-right">8</td><td>Eight output attribute bytes for current scroll row. <strong>V</strong></td><td>02:93F7 → 00:FDFF</td><td>02:9400 → 00:FE08</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0338</td><td><code>ram_attr_shadow</code></td><td class="align-right">64</td><td>8×8 nametable attribute shadow grid (<code>$0338..$0377</code>), indexed by <code>(row&gt;&gt;2)*8</code>; overlaps results particle state when inactive. <strong>V</strong></td><td>02:93E5 → 02:93DC</td><td>02:93EE → 02:93E5</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0378</td><td><code>ram_split_chr</code></td><td class="align-right">16</td><td>16-byte 2-plane CHR tile captured for sprite-0 raster split (<code>$0378..$0387</code>); plane 1 (<code>ram_split_plane1</code> at <code>+8</code>) gets bit 7 marked. <strong>V</strong></td><td>00:FA4E → 00:FA72</td><td>00:FA47 → 00:FA6B</td><td>00–FF / 00–FF</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+<p><strong>Phase-shared staging:</strong> <code>$0100..$01FF</code> (<code>ram_page_one</code>) shares stack growth from <code>$01FF</code> down with <code>ram_crush_p1</code>/<code>ram_crush_p2</code> (<code>$0108</code>/<code>$0128</code>) and <code>ram_pattern_buffer</code> (<code>$0110+</code>, RLE pattern decode / rectangle queue / wave patches / rankings staging). On the results screen, <code>$0300..$047F</code> is reused as 32 bouncing particles across two axes at <code>RESULT_AXIS_STRIDE</code> (<code>+$A0</code>): <code>ram_result_x_frac</code>/<code>x</code>/<code>x_dir</code>/<code>x_vfrac</code>/<code>x_vint</code> (<code>$0300..$039F</code>), <code>ram_result_y_frac</code>/<code>y</code>/<code>y_dir</code>/<code>y_vfrac</code>/<code>y_vint</code> (<code>$03A0..$043F</code>), <code>ram_result_attr</code> (<code>$0440..$045F</code>), and <code>ram_result_tile</code> (<code>$0460..$047F</code>).</p>
+</blockquote>
+<h3 id="actor-structure-of-arrays-eight-slots-names-refer-to-race-use">Actor structure of arrays (eight slots; names refer to race use)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$0388</td><td><code>ram_x_frac</code></td><td class="align-right">8</td><td>World X fractional byte. <strong>P</strong></td><td>00:B06D → 00:8A22</td><td>00:B04A → 00:89AF</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0390</td><td><code>ram_x_lo</code></td><td class="align-right">8</td><td>World X integer low. <strong>P</strong></td><td>00:B076 → 00:8A28</td><td>00:B053 → 00:89B5</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0398</td><td><code>ram_x_hi</code></td><td class="align-right">8</td><td>World X integer high. <strong>P</strong></td><td>00:B07E → 00:8A2E</td><td>00:B05B → 00:89BB</td><td>00–03 / 00–03</td></tr>
+<tr><td>$03A0</td><td><code>ram_y_frac</code></td><td class="align-right">8</td><td>World Y fractional byte. <strong>P</strong></td><td>00:B0AF → 00:8A4B</td><td>00:B08C → 00:89D8</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$03A8</td><td><code>ram_y_lo</code></td><td class="align-right">8</td><td>World Y integer low. <strong>P</strong></td><td>00:B0B8 → 00:8A51</td><td>00:B095 → 00:89DE</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$03B0</td><td><code>ram_y_hi</code></td><td class="align-right">8</td><td>World Y integer high. <strong>P</strong></td><td>00:B0C0 → 00:8A57</td><td>00:B09D → 00:89E4</td><td>00–03 / 00–03</td></tr>
+<tr><td>$03B8</td><td><code>ram_z_frac</code></td><td class="align-right">8</td><td>Vertical position fraction. <strong>P</strong></td><td>00:B0EC → 00:B0C9</td><td>00:B0C9 → 00:B0C2</td><td>00–F8 / 00–F8</td></tr>
+<tr><td>$03C0</td><td><code>ram_z_lo</code></td><td class="align-right">8</td><td>Vertical position integer low, added to screen Y. <strong>P</strong></td><td>00:B0F5 → 00:A7D8</td><td>00:B0D2 → 00:A7B7</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$03C8</td><td><code>ram_z_hi</code></td><td class="align-right">8</td><td>Vertical position high; projected visibility uses $80 bias. <strong>P</strong></td><td>00:B0FD → 00:A7E3</td><td>00:B0DA → 00:A7C2</td><td>00–81 / 00–81</td></tr>
+<tr><td>$03D0</td><td><code>ram_vx_frac</code></td><td class="align-right">8</td><td>X speed fraction. <strong>P</strong></td><td>00:8AF6 → 00:B06A</td><td>00:8A80 → 00:B047</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$03D8</td><td><code>ram_vx_int</code></td><td class="align-right">8</td><td>X speed integer magnitude. <strong>P</strong></td><td>00:8AEF → 00:B073</td><td>00:8A79 → 00:B050</td><td>00–08 / 00–08</td></tr>
+<tr><td>$03E0</td><td><code>ram_vy_frac</code></td><td class="align-right">8</td><td>Y speed fraction. <strong>P</strong></td><td>00:8AFA → 00:B0AC</td><td>00:8A84 → 00:B089</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$03E8</td><td><code>ram_vy_int</code></td><td class="align-right">8</td><td>Y speed integer magnitude. <strong>P</strong></td><td>00:8AFE → 00:B0B5</td><td>00:8A88 → 00:B092</td><td>00–08 / 00–08</td></tr>
+<tr><td>$03F0</td><td><code>ram_vz_frac</code></td><td class="align-right">8</td><td>Z speed fraction. <strong>P</strong></td><td>00:9522 → 00:B0E9</td><td>00:94B4 → 00:B0C6</td><td>00–FC / 00–FC</td></tr>
+<tr><td>$03F8</td><td><code>ram_vz_int</code></td><td class="align-right">8</td><td>Z speed integer magnitude. <strong>P</strong></td><td>00:9525 → 00:B0F2</td><td>00:94B7 → 00:B0CF</td><td>00–04 / 00–04</td></tr>
+<tr><td>$0400</td><td><code>ram_actor_phase</code></td><td class="align-right">8</td><td>State-specific phase/counter, e.g. states 7 and 8. <strong>F</strong></td><td>00:9528 → 00:C025</td><td>00:94BA → 00:BFFA</td><td>00–FD / 00–FD</td></tr>
+<tr><td>$0408</td><td><code>ram_actor_state</code></td><td class="align-right">8</td><td>Nonzero dispatch ID. Players 0/1 normally state 1. <strong>F</strong></td><td>00:BFED → 00:B56B</td><td>00:BFC2 → 00:B548</td><td>00–1E / 00–1E</td></tr>
+<tr><td>$0410</td><td><code>ram_x_subtract</code></td><td class="align-right">8</td><td>Nonzero subtracts X speed; respawn countdown and name X delta in other modes. <strong>P</strong></td><td>00:8A8F → 00:B104</td><td>00:8A1C → 00:B0E1</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0418</td><td><code>ram_y_subtract</code></td><td class="align-right">8</td><td>Nonzero subtracts Y speed; second countdown and name Y delta in other modes. <strong>P</strong></td><td>00:8A9A → 00:B112</td><td>00:8A2F → 00:B0EF</td><td>00–57 / 00–57</td></tr>
+<tr><td>$0420</td><td><code>ram_z_subtract</code></td><td class="align-right">8</td><td>Nonzero subtracts Z speed. <strong>P</strong></td><td>00:9513 → 00:B0C4</td><td>00:94A5 → 00:B0A1</td><td>00–01 / 00–01</td></tr>
+<tr><td>$0428</td><td><code>ram_contact_handler</code></td><td class="align-right">8</td><td>Contact dispatch index; negative skips. <strong>F</strong></td><td>00:B25E → 00:B274</td><td>00:B23B → 00:B251</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0430</td><td><code>ram_draw_id</code></td><td class="align-right">8</td><td>Drawing selector read by projected actor renderer. <strong>P</strong></td><td>00:EE13 → 02:F0CC</td><td>00:EDFE → 02:F0EF</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0438</td><td><code>ram_draw_param</code></td><td class="align-right">8</td><td>State-dependent draw parameter passed to $2D. <strong>P</strong></td><td>00:C442 → 02:F0E7</td><td>00:C422 → 02:F10A</td><td>00–2A / 00–2A</td></tr>
+<tr><td>$0440</td><td><code>ram_screen_x</code></td><td class="align-right">8</td><td>Projected horizontal byte. <strong>P</strong></td><td>02:EFFF → 01:CC8D</td><td>02:F022 → 01:CC85</td><td>00–F8 / 00–F8</td></tr>
+<tr><td>$0450</td><td><code>ram_screen_y</code></td><td class="align-right">8</td><td>Projected vertical low byte. <strong>P</strong></td><td>00:9480 → 00:B5AD</td><td>00:940F → 00:B58A</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0458</td><td><code>ram_screen_y_hi</code></td><td class="align-right">8</td><td>Projected high byte, $80 in visible page. <strong>P</strong></td><td>00:947A → 00:B5B1</td><td>00:9409 → 00:B58E</td><td>00–81 / 00–81</td></tr>
+<tr><td>$0460</td><td><code>ram_depth_lo</code></td><td class="align-right">8</td><td>Half sum of X and Y integer low. <strong>P</strong></td><td>02:F00F → 01:CC67</td><td>02:F032 → 01:CC5F</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0468</td><td><code>ram_depth_hi</code></td><td class="align-right">8</td><td>Half sum high. <strong>P</strong></td><td>02:F019 → 01:CC78</td><td>02:F03C → 01:CC70</td><td>00–03 / 00–03</td></tr>
+<tr><td>$0470</td><td><code>ram_visible_slots</code></td><td class="align-right">8</td><td>Visible entity indices, then reordered for drawing. <strong>P</strong></td><td>02:F042 → 02:F058</td><td>02:F065 → 02:F07B</td><td>00–04 / 00–04</td></tr>
+<tr><td>$0478</td><td><code>ram_draw_slots</code></td><td class="align-right">8</td><td>Actor indices queued for projection. <strong>P</strong></td><td>00:EE1B → 02:EFEA</td><td>00:EE06 → 02:F00D</td><td>00–04 / 00–04</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="audio-voice-structs-four-byte-stride">Audio (<code>Voice*</code> structs; four-byte stride)</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$04A0</td><td><code>ram_audio_slots</code></td><td class="align-right">32</td><td>Eight <code>VoiceSlot</code> records: kind/status, timer (<code>ram_audio_timer</code>), stream PC lo/hi (<code>ram_audio_pc_lo</code>/<code>hi</code>). <strong>A</strong></td><td>03:A324 → 03:A5E0</td><td>03:A32D → 03:A5E9</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$04C0</td><td><code>ram_audio_regs</code></td><td class="align-right">32</td><td>Eight <code>VoiceRegs</code> records: control, sweep (<code>ram_apu_sweep</code>), period lo/hi (<code>ram_apu_period_lo</code>/<code>hi</code>; rebased SFX high at <code>ram_fx_period_hi</code> <code>+19</code>). <strong>A</strong></td><td>03:A3A7 → 03:A508</td><td>03:A3B0 → 03:A50C</td><td>00–FD / 00–FD</td></tr>
+<tr><td>$04E0</td><td><code>ram_audio_return</code></td><td class="align-right">32</td><td>Eight <code>VoiceReturn</code> records: repeat return lo/hi, count (<code>ram_audio_repeats</code>), phrase lo (<code>ram_audio_phrase_lo</code>) / SFX cursor (<code>ram_audio_fx_cursor</code>). <strong>A</strong></td><td>03:A777 → 03:A7AE</td><td>03:A780 → 03:A7B7</td><td>00–F2 / 00–FB</td></tr>
+<tr><td>$0500</td><td><code>ram_audio_cmd</code></td><td class="align-right">32</td><td>Eight <code>VoiceCommand</code> records: duration mode, level (<code>ram_audio_level</code>), param (<code>ram_audio_level_param</code>), pending SFX (<code>ram_audio_pending_sfx</code>). <strong>A</strong></td><td>03:A362 → 03:A5D3</td><td>03:A36B → 03:A5DC</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0520</td><td><code>ram_audio_vibrato</code></td><td class="align-right">16</td><td>Four music <code>VoiceVibrato</code> records: extent, half-cycle left (<code>ram_vib_half_left</code>), reload (<code>ram_vib_reload</code>), clock (<code>ram_vib_clock</code>). <strong>A</strong></td><td>03:A329 → 03:A3DB</td><td>03:A332 → 03:A3E4</td><td>00–04 / 00–04</td></tr>
+<tr><td>$0530</td><td><code>ram_audio_mod</code></td><td class="align-right">16</td><td>Four music <code>VoiceMod</code> records: vibrato delta, bend reload (<code>ram_bend_reload</code>), level clock (<code>ram_level_clock</code>), bend clock (<code>ram_bend_clock</code>). <strong>A</strong></td><td>03:A47E → 03:A450</td><td>03:A487 → 03:A459</td><td>00–F8 / 00–F8</td></tr>
+<tr><td>$0540</td><td><code>ram_audio_bend</code></td><td class="align-right">16</td><td>Four music <code>VoiceBend</code> records: steps left, delay (<code>ram_bend_delay</code>), signed delta (<code>ram_bend_delta</code>), inversion count (<code>ram_bend_invert_left</code>). <strong>A</strong></td><td>03:A811† → —</td><td>03:A81A† → —</td><td>00–00 / 00–00</td></tr>
+<tr><td>$0550</td><td><code>ram_audio_envelope</code></td><td class="align-right">16</td><td>Four music <code>VoiceEnvelope</code> records: target/step, tremolo left (<code>ram_tremolo_left</code>), level mode (<code>ram_level_mode</code>), reload (<code>ram_level_reload</code>). <strong>A</strong></td><td>03:A847 → 03:A4DE</td><td>03:A850 → 03:A4E7</td><td>00–1F / 00–1F</td></tr>
+<tr><td>—/$0560</td><td><code>ram_pal_audio_phase</code></td><td class="align-right">1</td><td>EU only, add $33 each tick for extra sequencer pass on carry. <strong>A</strong></td><td>—</td><td>03:A5B2 → 03:A5AC</td><td>— / 00–FF</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="regional-workspace-and-persistent-data">Regional workspace and persistent data</h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Address</th><th>Symbol</th><th class="align-right">Bytes</th><th>Meaning / test</th><th>USA W → R</th><th>Europe W → R</th><th>Range US / EU</th></tr>
+</thead>
+<tbody>
+<tr><td>$059D/$059E</td><td><code>ram_pattern_select</code></td><td class="align-right">12</td><td>Twelve selector bytes cleared in bank 1 and used for RAM code patching. <strong>V</strong></td><td>01:CC3B → 01:CE0E</td><td>01:CC33 → 01:CE06</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$05A9/$05AA</td><td><code>ram_event_flags</code></td><td class="align-right">16</td><td>Scroll-event flags, cleared at course initialization. <strong>P</strong></td><td>00:C169 → 02:B2FE</td><td>00:C140 → 02:B307</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$05C9/$05CA</td><td><code>ram_pattern_1840_index</code></td><td class="align-right">1</td><td>Index into pattern source table for $1840 upload. <strong>V</strong></td><td>00:92F6 → 01:DD3F</td><td>00:927C → 01:DD37</td><td>00–32 / 00–32</td></tr>
+<tr><td>$05CA/$05CB</td><td><code>ram_race_music_gate</code></td><td class="align-right">1</td><td>Nonzero enables US music APU writes; zero suppresses during pause. Followed by <code>ram_wand_timer</code> (<code>+1</code>), <code>ram_wand_race_budget</code> (<code>+2</code>), <code>ram_wand_course_budget</code> (<code>+3</code>), and <code>ram_probe_continue_fall</code> (<code>+4</code>, bank 1 fall-clamp result). <strong>A/T/F</strong></td><td>00:857E → 03:A48F</td><td>00:8508 → 03:A498</td><td>00–0F / 00–0F</td></tr>
+<tr><td>—/$05D1</td><td><code>ram_pal_ppu_row</code></td><td class="align-right">32</td><td>EU-only overlay readback and replay via $2007. <strong>V</strong></td><td>—</td><td>00:81A6 → 00:81BF</td><td>— / 00–FF</td></tr>
+<tr><td>$0600</td><td><code>ram_player_names</code></td><td class="align-right">12</td><td>Two six-byte names, letters 1..26, $24 during editing. <strong>J</strong></td><td>00:91AB → 00:90A4</td><td>00:8483 → 00:902C</td><td>00–24 / 00–24</td></tr>
+<tr><td>$060C</td><td><code>ram_high_scores</code></td><td class="align-right">90</td><td>Ten <code>ScoreRow</code> records: six name bytes then three base-100 score bytes (followed by 11th bubble-sort slot <code>ram_score_candidate</code> at <code>$0666</code>). <strong>I</strong></td><td>00:8249 → 00:827E</td><td>01:FF05 → 00:8272</td><td>00–59 / 00–57</td></tr>
+<tr><td>$066F</td><td><code>ram_marble_chr</code></td><td class="align-right">64</td><td>PPU pattern staging for $1Fxx; also name cursor. <strong>V</strong></td><td>01:CE55 → 00:FD31</td><td>01:CE4D → 00:FD3A</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$06AF</td><td><code>ram_marble_aux_chr</code></td><td class="align-right">32</td><td>Companion pattern staging for $18xx. <strong>V</strong></td><td>01:CFEC → 00:FD77</td><td>01:CFE4 → 00:FD80</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$06CF</td><td><code>ram_actor_aux</code></td><td class="align-right">8</td><td>State-specific auxiliary byte/cursor per actor. <strong>F</strong></td><td>00:C017 → 00:C017</td><td>00:BFEC → 00:BFEC</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0700</td><td><code>ram_pattern_kernel</code></td><td class="align-right">93</td><td>Two copied, patched executable loops at $0700 and $0728. <strong>K</strong></td><td>01:9EB4 → 00:0700</td><td>01:9EAC → 00:0700</td><td>00–FF / 00–FF</td></tr>
+<tr><td>$0760</td><td><code>ram_overlay_seed</code></td><td class="align-right">32</td><td>Copied during course upload and read when building overlay graphics (shares base with 108-byte <code>ram_aerial_tiles</code>). <strong>V</strong></td><td>03:D884 → 03:ABE8</td><td>03:D88D → 03:ABF1</td><td>00–F7 / 00–F7</td></tr>
+<tr><td>$07CC</td><td><code>ram_score_glyphs</code></td><td class="align-right">14</td><td>Two 7-tile HUD/results score glyph strips: P1 (<code>$07CC..$07D2</code>) and right-aligned P2 (<code>ram_p2_score_glyphs</code>, <code>$07D3..$07D9</code>). <strong>V</strong></td><td>03:AB64 → 00:9C18</td><td>03:AB6D → 00:9BF3</td><td>00–CB / 00–CB</td></tr>
+<tr><td>$07F2</td><td><code>ram_respawn_count</code></td><td class="align-right">2</td><td>Per-player counter incremented in state 9 up to $14. Followed by <code>ram_pattern_actor</code> (<code>$07F4</code>) and four 2-player captor target coordinate columns <code>ram_capture_target_x_lo/hi</code>, <code>ram_capture_target_y_lo/hi</code> (<code>$07F6..$07FD</code>). <strong>F</strong></td><td>00:BFD9 → 00:BFD2</td><td>00:BFAE → 00:BFA7</td><td>00–14 / 00–14</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="schedules.html">&larr; E. Cold-boot controller schedules</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="cartography.html">G. Marble Madness: AxROM runtime atlas &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

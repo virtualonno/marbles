@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map | Marble Madness Technical Reference</title>
+<meta name="description" content="Marble Madness occupies 128 KiB of PRG-ROM organized as four 32 KiB Mapper 7 (AxROM) banks mapped into $8000–$FFFF, plus 2 KiB of internal NES RAM...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/program-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/program-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map | Marble Madness Technical Reference">
+<meta property="og:description" content="Marble Madness occupies 128 KiB of PRG-ROM organized as four 32 KiB Mapper 7 (AxROM) banks mapped into $8000–$FFFF, plus 2 KiB of internal NES RAM...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map | Marble Madness Technical Reference">
+<meta name="twitter:description" content="Marble Madness occupies 128 KiB of PRG-ROM organized as four 32 KiB Mapper 7 (AxROM) banks mapped into $8000–$FFFF, plus 2 KiB of internal NES RAM...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Program map","description":"Marble Madness occupies 128 KiB of PRG-ROM organized as four 32 KiB Mapper 7 (AxROM) banks mapped into $8000–$FFFF, plus 2 KiB of internal NES RAM...","url":"https://virtualonno.github.io/marbles/book/program-map.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Program map","item":"https://virtualonno.github.io/marbles/book/program-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 1. Program map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 1</p>
+<h1 id="program-map">Program map</h1>
+</header>
+<section class="chapter-lead">
+<p><em>Marble Madness</em> occupies 128 KiB of PRG-ROM organized as four 32 KiB Mapper 7 (AxROM) banks mapped into <code>$8000</code>–<code>$FFFF</code>, plus 2 KiB of internal NES RAM (<code>$0000</code>–<code>$07FF</code>) and 8 KiB of cartridge CHR-RAM (<code>$0000</code>–<code>$1FFF</code> on the PPU bus). Because AxROM switches the entire 32 KiB CPU window on every mapper store, the cartridge has no fixed bank; all four banks end with a synchronized trampoline tail anchored at <code>$FF69</code> (USA) or <code>$FF80</code> (Europe).</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#prg-rom-bank-overview">PRG-ROM bank overview</a></li>
+<li><a href="#why-moving-the-sound-driver-changes-a-graphics-tile">Why moving the sound driver changes a graphics tile</a></li>
+<li><a href="#four-bank-axrom-zero-fixed-bank-trampoline">Four-bank AxROM zero-fixed-bank trampoline</a></li>
+<li><a href="#single-frame-marble-execution-loop">Single-frame marble execution loop</a></li>
+<li><a href="#cpu-address-space">CPU address space</a></li>
+<li><a href="#subsystem-chapters">Subsystem chapters</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;1.&quot;;">
+<h2 id="prg-rom-bank-overview">PRG-ROM bank overview</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Bank</th><th>Segment</th><th>Synchronized tail</th><th>Primary responsibilities</th><th>Modules</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td><code>BANK0</code></td><td><code>BANK0_TAIL</code></td><td>Main loop, reset, NMI dispatch, menus, name entry, high scores, player and actor simulation, isometric physics, rebounds, HUD, palette and scroll queues</td><td><code>src/bank0/</code> (38 files)</td></tr>
+<tr><td>1</td><td><code>BANK1</code>, <code>BANK1_MASKS</code></td><td><code>BANK1_TAIL</code></td><td>Course heightmaps and surface probing, contact dispatch, checkpoints, hazards, page-aligned visibility masks (<code>BANK1_MASKS align = $100</code>) and <code>$0700</code>/<code>$0728</code> RAM kernel, PAL high-score seed</td><td><code>src/bank1/</code> (20 files)</td></tr>
+<tr><td>2</td><td><code>BANK2</code></td><td><code>BANK2_TAIL</code></td><td>Course row and sprite streams, screen command descriptors, entity spawn tables, CHR-RAM 1-bit/2-bit glyph uploaders, intro and overlay drawings</td><td><code>src/bank2/</code> (18 files)</td></tr>
+<tr><td>3</td><td><code>BANK3</code></td><td><code>BANK3_TAIL</code></td><td>19-opcode music and SFX sequencer (10 songs, 10 effects), bulk RLE and raw PPU pattern uploaders, course background patch tables, Rare logo stream</td><td><code>src/bank3/</code> (11 files)</td></tr>
+</tbody>
+</table>
+</div>
+<p>The shared root <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/marblemadness.s"><code>src/marblemadness.s</code></a> includes <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/header.s"><code>src/common/header.s</code></a> (optional 16-byte NES 2.0 <code>HEADER</code> segment under <code>-D WITH_HEADER=1</code>) and sequences all four bank bodies and their <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L28"><code>BANK_TRAMPOLINE</code></a> tails (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s"><code>src/common/bank_trampoline.s</code></a>).</p>
+<h2 id="why-moving-the-sound-driver-changes-a-graphics-tile">Why moving the sound driver changes a graphics tile</h2>
+<p>In Bank 3, graphics data runs straight into executable audio code with no end-of-stream terminator. When <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L11"><code>setup_course</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s"><code>src/bank0/race/course_setup.s</code></a>) initializes the Practice course (<code>COURSE_PRACTICE</code>, <code>zp_course = 0</code>), it loads <code>course_block_offsets[0]</code> (<code>PPU_BLOCK_PRACTICE_OBJ = $05</code>) and calls <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L47"><code>upload_ppu_block</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s"><code>src/bank3/ppu_blocks.s</code></a>). Descriptor <code>PPU_BLOCK_PRACTICE_OBJ</code> (<code>$05</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L5"><code>ppu_block_01</code></a>, distinct from <code>PPU_BLOCK_COMMON_OBJ_1930 = $19</code> whose source label is <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L62"><code>ppu_block_05</code></a>) requests 48 tiles (768 bytes) at PPU <code>$1010</code>–<code>$130F</code> with <code>CHR_FLAG_RUNS</code> (<code>$80</code>) set on <code>ppu_hi</code>, dispatching to the <code>$00</code>/<code>$FF</code> run-length expander <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L960"><code>expand_chr_runs</code></a>.</p>
+<p>Because <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L960"><code>expand_chr_runs</code></a> counts only emitted output tiles (<code>48 × 16 = 768</code> bytes) and never checks for an input sentinel, it consumes 550 contiguous encoded bytes spanning three adjacent Bank 3 regions (guarded by compile-time <code>.assert</code>s in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s"><code>src/bank3/audio_engine.s</code></a>):</p>
+<ol>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L5"><code>ppu_block_01</code></a> (<code>235</code> encoded bytes, <code>$A0C7</code>–<code>$A1B1</code> USA / <code>$A0D0</code>–<code>$A1BA</code> Europe) expands to 304 bytes (19 tiles) at PPU <code>$1010</code>–<code>$113F</code>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L62"><code>ppu_block_05</code></a> (<code>286</code> encoded bytes, <code>$A1B2</code>–<code>$A2CF</code> USA / <code>$A1BB</code>–<code>$A2D8</code> Europe; also referenced independently by <code>PPU_BLOCK_COMMON_OBJ_1930</code> = <code>$19</code> for 18 tiles at PPU <code>$1930</code>) expands to 288 bytes (18 tiles) at PPU <code>$1140</code>–<code>$125F</code>.</li>
+<li>The first <code>29</code> executable machine-code bytes of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> (<code>$A2D0</code>–<code>$A2EC</code> USA / <code>$A2D9</code>–<code>$A2F5</code> Europe) expand to the remaining 176 bytes (11 tiles) at PPU <code>$1260</code>–<code>$130F</code>.</li>
+</ol>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 727.6 410.5" width="727.6" height="410.5" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<rect x="14" y="84" width="240.7" height="254" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="20" y="76.5" width="136.3" height="31" fill="#ffffff" stroke="none"/>
+<text x="24" y="87.5" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="24">Bank 3 contiguous ROM</tspan><tspan x="24" dy="14">(550 encoded bytes)</tspan></text>
+<rect x="472.9" y="25.5" width="240.7" height="371" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="478.9" y="18" width="141.5" height="31" fill="#ffffff" stroke="none"/>
+<text x="482.9" y="29" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="482.9">CHR-RAM sprite pattern</tspan><tspan x="482.9" dy="14">table ($1010-$130F)</tspan></text>
+<path d="M 134.3 172 L 134.3 204" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 134.3 248 L 134.3 280" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 207.2 150 C 247 150 247 196.9 286.7 196.9" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 206 226 L 236.5 226 C 261.6 226 261.6 211 286.7 211" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 226.3 302 C 256.5 302 256.5 225.1 286.7 225.1" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 440.9 196.9 C 477 196.9 477 91.5 513.1 91.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 440.9 204 C 476.5 204 476.5 147.5 512.1 147.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 440.9 211 L 500.3 211" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 440.9 218 C 471.7 218 471.7 282 502.6 282" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 440.9 225.1 C 476.9 225.1 476.9 353 512.9 353" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="61.4" y="128" width="145.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="134.3" y="146.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="134.3">Span 1: ppu_block_01</tspan><tspan x="134.3" dy="15">(235 B, $A0C7/$A0D0)</tspan></text>
+<rect x="62.6" y="204" width="143.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="134.3" y="222.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="134.3">Span 2: ppu_block_05</tspan><tspan x="134.3" dy="15">(286 B, $A1B2/$A1BB)</tspan></text>
+<rect x="42.4" y="280" width="183.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="134.3" y="298.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="134.3">Span 3: audio_poll_request</tspan><tspan x="134.3" dy="15">+0..+28 (29 B, $A2D0/$A2D9)</tspan></text>
+<rect x="286.7" y="189" width="154.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="363.8" y="207.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="363.8">expand_chr_runs (48</tspan><tspan x="363.8" dy="15">tiles = 768 output bytes)</tspan></text>
+<rect x="513.1" y="69.5" width="160.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="593.3" y="87.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="593.3">$1010-$113F: 19 tiles (304</tspan><tspan x="593.3" dy="15">B) from ppu_block_01</tspan></text>
+<rect x="512.1" y="125.5" width="162.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="593.3" y="143.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="593.3">$1140-$125F: 18 tiles (288</tspan><tspan x="593.3" dy="15">B) from ppu_block_05</tspan></text>
+<rect x="500.3" y="181.5" width="185.9" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="593.3" y="199.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="593.3">$1260-$126B: 12 literal</tspan><tspan x="593.3" dy="15">opcodes/operands</tspan><tspan x="593.3" dy="15">(overwritten by ppu_block_16)</tspan></text>
+<rect x="502.6" y="252.5" width="181.4" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="593.3" y="270.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="593.3">$126C-$1300: 149 zeroes</tspan><tspan x="593.3" dy="15">from $00 $95 ($126C-$12BF</tspan><tspan x="593.3" dy="15">overwritten by ppu_block_16)</tspan></text>
+<rect x="512.9" y="323.5" width="160.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="593.3" y="341.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="593.3">$1301-$130F: 15 literal</tspan><tspan x="593.3" dy="15">bytes into tile $30 ($130C</tspan><tspan x="593.3" dy="15">= $70 USA / $79 EU)</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Inside those 29 executable bytes of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a>, the immediate operand <code>$00</code> of <code>lda #$00</code> (<code>A9 00</code>) acts as an RLE zero-run escape, and the immediately following opcode <code>$95</code> of <code>sta zp_sound_requests,x</code> (<code>95 D3</code> USA / <code>95 D1</code> Europe) acts as the run count (<code>$95 = 149</code>), emitting 149 zero bytes across PPU <code>$126C</code>–<code>$1300</code>. The remaining 15 machine-code bytes emit verbatim into PPU <code>$1301</code>–<code>$130F</code>, populating the rest of sprite tile <code>$30</code> (<code>$1300</code>–<code>$130F</code>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L110"><code>audio_poll_request</code></a> offset</th><th>6502 instruction</th><th>USA bytes</th><th>Europe bytes</th><th>RLE interpretation</th><th>PPU destination</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0..+4</code></td><td><code>lda $0A; and #$03; tax</code></td><td><code>A5 0A 29 03 AA</code></td><td><code>A5 0A 29 03 AA</code></td><td>5 literal bytes</td><td><code>$1260</code>–<code>$1264</code></td></tr>
+<tr><td><code>+5..+6</code></td><td><code>lda zp_sound_requests,x</code></td><td><code>B5 D3</code></td><td><code>B5 D1</code></td><td>2 literal bytes</td><td><code>$1265</code>–<code>$1266</code></td></tr>
+<tr><td><code>+7..+11</code></td><td><code>beq @no_request; sta $B6; lda ...</code></td><td><code>F0 12 85 B6 A9</code></td><td><code>F0 12 85 B6 A9</code></td><td>5 literal bytes</td><td><code>$1267</code>–<code>$126B</code></td></tr>
+<tr><td><code>+12..+13</code></td><td><code>#$00</code> (of <code>lda #$00</code>) + <code>sta zp,x</code> opcode</td><td><code>00 95</code></td><td><code>00 95</code></td><td>Zero run of 149 (<code>$95</code>) bytes</td><td><code>$126C</code>–<code>$1300</code></td></tr>
+<tr><td><code>+14</code></td><td><code>zp_sound_requests</code> operand</td><td><code>D3</code></td><td><code>D1</code></td><td>1 literal byte (tile <code>$30</code> plane 0 row 1)</td><td><code>$1301</code></td></tr>
+<tr><td><code>+15..+23</code></td><td>Three <code>dex; bmi @route_chN</code> pairs</td><td><code>CA 30 0A CA 30 0A CA 30 0A</code></td><td><code>CA 30 0A CA 30 0A CA 30 0A</code></td><td>9 literal bytes</td><td><code>$1302</code>–<code>$130A</code></td></tr>
+<tr><td><code>+24..+26</code></td><td><code>jmp audio_queue_sfx_ch3</code></td><td><code>4C 70 A3</code></td><td><code>4C 79 A3</code></td><td>3 literal bytes (<code>$130C</code> = low target byte)</td><td><code>$130B</code>–<code>$130D</code></td></tr>
+<tr><td><code>+27..+28</code></td><td><code>rts; jmp</code> (opcode of <code>@route_ch0</code>)</td><td><code>60 4C</code></td><td><code>60 4C</code></td><td>2 literal bytes (tile <code>$30</code> plane 1 rows 6–7)</td><td><code>$130E</code>–<code>$130F</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Later in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L11"><code>setup_course</code></a>, Practice invokes <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L735"><code>ppu_block_16</code></a> (<code>PPU_BLOCK_PRACTICE_EXTRA</code> = <code>$50</code>, 12 tiles) targeting PPU <code>$1200</code>–<code>$12BF</code>, overwriting <code>$1260</code>–<code>$126B</code> and the first 84 zeroes of the <code>$00 $95</code> run. Nothing in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L11"><code>setup_course</code></a> overwrites PPU <code>$12C0</code>–<code>$130F</code> (tiles <code>$2C</code>–<code>$30</code>). Consequently, PPU <code>$130C</code> (tile <code>$30</code>, bitplane 1, row 4) holds the relocated low byte of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L225"><code>audio_queue_sfx_ch3</code></a>: <code>$70</code> in USA (<code>$A370</code>) and <code>$79</code> in Europe (<code>$A379</code>), while <code>$1301</code> holds the zero-page address of <code>zp_sound_requests</code> (<code>$D3</code> USA / <code>$D1</code> Europe). Shifting <code>BANK3</code> in memory relocates <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L225"><code>audio_queue_sfx_ch3</code></a> and changes the pixel byte uploaded to CHR-RAM at <code>$130C</code> (and <code>$130D</code> if <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/audio_engine.s#L225"><code>audio_queue_sfx_ch3</code></a> crosses a page boundary).</p>
+<p>Evidence status for this overlap splits into two parts:</p>
+<ul>
+<li><strong>Statically and trace-proved:</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/race/course_setup.s#L11"><code>setup_course</code></a> executes <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L960"><code>expand_chr_runs</code></a> across all 550 bytes into CHR-RAM <code>$1010</code>–<code>$130F</code> on Practice (confirmed by the 29-byte code-and-data-read PRG overlap at <code>$A2D0</code>/<code>$A2D9</code> in cold-boot CDL traces in <a href="cartography.html">cartography.md</a>), and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank3/ppu_blocks.s#L735"><code>ppu_block_16</code></a> leaves PPU <code>$12C0</code>–<code>$130F</code> intact.</li>
+<li><strong>Not observed as visible pixels:</strong> Static overlap analysis and existing gameplay traces do not establish whether any Practice-course OAM sprite ever displays tile <code>$30</code> (<code>$1300</code>–<code>$130F</code>) on screen.</li>
+</ul>
+<p>A second code-and-data overlap exists in Bank 1 (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s"><code>src/bank1/marble/marble_patterns.s</code></a>): <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a> is 32 data bytes placed immediately before <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a>, whose 64-byte raw upload loop reads 32 bytes past <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a> into executable instructions of <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a>.</p>
+<h2 id="four-bank-axrom-zero-fixed-bank-trampoline">Four-bank AxROM zero-fixed-bank trampoline</h2>
+<p>Mapper 7 latches PRG bank bits (<code>0..2</code>) and one-screen CIRAM nametable select (<code>bit 4</code>, <code>AXROM_PAGE_BIT = $10</code>) on any CPU write to <code>$8000</code>–<code>$FFFF</code>. Because the new 32 KiB bank appears on the cartridge bus before the CPU fetches the next opcode, every cross-bank call and hardware interrupt executes through a synchronized tail (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s#L28"><code>BANK_TRAMPOLINE</code></a> in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s"><code>src/common/bank_trampoline.s</code></a>) replicated at <code>$FF69</code>–<code>$FFFF</code> (USA, 151 bytes) or <code>$FF80</code>–<code>$FFFF</code> (Europe, 128 bytes) in all four banks.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 583.3 937.5" width="583.3" height="937.5" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-1" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-1" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<rect x="98.8" y="25.5" width="385.6" height="260" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="104.8" y="18" width="143.2" height="17" fill="#ffffff" stroke="none"/>
+<text x="108.8" y="29" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="108.8">Caller bank (e.g. Bank 0)</tspan></text>
+<rect x="75.1" y="317.5" width="433.1" height="260" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="81.1" y="310" width="244.3" height="17" fill="#ffffff" stroke="none"/>
+<text x="85.1" y="321" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="85.1">Target bank (Bank 1, 2, or 3 at identical PC)</tspan></text>
+<rect x="14" y="667.5" width="555.3" height="256" fill="none" stroke="#333333" stroke-width="0.85" stroke-dasharray="4,3"/>
+<rect x="20" y="660" width="288.5" height="17" fill="#ffffff" stroke="none"/>
+<text x="24" y="671" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10.5" font-style="italic" fill="#000000"><tspan x="24">Synchronized NMI / RESET tails across all 4 banks</tspan></text>
+<path d="M 291.6 85.5 L 291.6 117.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 147.5 L 291.6 179.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 209.5 L 291.6 241.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 377.5 L 291.6 409.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 439.5 L 291.6 471.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 501.5 L 291.6 533.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 271.5 L 291.6 347.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 291.6 563.5 L 291.6 609.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 74.6 749 L 74.6 756.5 C 74.6 772.5 166.8 772.5 166.8 788.5 L 166.8 796" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 216 749 L 216 756.5 C 216 772.5 439.4 772.5 439.4 788.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<path d="M 439.4 847.5 C 439.4 863.5 291.6 863.5 291.6 879.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<rect x="127.7" y="55.5" width="327.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="74.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">Load A = lo(export_slot), Y = target_bank; jsr bank_call</tspan></text>
+<rect x="114.8" y="117.5" width="353.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="136.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">bank_call: sta zp_bank_target_lo; push old zp_bank_shadow</tspan></text>
+<rect x="118" y="179.5" width="347.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="198.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">Keep AXROM_PAGE_BIT ($10), OR Y into zp_bank_shadow</tspan></text>
+<rect x="122.7" y="241.5" width="337.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="260.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">AXROM_WRITE_A_CLOBBER_Y switches $8000-$FFFF</tspan></text>
+<rect x="164.7" y="347.5" width="253.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="366.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">jsr bank_dispatch ($FF84 US / $FFA1 EU)</tspan></text>
+<rect x="114.1" y="409.5" width="355.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="428.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">bank_dispatch: jmp (zp_bank_target_lo) ($80xx export table)</tspan></text>
+<rect x="164.1" y="471.5" width="255" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="490.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">Target routine executes and returns via rts</tspan></text>
+<rect x="91.1" y="533.5" width="401.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="552.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">pla restores old zp_bank_shadow; AXROM_WRITE_A_PRESERVE_Y</tspan></text>
+<rect x="117.7" y="609.5" width="347.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="628.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">rts executes in caller bank (original bank + NT bit restored)</tspan></text>
+<rect x="34.8" y="705" width="221" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="145.3" y="723.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="145.3">NMI vector ($FFFA) →</tspan><tspan x="145.3" dy="15">nmi_vector_stub: test zp_nmi_mode</tspan></text>
+<rect x="30" y="796" width="273.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="166.8" y="814.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="166.8">zp_nmi_mode ≥ 0: write BANK_MAIN → Bank</tspan><tspan x="166.8" dy="15">0 jmp nmi_main (Banks 1-3: nop; nop; nop)</tspan></text>
+<rect x="325.6" y="788.5" width="227.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="439.4" y="806.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="439.4">zp_nmi_mode negative (short_nmi):</tspan><tspan x="439.4" dy="15">write BANK_AUDIO → Bank 3 jsr</tspan><tspan x="439.4" dy="15">audio_tick (Banks 0-2: nop; nop; nop)</tspan></text>
+<rect x="61" y="879.5" width="461.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="291.6" y="898.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="291.6">short_nmi restores zp_bank_shadow → caller bank runs pla/tax/pla/tay/pla/rti</tspan></text>
+<rect x="277.8" y="697.5" width="270.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="413.2" y="715.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="413.2">RESET vector ($FFFC) → reset_vector_stub:</tspan><tspan x="413.2" dy="15">write BANK_MAIN → Bank 0 jmp</tspan><tspan x="413.2" dy="15">reset_main (Banks 1-3: nop; nop; nop)</tspan></text>
+</svg>
+</div>
+</figure>
+<h3 id="cross-bank-abi">Cross-bank ABI</h3>
+<p>Cross-bank callers place the 3-byte <code>jmp</code> slot low byte (<code>&lt;export_*</code>) in <code>A</code> and the destination bank ID (<code>BANK_COLLISION = 1</code>, <code>BANK_COURSE = 2</code>, <code>BANK_AUDIO = 3</code>) in <code>Y</code>, then call <code>bank_call</code>. <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/reset_scores.s#L4"><code>reset_main</code></a> initializes <code>zp_bank_target_hi</code> (<code>$10</code>) once to <code>$80</code>. Banks 1, 2, and 3 place their export jump tables immediately after any bus-conflict prefix (<code>$8000</code> in USA, 32 total slots: 9 in Bank 1, 12 in Bank 2, 11 in Bank 3; <code>$8014</code> in Europe, 33 total slots with <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/exports.s#L47"><code>export_seed_high_scores</code></a> added at Bank 1 <code>$802F</code> targeting <code>$FF00</code>).</p>
+<p>On Europe, <code>AXROM_WRITE_A_PRESERVE_Y</code> temporarily saves the callee&#39;s return <code>Y</code> in <code>zp_bank_target_lo</code> (<code>$0F</code>) so <code>tay; sta bank_bus_table,y</code> can select the bus-conflict-safe byte at <code>$8000,y</code> without clobbering <code>Y</code>; callers therefore must not assume <code>zp_bank_target_lo</code> retains the export offset after return. Link-time <code>.assert</code> directives in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/common/bank_trampoline.s"><code>src/common/bank_trampoline.s</code></a> verify that <code>bank_call</code>, <code>bank_dispatch</code>, <code>nmi_vector_stub</code>, <code>reset_vector_stub</code>, <code>nmi_short_return</code>, and <code>vectors = $FFFA</code> resolve to identical CPU addresses across all four banks.</p>
+<h2 id="single-frame-marble-execution-loop">Single-frame marble execution loop</h2>
+<p>During active racing (<code>zp_nmi_mode = NMI_MODE_SCROLL = $02</code>, <code>zp_overlay = OVERLAY_NONE = $FF</code>), the CPU executes one deterministic loop anchored by vertical blank (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/title_menus.s#L240"><code>nmi_main</code></a>) at the top of the frame and a mid-frame sprite-0 split (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L5"><code>wait_sprite_zero_split</code></a>) near the bottom HUD strip. Every stage crosses banks through <code>bank_call</code> while sharing zero-page state and Structure-of-Arrays (SoA) WRAM tables.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 511.3 971" width="511.3" height="971" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-2" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-2" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 237.7 58 L 237.7 90" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 134 L 237.7 166" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 210 L 237.7 242" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 272 L 237.7 304" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 348 L 237.7 380" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 424 L 237.7 456" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 486 L 237.7 518" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 562 L 237.7 594" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 638 L 237.7 670" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 714 L 237.7 746" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 790 L 237.7 822" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 237.7 866 L 237.7 898" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 441.1 927.5 C 497.3 927.5 497.3 36 382.2 36" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<rect x="93.1" y="14" width="289.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">NMI → nmi_vector_stub → Bank 0 nmi_main (inc</tspan><tspan x="237.7" dy="15">zp_frame_counter, OAMDMA $0200, SP=$FF)</tspan></text>
+<rect x="38.6" y="90" width="398.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="108.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">VBlank drain (race_loop.s): upload_animated_planes / indirect quad</tspan><tspan x="237.7" dy="15">CHR / stack-popped NT rectangles → restore_scroll_and_mask</tspan></text>
+<rect x="89.8" y="166" width="295.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="184.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">poll_race_input → poll_joypads (JOY1/JOY2 →</tspan><tspan x="237.7" dy="15">zp_p1/p2_held and pressed; zp_oam_cursor = $34)</tspan></text>
+<rect x="22.8" y="242" width="429.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="260.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">update_actor_slots (Bank 0): walk 8 SoA WRAM slots 7..0 ($0388-$03FF)</tspan></text>
+<rect x="54.8" y="304" width="365.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="322.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">STATE_PLAYER (player_motion.s): Bank 1 map_control_axes</tspan><tspan x="237.7" dy="15">(90/45 deg) → integrate_xyz (24-bit X/Y/Z)</tspan></text>
+<rect x="46.2" y="380" width="382.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="398.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">probe_and_dispatch_contact → Bank 1 probe_course_surface</tspan><tspan x="237.7" dy="15">(max(x,y) diagonal walk, 74 handlers) → Bank 0 dispatch_contact</tspan></text>
+<rect x="14" y="456" width="447.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="474.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">Odd-frame PvP collide_actor_pair + camera scroll_forward/scroll_backward</tspan></text>
+<rect x="69.9" y="518" width="335.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="536.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">Bank 2 project_visible_actors: X-Y-$80, depth=(X+Y)/2,</tspan><tspan x="237.7" dy="15">depth-sort → emit metasprites to ram_oam ($0200)</tspan></text>
+<rect x="17.3" y="594" width="440.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="612.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">Even frame: Bank 1 build_marble_patterns → mask_marble_by_course →</tspan><tspan x="237.7" dy="15">patch and run $0700/$0728 WRAM kernel → ram_marble_chr ($066F/$06AF)</tspan></text>
+<rect x="61.8" y="670" width="351.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="688.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">Course gimmicks (Beginner/Intermediate/Aerial/Ultimate)</tspan><tspan x="237.7" dy="15">+ tick_race_timer (70-tick mod-8 clock)</tspan></text>
+<rect x="55.8" y="746" width="363.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="764.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">Bank 2 build_scroll_row (row OAM + odd-frame 32B</tspan><tspan x="237.7" dy="15">ram_scroll_row) + Bank 3 build_hud_digits + orbit/score OAM</tspan></text>
+<rect x="29.6" y="822" width="416.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="840.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">Bank 3 audio_tick (poll 1 mailbox slot + 8-voice music/SFX step; EU</tspan><tspan x="237.7" dy="15">+PAL_AUDIO_PHASE_STEP carry pass) + prepare_pattern_step ($0110)</tspan></text>
+<rect x="34.2" y="898" width="406.9" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="237.7" y="916.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="237.7">wait_sprite_zero_split ($FCA0): spin SPR0_HIT → blank PPUMASK</tspan><tspan x="237.7" dy="15">→ patch $0FF0 split tile → upload odd row+$1840 or even $1Fxx/$18xx</tspan><tspan x="237.7" dy="15">marble CHR + $1Cxx HUD tile → select NT1 → wait_for_nmi</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Key data handoffs across one frame:</p>
+<ul>
+<li><strong>Controller to physics (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/system_io.s"><code>src/bank0/boot/system_io.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/player_motion.s"><code>src/bank0/physics/player_motion.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s"><code>src/bank1/marble/marble_masking.s</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/system_io.s#L7"><code>poll_joypads</code></a> samples both controller shift registers into <code>zp_p1_held</code>/<code>zp_p2_held</code> and rising-edge <code>zp_p1_pressed</code>/<code>zp_p2_pressed</code>. Inside <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/player_motion.s#L229"><code>update_player_marble</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/player_motion.s#L329"><code>apply_player_pad_axes</code></a> calls Bank 1 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L18"><code>map_control_axes</code></a>, which rotates the D-pad bitmask by 90° or 45° according to <code>zp_control_type[X]</code> and returns a 4-bit isometric acceleration mask (<code>AXIS_POS_Y</code>/<code>AXIS_POS_X</code>/<code>AXIS_NEG_Y</code>/<code>AXIS_NEG_X</code>) in <code>zp_scratch</code> for <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/player_motion.s#L336"><code>accelerate_actor_axes</code></a>.</li>
+<li><strong>SoA WRAM integration and Bank 1 terrain contact (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/ram.inc"><code>include/ram.inc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/surface_probe.s"><code>src/bank1/terrain/surface_probe.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s"><code>src/bank0/physics/contact_dispatch.s</code></a>):</strong> All 8 entity slots (0–1 players, 2–7 dynamic spawns) live in parallel 8-byte columns (<code>ram_x_frac</code> through <code>ram_vz_int</code> at <code>$0388</code>–<code>$03FF</code>, signs in <code>ram_x_subtract</code>/<code>ram_y_subtract</code>/<code>ram_z_subtract</code> at <code>$0410</code>–<code>$0427</code>). After <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/motion_math.s#L331"><code>integrate_xyz</code></a> advances 24-bit fixed-point <code>(X, Y, Z)</code>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s#L45"><code>probe_and_dispatch_contact</code></a> runs Bank 1 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/surface_probe.s#L28"><code>probe_course_surface</code></a> in <code>PROBE_MODE_FULL_CONTACT</code> (<code>$FF</code>): it shifts X and Y right 3 bits into cell indices, looks up the diagonal row at <code>max(x, y)</code>, walks <code>|x - y|</code> cells updating 16-bit surface height <code>H</code>, dispatches one of 74 height handlers, and snaps or reflects the marble via Bank 0 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/contact_dispatch.s#L62"><code>dispatch_contact</code></a>.</li>
+<li><strong>Projection and OAM assembly (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/projection.s"><code>src/bank2/projection.s</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank2/projection.s#L11"><code>project_visible_actors</code></a> computes <code>ram_screen_x = (X - Y) - $80</code> (with fractional borrow), <code>ram_depth = (X + Y) &gt;&gt; 1</code>, and <code>ram_screen_y = ram_depth - (camera - $C0) + Z</code>, keeps actors on visible page <code>$80</code>, bubble-sorts <code>ram_visible_slots</code> back-to-front by <code>ram_depth</code>, and writes metasprites into <code>ram_oam</code> (<code>$0200</code>–<code>$02FF</code>).</li>
+<li><strong>Even-frame marble occlusion masking (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s"><code>src/bank1/marble/marble_patterns.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s"><code>src/bank1/marble/marble_masking.s</code></a>):</strong> On even frames (<code>frame &amp; 3 == 0</code> for P1, <code>frame &amp; 3 == 2</code> for P2 via <code>player_frame_schedule</code>), Bank 1 blends 1-bpp rolling stripes (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L737"><code>rotation_lookup</code></a>) onto <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L289"><code>marble_plane_a</code></a>/<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L295"><code>marble_plane_b</code></a>, scans 4 visibility columns, patches opcodes, shift-table page high bytes (<code>$F900</code>–<code>$FEFF</code>), mask-row addresses (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/mask_lookup.s#L6"><code>pattern_masks</code></a> at <code>$F700</code>), and exit <code>JMP</code> into the 93-byte (<code>$5D</code>) WRAM kernel copied to <code>$0700</code>/<code>$0728</code>, redirects <code>SP</code> via <code>txs</code> to push composited mask bytes onto <code>$0100</code>, and ANDs the marble planes into <code>ram_marble_chr</code> (<code>$066F</code>, 64 bytes) and <code>ram_marble_aux_chr</code> (<code>$06AF</code>, 32 bytes).</li>
+<li><strong>Mid-frame VRAM split and next VBlank (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s"><code>src/bank0/video/raster.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/menus/title_menus.s"><code>src/bank0/menus/title_menus.s</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L5"><code>wait_sprite_zero_split</code></a> catches the sprite-0 hit (maintained on the bottommost playfield row via <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/score_and_palette.s#L126"><code>patch_split_marker_tile</code></a> at tile <code>$FF</code> / <code>$0FF0</code>), blanks rendering for a brief mid-frame VRAM window to upload either the odd-frame 32-byte scroll row + <code>$1840</code> aux pattern or the even-frame 96-byte masked marble CHR + one 16-byte <code>$1Cxx</code> HUD digit tile, switches to nametable 1 (<code>AXROM_PAGE_BIT</code>) for the static HUD strip, and spins in <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/boot/system_io.s#L195"><code>wait_for_nmi</code></a>. The next NMI immediately transfers the completed <code>ram_oam</code> page via <code>OAMDMA</code> (<code>$4014</code>).</li>
+</ul>
+<h2 id="cpu-address-space">CPU address space</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Range</th><th>Purpose</th><th>Reference</th></tr>
+</thead>
+<tbody>
+<tr><td><code>$0000</code>–<code>$00FF</code></td><td>Zero-page engine state, bank shadow, NMI mode, player timers/scores, indirect pointers, scratch</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/zp.inc"><code>include/zp.inc</code></a>, <a href="memory-map.html">memory-map.md</a></td></tr>
+<tr><td><code>$0100</code>–<code>$01FF</code></td><td>Hardware stack (<code>$01FF</code> downward), crush metasprite templates (<code>$0108</code>/<code>$0128</code>), RLE decompression staging (<code>$0110</code>–<code>$01DF</code>), visibility-mask stack output, and stack-popped rectangle PPU queue</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/ram.inc"><code>include/ram.inc</code></a>, <a href="memory-map.html">memory-map.md</a></td></tr>
+<tr><td><code>$0200</code>–<code>$02FF</code></td><td>OAM shadow page transferred by <code>OAMDMA</code> (<code>$4014</code>)</td><td><a href="memory-map.html">memory-map.md</a></td></tr>
+<tr><td><code>$0300</code>–<code>$06FF</code></td><td>Structure-of-Arrays 8-slot actor tables, PPU transfer buffers, audio channel state, high-score table, marble CHR staging (<code>$066F</code>/<code>$06AF</code>)</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/ram.inc"><code>include/ram.inc</code></a>, <a href="memory-map.html">memory-map.md</a></td></tr>
+<tr><td><code>$0700</code>–<code>$07FF</code></td><td>Self-modifying 93-byte visibility-mask kernel copied from Bank 1 (<code>$0700</code>/<code>$0728</code>), Aerial tile grid, score glyphs, and scratch</td><td><a href="memory-map.html">memory-map.md</a>, <a href="assembly.html">assembly.md</a></td></tr>
+<tr><td><code>$2000</code>–<code>$4017</code></td><td>Ricoh 2C02/2C07 PPU, 2A03/2A07 APU, DMA, and controller I/O registers</td><td><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/include/nes.inc"><code>include/nes.inc</code></a></td></tr>
+<tr><td><code>$8000</code>–<code>$FFFF</code></td><td>Active 32 KiB AxROM PRG-ROM bank (<code>BANK0</code>–<code>BANK3</code>) and hardware vectors (<code>$FFFA</code>–<code>$FFFF</code>)</td><td><a href="module-map.html">module-map.md</a>, <a href="cartography.html">cartography.md</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>See <a href="module-map.html">module-map.md</a> for the complete 91-unit byte partition across both builds, <a href="cartography.html">cartography.md</a> for runtime trace coverage and export table addresses, and <a href="subsystems-audio-gfx-levels.html">subsystems-audio-gfx-levels.md</a> for PPU streaming, audio sequencer, and terrain decoder tables.</p>
+<h2 id="subsystem-chapters">Subsystem chapters</h2>
+<p>Each major subsystem is traced in detail across ten dedicated chapters under <code>docs/systems/</code>:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Chapter</th><th>Scope</th></tr>
+</thead>
+<tbody>
+<tr><td><a href="systems--boot-and-axrom-banking.html">Boot sequence and AxROM banking</a></td><td>Cold reset, Mapper 7 latch, synchronized 4-bank tail (<code>$FF69</code>/<code>$FF80</code>), bus-conflict prefix, and 32/33 cross-bank exports</td></tr>
+<tr><td><a href="systems--nmi-raster-and-vblank.html">NMI scheduler, VBlank drain, and Sprite-0 raster splits</a></td><td><code>NMI_MODE_*</code> dispatch, unrolled stack-popped VBlank drain, and <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L5"><code>wait_sprite_zero_split</code></a> (<code>$FCA0</code>) 90/91-cycle timing</td></tr>
+<tr><td><a href="systems--isometric-scroll-and-courses.html">Isometric scrolling, course headers, and dynamic CHR streaming</a></td><td>12-byte <code>CourseHeader</code>, <code>ROW_OP_*</code> stream decoder, Pattern Groups 0–8, Silly upward scroll, and Ultimate camera lock</td></tr>
+<tr><td><a href="systems--terrain-surface-and-physics.html">Terrain heightmaps, isometric physics, and surface dispatch</a></td><td>24-bit <code>(X, Y, Z)</code> integration, diagonal <code>max(x, y)</code> heightmap traversal, 74 surface handlers, 81 contact handlers, and Ultimate vanishing bridge</td></tr>
+<tr><td><a href="systems--actor-state-machine.html">Actor state machine and entity taxonomy</a></td><td>8-slot Structure-of-Arrays WRAM tables and complete identification of all 45 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/actors/actor_dispatch.s#L216"><code>actor_handlers</code></a> (<code>$01</code>–<code>$2D</code>)</td></tr>
+<tr><td><a href="systems--marble-compositing-and-occlusion.html">Marble compositing and the <code>$0700</code> WRAM occlusion kernel</a></td><td>93-byte self-modifying WRAM visibility kernel, page-aligned shift tables, and Steelie <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a> overrun</td></tr>
+<tr><td><a href="systems--ppu-assets-and-overlays.html">PPU asset pipelines, CHR-RAM codecs, and nametable overlays</a></td><td>8 KiB CHR-RAM map, <code>BIT</code>-skip 1-bpp uploader, Bank 3 RLE blocks, sparse tile streams, HUD digits, and overlays</td></tr>
+<tr><td><a href="systems--audio-sequencer-and-sfx.html">Audio sequencer, 19-opcode bytecode, and PAL tempo scaling</a></td><td>8-voice music/SFX engine, 19-opcode bytecode, Silly tempo ramp, and <code>PAL_AUDIO_PHASE_STEP</code> (<code>#$33</code>) cadence</td></tr>
+<tr><td><a href="systems--results-particles-and-high-rollers.html">Course completion, Victory particles, and High Rollers ranking</a></td><td>Finish-pad transition, death-penalty bonus formula, <code>9..32</code> bouncing marble particles, and 9-byte <code>ScoreRow</code> bubble sort</td></tr>
+<tr><td><a href="systems--ntsc-and-pal-engineering.html">NTSC and PAL engineering: 1988 USA vs. 1990 Europe</a></td><td>Complete five-pillar engineering comparison of North America Submapper 1 NTSC and Europe Submapper 2 PAL</td></tr>
+</tbody>
+</table>
+</div>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="../index.html">&larr; Title page</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="formats.html">2. Data and asset formats &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

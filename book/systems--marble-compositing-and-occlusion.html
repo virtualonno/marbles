@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Marble compositing and the self-modifying $0700 WRAM occlusion kernel | Marble Madness Technical Reference</title>
+<meta name="description" content="The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (OAM_PRIORITY_BACK), which cannot clip a 16×16-pixel rolling...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/marbles/book/systems--marble-compositing-and-occlusion.html">
+<meta property="og:url" content="https://virtualonno.github.io/marbles/book/systems--marble-compositing-and-occlusion.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Marble compositing and the self-modifying $0700 WRAM occlusion kernel | Marble Madness Technical Reference">
+<meta property="og:description" content="The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (OAM_PRIORITY_BACK), which cannot clip a 16×16-pixel rolling...">
+<meta property="og:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Marble compositing and the self-modifying $0700 WRAM occlusion kernel | Marble Madness Technical Reference">
+<meta name="twitter:description" content="The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (OAM_PRIORITY_BACK), which cannot clip a 16×16-pixel rolling...">
+<meta name="twitter:image" content="https://virtualonno.github.io/marbles/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Marble compositing and the self-modifying $0700 WRAM occlusion kernel","description":"The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (OAM_PRIORITY_BACK), which cannot clip a 16×16-pixel rolling...","url":"https://virtualonno.github.io/marbles/book/systems--marble-compositing-and-occlusion.html","isPartOf":{"@type":"WebSite","name":"Marble Madness","url":"https://virtualonno.github.io/marbles/"},"image":"https://virtualonno.github.io/marbles/assets/social-preview.png","dateModified":"2027-01-01T07:13:54Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Marble Madness","item":"https://virtualonno.github.io/marbles/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Marble compositing and the self-modifying $0700 WRAM occlusion kernel","item":"https://virtualonno.github.io/marbles/book/systems--marble-compositing-and-occlusion.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 9. Marble compositing and the self-modifying $0700 WRAM occlusion kernel</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 9</p>
+<h1 id="marble-compositing-and-the-self-modifying-0700-wram-occlusion-kernel">Marble compositing and the self-modifying $0700 WRAM occlusion kernel</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;9.&quot;;">
+<p>The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (<code>OAM_PRIORITY_BACK</code>), which cannot clip a 16×16-pixel rolling marble cleanly behind slanted isometric walls or pyramid peaks. <em>Marble Madness</em> solves arbitrary per-pixel occlusion in software by pre-compositing rolling marble bitplanes in Bank 1 against column-indexed silhouette masks using a 93-byte self-modifying 6502 kernel copied into internal WRAM at <code>$0700</code> and <code>$0728</code>, streaming the freshly masked 6-tile (96-byte) marble sprite into CHR-RAM during the next even-frame Sprite-0 split.</p>
+<h2 id="why-hardware-sprite-priority-fails-on-isometric-ledges">Why hardware sprite priority fails on isometric ledges</h2>
+<p>On a flat 2D platformer, setting <code>OAM_PRIORITY_BACK</code> (<code>$20</code>) places an entire sprite behind non-zero background pixels. In <em>Marble Madness</em>, every isometric floor tile and wall tile uses non-zero color indices (1–3), so <code>OAM_PRIORITY_BACK</code> would hide the marble behind the floor it rolls on. Conversely, leaving <code>OAM_PRIORITY_BACK</code> clear draws the marble <em>in front</em> of towering vertical walls and pyramid spires directly south of the marble&#39;s position.</p>
+<p>Bank 1 resolves this every even frame (<code>player_frame_schedule</code>: P1 on <code>frame &amp; 3 == 0</code>, P2 on <code>frame &amp; 3 == 2</code>) by software-masking the marble&#39;s 2bpp CHR tiles before uploading them to sprite VRAM (<code>$1F80</code>/<code>$1FC0</code> for the 4 main tiles and <code>$1800</code>/<code>$1820</code> for the 2 auxiliary tiles):</p>
+<ol>
+<li><strong>Sphere shading and 2D roll rotation (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s"><code>src/bank1/marble/marble_patterns.s</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L60"><code>build_marble_patterns</code></a> maps the marble&#39;s accumulated roll phase through the 16×16 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L737"><code>rotation_lookup</code></a> table onto 1-bpp stripe overlays and blends them with base sphere planes (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L289"><code>marble_plane_a</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L295"><code>marble_plane_b</code></a>).</li>
+<li><strong>Four-column visibility lookup (<code>src/bank1/visibility/</code>):</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L189"><code>mask_marble_by_course</code></a> indexes <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/visibility/visibility_shapes.s#L21"><code>visibility_columns_lo</code></a>/<code>hi[zp_course * 32 + col]</code> across the 4 screen tile columns straddling the marble, evaluating height conditions against the marble&#39;s <code>(X, Y, Z)</code> to produce 12 vertical band selectors in <code>ram_pattern_select</code> (<code>$059D</code> USA / <code>$059E</code> Europe). Any selector with bit 7 set means the marble has dropped completely out of sight behind a chasm wall, triggering <code>STATE_RESPAWN</code> (<code>$09</code>) and clearing all 96 CHR bytes.</li>
+<li><strong>Self-modifying WRAM kernel execution (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s"><code>src/bank1/marble/marble_masking.s</code></a>):</strong> patches opcodes, page-aligned shift-table high bytes, and mask-row addresses directly into executable WRAM at <code>$0700</code> (2-column, 16-pixel aligned case) or <code>$0728</code> (3-column, 24-pixel straddling case), redirects the 6502 hardware stack pointer <code>SP</code> via <code>txs</code> to <code>$1F</code> or <code>$2F</code>, and runs the patched kernel so every scanline pushes its composited occlusion byte onto page one (<code>$0100</code>–<code>$012F</code>) with a single 3-cycle <code>pha</code>.</li>
+<li><strong>Bitplane AND into staging RAM:</strong> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L507"><code>resume_two_planes</code></a> / <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L653"><code>resume_three_planes</code></a> restores <code>SP</code> and ANDs the generated page-one occlusion mask against the marble&#39;s two bitplanes into <code>ram_marble_chr</code> (<code>$066F</code>, 64 bytes) and <code>ram_marble_aux_chr</code> (<code>$06AF</code>, 32 bytes), ready for the next even-frame Sprite-0 split upload.</li>
+</ol>
+<h2 id="memory-layout-of-bank1_masks-and-the-wram-kernel">Memory layout of <code>BANK1_MASKS</code> and the WRAM kernel</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/link/marblemadness.cfg"><code>link/marblemadness.cfg</code></a> places <code>BANK1_MASKS</code> on a 256-byte page boundary (<code>align = $100</code>) so <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/mask_lookup.s#L6"><code>pattern_masks</code></a> (<code>$F700</code>) and the six 256-byte bit-shift lookup tables (<code>$F900</code>–<code>$FEFF</code>) always start at low byte <code>$00</code>, allowing the WRAM kernel to switch shift amounts by patching a single high-byte operand.</p>
+<figure class="diagram-figure dsl-memory-map">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram tikz-dsl" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528.7 605.6" width="528.7" height="605.6" role="img" aria-label="Page-aligned BANK1_MASKS ($F700-$FEFF) and WRAM $0700/$0728 kernel buffers">
+<defs>
+<pattern id="hatch-0" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="#888888" stroke-width="0.75"/></pattern>
+<marker id="mm-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7" markerHeight="6" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+</defs>
+<text x="264.4" y="22" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">Page-aligned BANK1_MASKS ($F700-$FEFF)</text>
+<text x="264.4" y="38" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="12" font-weight="700" fill="#000000">and WRAM $0700/$0728 kernel buffers</text>
+<rect x="64.5" y="58" width="440.3" height="53.5" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="69" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0100</text>
+<text x="56.5" y="108.5" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x012F</text>
+<text x="284.6" y="81.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">ram_page_one mask output (SP = $1F 2-col / $2F 3-col via PHA)</text>
+<text x="284.6" y="95.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">47 B</text>
+<line x1="64.5" y1="118.5" x2="504.7" y2="118.5" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="125.5" width="440.3" height="59.2" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="136.5" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x066F</text>
+<text x="56.5" y="181.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x06CE</text>
+<text x="284.6" y="152.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">ram_marble_chr (64 B) + ram_marble_aux_chr (32 B) -&gt; CHR-RAM</text>
+<text x="284.6" y="165.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">95 B</text>
+<line x1="64.5" y1="191.7" x2="504.7" y2="191.7" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="198.7" width="440.3" height="52" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="209.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0700</text>
+<text x="56.5" y="247.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0727</text>
+<rect x="76.5" y="207.7" width="416.3" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="284.6" y="221.7" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">WRAM 2-column (16 px) patched visibility loop (copied from Bank 1)</text>
+<text x="284.6" y="235.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">39 B</text>
+<line x1="64.5" y1="257.7" x2="504.7" y2="257.7" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="264.7" width="440.3" height="54.3" fill="url(#hatch-0)" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="275.7" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x0728</text>
+<text x="56.5" y="316" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0x075C</text>
+<rect x="83.8" y="274.8" width="401.6" height="34" rx="2" fill="#ffffff" fill-opacity="0.96"/>
+<text x="284.6" y="288.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">WRAM 3-column (24 px) patched visibility loop ($5D = 93 B total)</text>
+<text x="284.6" y="302.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">52 B</text>
+<line x1="64.5" y1="326" x2="504.7" y2="326" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="333" width="440.3" height="72.6" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="344" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0xF700</text>
+<text x="56.5" y="402.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0xF8F7</text>
+<text x="284.6" y="366.3" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">pattern_masks (8x8 occlusion silhouettes, align = $100)</text>
+<text x="284.6" y="379.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">503 B</text>
+<line x1="64.5" y1="412.6" x2="504.7" y2="412.6" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="419.6" width="440.3" height="76" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="430.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0xF900</text>
+<text x="56.5" y="492.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0xFBFF</text>
+<text x="284.6" y="454.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Right-shift tables: shift_right_two ($F9), four ($FA), six ($FB)</text>
+<text x="284.6" y="468.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">767 B</text>
+<line x1="64.5" y1="502.6" x2="504.7" y2="502.6" stroke="#777777" stroke-width="0.9" stroke-dasharray="3,3"/>
+<rect x="64.5" y="509.6" width="440.3" height="76" fill="#f2f2f2" stroke="#000000" stroke-width="1.0"/>
+<text x="56.5" y="520.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0xFC00</text>
+<text x="56.5" y="582.6" text-anchor="end" font-family='"CMU Typewriter Text", "Latin Modern Mono", "Consolas", "Courier New", monospace' font-size="9.5" fill="#000000">0xFEFF</text>
+<text x="284.6" y="544.6" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11" font-weight="700" fill="#000000">Left-shift tables: shift_left_six ($FC), four ($FD), two ($FE)</text>
+<text x="284.6" y="558.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="9.5" fill="#333333">767 B</text>
+</svg>
+</div>
+<figcaption><strong>Figure 9.1:</strong> Page-aligned BANK1_MASKS ($F700-$FEFF) and WRAM $0700/$0728 kernel buffers</figcaption>
+</figure>
+<h2 id="sub-tile-horizontal-shifting-kernel_phase_order">Sub-tile horizontal shifting (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L182"><code>kernel_phase_order</code></a>)</h2>
+<p>Because the marble sprite moves at 2-pixel horizontal increments relative to 8-pixel background tiles (<code>p = ((screen_x - half_width) &amp; 6) &gt;&gt; 1</code> in <code>0..3</code>), shifting an 8-bit silhouette row by <code>2p</code> pixels in software would take 12+ cycles per byte using <code>ASL</code>/<code>LSR</code> chains. Instead, the kernel pairs two page-aligned lookup tables indexed by <code>Y</code>:</p>
+<pre class="listing"><code class="language-math">v1
+mask_byte: M[row] = shift_left[p][L[row]] | shift_right[p][R[row]]
+phase_lookup: idx = kernel_phase_order[p]
+</code></pre>
+<p>where <code>kernel_phase_order = [0, 3, 2, 1]</code>:</p>
+<ul>
+<li><strong>Phase <code>0</code> (<code>p = 0</code>, tile-aligned X):</strong> patches <code>OP_LDA_ABS_X</code> (<code>$BD</code>) and a dummy <code>OP_LDY_ABS_X</code> (<code>$BC</code>), bypassing shift tables entirely because each silhouette aligns directly with the marble&#39;s tile boundary.</li>
+<li><strong>Phases <code>1..3</code> (<code>p = 1, 2, 3</code>, 2/4/6-pixel horizontal offset):</strong> adds <code>&gt;(shift_right_two - 256)</code> to <code>kernel_phase_order[p]</code> to patch the right-shift table page (<code>$FB</code>, <code>$FA</code>, or <code>$F9</code>) into <code>OP_ORA_ABS_Y</code> (<code>$19</code>), and adds <code>+$03</code> to patch the complementary left-shift table page (<code>$FE</code>, <code>$FD</code>, or <code>$FC</code>) into <code>OP_LDA_ABS_Y</code> (<code>$B9</code>).</li>
+</ul>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 602.1 398" width="602.1" height="398" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-2" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-2" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 301.1 44 L 301.1 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 301.1 106 L 301.1 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 240 172 C 240 194 153.7 194 153.7 216 L 153.7 223" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 362.1 172 C 362.1 194 451.7 194 451.7 216" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 153.7 253 L 153.7 260 C 153.7 276 181.8 276 181.8 292" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 451.7 260 C 451.7 276 420.3 276 420.3 292" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<path d="M 301.1 322 L 301.1 354" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-2)"/>
+<rect x="110.6" y="14" width="380.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.1" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.1">init_surface_lookup copies 93 B template -&gt; WRAM $0700/$0728</tspan></text>
+<rect x="104.9" y="76" width="392.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.1" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.1">mask_marble_by_course scans 4 visibility columns -&gt; 12 selectors</tspan></text>
+<polygon points="205.6,138 396.5,138 409.5,155 396.5,172 205.6,172 192.6,155" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.1" y="158.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.1">Horizontal phase p = (sx &amp; 6) &gt;&gt; 1</tspan></text>
+<rect x="14" y="223" width="279.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="153.7" y="241.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="153.7">Patch OP_LDA_ABS_X ($BD), skip shift pages</tspan></text>
+<rect x="315.4" y="216" width="272.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="451.7" y="234.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="451.7">Patch LDY ($BC) + LDA ($B9) left-shift</tspan><tspan x="451.7" dy="15">($FC-$FE) + ORA ($19) right-shift ($F9-$FB)</tspan></text>
+<rect x="114.8" y="292" width="372.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.1" y="310.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.1">TXS $1F/$2F -&gt; jmp $0700/$0728 -&gt; 16 scanlines PHA to $0100</tspan></text>
+<rect x="79.4" y="354" width="443.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.1" y="372.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.1">Restore SP -&gt; AND marble planes -&gt; ram_marble_chr ($066F) + aux ($06AF)</tspan></text>
+<rect x="154.7" y="185.5" width="84.2" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="196.8" y="197.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="196.8">p = 0 (aligned)</tspan></text>
+<rect x="355" y="185.5" width="103.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="406.9" y="197.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="406.9">p = 1..3 (2/4/6 px)</tspan></text>
+</svg>
+</div>
+</figure>
+<aside class="latex-remark remark-invariant" aria-label="Invariant">
+<p><span class="thm-head">Invariant.</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L189"><code>mask_marble_by_course</code></a> depends only on <code>&lt;pattern_masks == 0</code> and <code>&lt;shift_right_two == 0</code> (enforced unconditionally by <code>BANK1_MASKS align = $100</code>). Only <code>-D WITH_HEADER=1</code> retail builds assert the exact retail pages <code>$F700</code> and <code>$F900</code>.</p>
+</aside>
+<figure class="plate evidence-plate">
+<a href="../assets/figures/sha256/a7/a794e34fd269142a6c289451d96437250f6cc641b49d8fc59f15cf079273a36b.png"><img src="../assets/figures/sha256/a7/a794e34fd269142a6c289451d96437250f6cc641b49d8fc59f15cf079273a36b.png" alt="Course 1 (Practice Race, USA NTSC): P1 blue marble partially occluded behind the right pyramid spire by the self-modifying $0700/$0728 WRAM visibility masking kernel." width="512" height="448" loading="lazy"></a>
+<figcaption><strong>Figure 9.2:</strong> Course 1 (Practice Race, USA NTSC): P1 blue marble partially occluded behind the right pyramid spire by the self-modifying $0700/$0728 WRAM visibility masking kernel. (USA; state course-1-practice-occlusion; recipe usa-campaign, frame 1280; SHA-256 a794e34fd269)</figcaption>
+</figure>
+<h2 id="secondary-quirk-marble_frame_53-overrun-into-upload_pattern_1840">Secondary quirk: <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a> overrun into <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a></h2>
+<p>Every odd frame (except Silly), <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/video/raster.s#L5"><code>wait_sprite_zero_split</code></a> calls Bank 1 <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s"><code>src/bank1/marble/marble_patterns.s</code></a>), which always copies <code>64</code> bytes (<code>$40</code>) from <code>aux_frame_sources[ram_pattern_1840_index]</code> to PPU <code>$1840</code>–<code>$187F</code> (sprite tiles <code>$84</code>–<code>$87</code>). Whenever a Black Marble (Steelie, <code>STATE_MARBLE_MOVER</code>) is active on Beginner or Ultimate, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank0/physics/player_motion.s#L719"><code>draw_mover_marble</code></a> selects index <code>$32</code> (<a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a>), which is only <code>32</code> bytes long and sits immediately before <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a>&#39;s own machine code. Bytes <code>32..63</code> of every Steelie upload therefore stream 32 executable 6502 instruction bytes directly into unused sprite tiles <code>$86</code> and <code>$87</code> (documented with exact USA/Europe bytes in <a href="findings--code-as-graphics-and-overlaps.html">Code-as-graphics overlaps</a>).</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/terrain_setup.s"><code>src/bank1/terrain/terrain_setup.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/terrain/terrain_setup.s#L12"><code>init_surface_lookup</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s"><code>src/bank1/marble/marble_masking.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L75"><code>mask_pair_template</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L189"><code>mask_marble_by_course</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L763"><code>patch_pattern_operand</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L182"><code>kernel_phase_order</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L507"><code>resume_two_planes</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_masking.s#L653"><code>resume_three_planes</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s"><code>src/bank1/marble/marble_patterns.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L60"><code>build_marble_patterns</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L16"><code>upload_pattern_1840</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L737"><code>rotation_lookup</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/marble_patterns.s#L3"><code>marble_frame_53</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/mask_lookup.s"><code>src/bank1/marble/mask_lookup.s</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/mask_lookup.s#L6"><code>pattern_masks</code></a>, <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/marble/mask_lookup.s#L82"><code>shift_right_two</code></a>; <a class="src-ref" href="https://github.com/virtualonno/marbles/blob/master/src/bank1/visibility/visibility_shapes.s"><code>src/bank1/visibility/visibility_shapes.s</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--actor-state-machine.html">&larr; 8. Actor state machine and entity taxonomy</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--ppu-assets-and-overlays.html">10. PPU asset pipelines, CHR-RAM codecs, and nametable overlays &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

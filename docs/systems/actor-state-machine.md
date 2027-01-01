@@ -1,6 +1,6 @@
 # Actor state machine and entity taxonomy
 
-> **Abstract.** Every moving object in *Marble Madness* — both player marbles, checkered finish flags, Acid Pools, Slinkies, Black Marbles (Steelies), Silly Mini-Marbles and Marble Birds, Aerial Swinging Hammers, Aerial Vacuum Cleaners, and pop-up piston groups — runs inside a single 8-slot Structure-of-Arrays WRAM table (`$0388`–`$0427`) dispatched every race frame through the 45-slot `actor_handlers` jump table (`$01`–`$2D`) in `src/bank0/actors/actor_dispatch.s`.
+Every moving object in *Marble Madness* — both player marbles, checkered finish flags, Acid Pools, Slinkies, Black Marbles (Steelies), Silly Mini-Marbles and Marble Birds, Aerial Swinging Hammers, Aerial Vacuum Cleaners, and pop-up piston groups — runs inside a single 8-slot Structure-of-Arrays WRAM table (`$0388`–`$0427`) dispatched every race frame through the 45-slot `actor_handlers` jump table (`$01`–`$2D`) in `src/bank0/actors/actor_dispatch.s`.
 
 ## Eight-slot Structure-of-Arrays WRAM layout
 

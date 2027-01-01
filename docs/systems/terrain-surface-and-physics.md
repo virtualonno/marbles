@@ -1,6 +1,6 @@
 # Terrain heightmaps, isometric physics, and surface dispatch
 
-> **Abstract.** *Marble Madness* simulates rolling marbles in 24-bit fixed-point world space `(X, Y, Z)` over compressed diagonal heightmaps in Bank 1. Every frame, `probe_course_surface` converts `(X, Y)` to integer cells `(x, y)`, indexes the diagonal strip at `max(x, y)`, walks `|x - y|` cells accumulating a 16-bit surface height `H`, and dispatches one of 74 height handlers (`surface_handlers`) followed by one of 81 physical response handlers (`contact_handlers`) in Bank 0.
+*Marble Madness* simulates rolling marbles in 24-bit fixed-point world space `(X, Y, Z)` over compressed diagonal heightmaps in Bank 1. Every frame, `probe_course_surface` converts `(X, Y)` to integer cells `(x, y)`, indexes the diagonal strip at `max(x, y)`, walks `|x - y|` cells accumulating a 16-bit surface height `H`, and dispatches one of 74 height handlers (`surface_handlers`) followed by one of 81 physical response handlers (`contact_handlers`) in Bank 0.
 
 ## 24-bit fixed-point coordinates and controller rotation
 

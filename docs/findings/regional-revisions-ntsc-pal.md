@@ -11,16 +11,16 @@ order: 50
 
 # Regional revision deltas (1988 USA NTSC vs. 1990 Europe PAL)
 
-> **Abstract.** Two retail NES cartridges assemble from this unified tree: North America's 1988 NTSC AOROM release (`usa`) and Europe's 1990 PAL ANROM/AMROM revision (`europe`). Across 131,072 PRG bytes, `93.69%` (`122,800` B) align identically while localized changes implement Submapper 2 bus-conflict immunity, 50 Hz audio tempo scaling via `PAL_AUDIO_PHASE_STEP` (`#$33`), a 33rd cross-bank export for relocated high scores, two checkpoint X shifts, and updated European Nintendo licensing screens.
+Two retail NES cartridges assemble from this unified tree: North America's 1988 NTSC AOROM release (`usa`) and Europe's 1990 PAL ANROM/AMROM revision (`europe`). Across 131,072 PRG bytes, `93.69%` (`122,800` B) align identically while localized changes implement Submapper 2 bus-conflict immunity, 50 Hz audio tempo scaling via `PAL_AUDIO_PHASE_STEP` (`#$33`), a 33rd cross-bank export for relocated high scores, two checkpoint X shifts, and updated European Nintendo licensing screens.
 
-## Functional verdict
+## Summary of findings
 
-| Question | Verdict | Scope |
+| Regional change | Verified behaviour | Scope |
 | --- | --- | --- |
-| Why does Europe pin `$00..$13` at `$8000` in every bank? | European ANROM/AMROM boards (Submapper 2) suffer bus conflicts (`A & ROM[addr]`), whereas North American AOROM boards (Submapper 1) disable PRG output on writes. | `usa` vs. `europe` |
-| Does Europe adjust gameplay physics or race timers for 50 Hz PAL? | No: `RACE_SECOND_FRAMES = 70`, time grants, gravity, and slope tables are identical, so gameplay runs `16.8%` slower in wall time at 50 Hz while music runs near `59.97` steps/s (`~1.28` semitones flat). | `usa` vs. `europe` |
-| Did any course geometry or checkpoint positions change between USA and Europe? | Two respawn checkpoint X cells shift by `±1` cell (`±8` px): Beginner (`$56 -> $57`) and Ultimate final spiral (`$61 -> $60`). | `usa` vs. `europe` |
-| What changed on the boot licensing screens? | USA displays `"LICENSED BY NINTENDO OF AMERICA INC."` and `"RARE COIN-IT, INC."`; Europe adds `CHR_DESC_PAL_SLASH_GLYPH` (`/`) and 3 screen descriptors to display `"LICENSED BY NINTENDO."` and `"RARE / RARE COIN-IT, INC."`. | `usa` vs. `europe` |
+| `$00..$13` prefix at `$8000` in every bank | European ANROM/AMROM boards (Submapper 2) suffer bus conflicts (`A & ROM[addr]`), whereas North American AOROM boards (Submapper 1) disable PRG output on writes. | `usa` vs. `europe` |
+| Gameplay physics and race timers at 50 Hz PAL | `RACE_SECOND_FRAMES = 70`, time grants, gravity, and slope tables remain identical, so gameplay runs `16.8%` slower in wall time at 50 Hz while music runs near `59.97` steps/s (`~1.28` semitones flat). | `usa` vs. `europe` |
+| Course checkpoint coordinates | Two respawn checkpoint X cells shift by `±1` cell (`±8` px): Beginner (`$56 -> $57`) and Ultimate final spiral (`$61 -> $60`). | `usa` vs. `europe` |
+| Boot licensing screens | USA displays `"LICENSED BY NINTENDO OF AMERICA INC."` and `"RARE COIN-IT, INC."`; Europe adds `CHR_DESC_PAL_SLASH_GLYPH` (`/`) and 3 screen descriptors to display `"LICENSED BY NINTENDO."` and `"RARE / RARE COIN-IT, INC."`. | `usa` vs. `europe` |
 
 ## Hardware banking, audio cadence, and memory shifts
 

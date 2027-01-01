@@ -11,16 +11,16 @@ order: 20
 
 # Shipped bugs and implementation quirks
 
-> **Abstract.** Direct inspection of the matched 6502 sources exposes six concrete defects shipped in retail *Marble Madness* cartridges: a dead Aerial Vacuum Cleaner Y-axis impulse table, an unreachable Practice finish-chute fractional speed store, an off-by-one typo in the marble rotation lookup table, dead control-flow residue in actor animation, a redundant double CHR upload in Europe, and three USA Magic Wand / transfer-tube defects patched in the 1990 European revision.
+Direct inspection of the matched 6502 sources exposes six concrete defects shipped in retail *Marble Madness* cartridges: a dead Aerial Vacuum Cleaner Y-axis impulse table, an unreachable Practice finish-chute fractional speed store, an off-by-one typo in the marble rotation lookup table, dead control-flow residue in actor animation, a redundant double CHR upload in Europe, and three USA Magic Wand / transfer-tube defects patched in the 1990 European revision.
 
-## Functional verdict
+## Summary of findings
 
-| Question | Verdict | Scope |
+| Defect | Verified behaviour | Scope |
 | --- | --- | --- |
-| Does Aerial's Vacuum Cleaner apply different X and Y suction strengths? | No: `@pull_nearby_player` loads `press_impulse_y` into `$15` but mistakenly reads `$14` (`press_impulse_x`) for both axes, leaving `press_impulse_y` dead. | `usa`, `europe` |
-| Does Practice's finish chute coast at `1.25` px/frame like Courses 2–6? | No: `bne @trigger_finish_sfx` right after `lda #$01` is always taken, skipping `lda #$40; sta ram_vy_frac,x` and coasting at `1.0` px/frame. | `usa`, `europe` |
-| Is the 16×16 marble `rotation_lookup` table perfectly periodic? | No: offset `$4C` stores `3` instead of `4` in the otherwise 8×8-periodic lookup grid. | `usa`, `europe` |
-| Did Europe introduce any benign regression when refactoring course CHR loading? | Yes: `course_chr_primary` and `course_chr_secondary` both list `PPU_BLOCK_PRACTICE_EXTRA` and `PPU_BLOCK_AERIAL_EXTRA`, uploading each block twice back-to-back. | `europe` |
+| Aerial Vacuum Cleaner Y-axis suction | `@pull_nearby_player` loads `press_impulse_y` into `$15` but mistakenly reads `$14` (`press_impulse_x`) for both axes, leaving `press_impulse_y` dead. | `usa`, `europe` |
+| Practice finish-chute coast velocity | `bne @trigger_finish_sfx` right after `lda #$01` is always taken, skipping `lda #$40; sta ram_vy_frac,x` and coasting at `1.0` px/frame instead of `1.25` px/frame. | `usa`, `europe` |
+| Marble `rotation_lookup` table typo | Offset `$4C` stores `3` instead of `4` in the otherwise 8×8-periodic 16×16 lookup grid. | `usa`, `europe` |
+| Europe course CHR double upload | `course_chr_primary` and `course_chr_secondary` both list `PPU_BLOCK_PRACTICE_EXTRA` and `PPU_BLOCK_AERIAL_EXTRA`, uploading each block twice back-to-back. | `europe` |
 
 ## Physics and actor bugs
 

@@ -11,15 +11,15 @@ order: 30
 
 # Unused content, dead routines, and open ROM bytes
 
-> **Abstract.** Full reachability and pointer-reference audits across all 131,072 PRG-ROM bytes identify five uncalled routines, five uninvoked audio sequencer opcodes (plus one unused song slot and 16-byte preset table), four unreachable terrain surface handlers, two unreferenced visibility shapes, 72 dead overlay geometry bytes, a 21-byte duplicate metasprite escape table, and the exact 4 bytes in `usa` (2 bytes in `europe`) that remain explicitly open rather than speculatively interpreted.
+Full reachability and pointer-reference audits across all 131,072 PRG-ROM bytes identify five uncalled routines, five uninvoked audio sequencer opcodes (plus one unused song slot and 16-byte preset table), four unreachable terrain surface handlers, two unreferenced visibility shapes, 72 dead overlay geometry bytes, a 21-byte duplicate metasprite escape table, and the exact 4 bytes in `usa` (2 bytes in `europe`) that remain explicitly open rather than speculatively interpreted.
 
-## Functional verdict
+## Summary of findings
 
-| Question | Verdict | Scope |
+| Category | Verified inventory | Scope |
 | --- | --- | --- |
-| Are there unreachable routines in the retail cartridges? | Yes: 5 in USA (4 in Europe, which deleted `00:A3DE`), including an exported Bank 2 `rts` (`export_unused_return`). | `usa`, `europe` |
-| Does the Bank 3 audio engine contain unused sequencer features? | Yes: 5 valid opcodes (`$02`, `$03`, `$09` + 16 B `apu_presets`, `$10`, `$11`), null `SONG_8`, and 4 zero words at `note_periods[$BD..$C0]`. | `usa`, `europe` |
-| How many PRG bytes remain genuinely open (unassigned purpose)? | Exactly `4` bytes in USA (`00:A3D5..A3D6` = `14 2C` and `01:D0C7..D0C8` = `00 60`) and `2` bytes in Europe (`01:D0BF..D0C0` = `00 60`). | `usa`, `europe` |
+| Unreachable routines | 5 in USA (4 in Europe, which deleted `00:A3DE`), including an exported Bank 2 `rts` (`export_unused_return`). | `usa`, `europe` |
+| Unused Bank 3 audio features | 5 valid opcodes (`$02`, `$03`, `$09` + 16 B `apu_presets`, `$10`, `$11`), null `SONG_8`, and 4 zero words at `note_periods[$BD..$C0]`. | `usa`, `europe` |
+| Open (unassigned) PRG bytes | Exactly `4` bytes in USA (`00:A3D5..A3D6` = `14 2C` and `01:D0C7..D0C8` = `00 60`) and `2` bytes in Europe (`01:D0BF..D0C0` = `00 60`). | `usa`, `europe` |
 
 ## Uncalled routines and unreachable stubs
 

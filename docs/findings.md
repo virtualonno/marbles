@@ -1,6 +1,6 @@
 # Preservation findings
 
-> **Abstract.** Five code-read and emulator-backed forensic dossiers document *Marble Madness*'s hardware overlaps, shipped retail bugs, unreached code and data assets, hidden probability mechanics, and regional engineering changes across the 1988 North American NTSC (`usa`) and 1990 European PAL (`europe`) releases.
+Five code-read and emulator-backed forensic dossiers document *Marble Madness*'s hardware overlaps, shipped retail bugs, unreached code and data assets, hidden probability mechanics, and regional engineering changes across the 1988 North American NTSC (`usa`) and 1990 European PAL (`europe`) releases.
 
 Each dossier below traces every behavioral claim directly to matched MOS 6502 routines, data tables, and deterministic emulator runs, distinguishing proven static facts from runtime observations and keeping unverified ROM bytes explicitly open.
 

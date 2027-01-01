@@ -11,15 +11,15 @@ order: 10
 
 # Code-as-graphics overlaps in CHR-RAM uploads
 
-> **Abstract.** Two independent CHR-RAM upload loops in *Marble Madness* read past the end of graphics data directly into executable 6502 machine code. Moving the Bank 3 sound driver alters a live CHR-RAM byte at PPU `$130C` during Practice setup, and every active Black Marble (Steelie) on Beginner or Ultimate streams 32 executable bytes of Bank 1's own uploader into PPU `$1860`–`$187F`; static audits of every course sprite table prove both corrupted tile ranges are never displayed on screen.
+Two independent CHR-RAM upload loops in *Marble Madness* read past the end of graphics data directly into executable 6502 machine code. Moving the Bank 3 sound driver alters a live CHR-RAM byte at PPU `$130C` during Practice setup, and every active Black Marble (Steelie) on Beginner or Ultimate streams 32 executable bytes of Bank 1's own uploader into PPU `$1860`–`$187F`; static audits of every course sprite table prove both corrupted tile ranges are never displayed on screen.
 
-## Functional verdict
+## Summary of findings
 
-| Question | Verdict | Scope |
+| Overlap | Verified behaviour | Scope |
 | --- | --- | --- |
-| Does moving Bank 3's audio driver change Practice CHR-RAM? | Yes: `expand_chr_runs` overruns `ppu_block_01` and `ppu_block_05` by 29 bytes into `audio_poll_request`, writing the relocated low byte of `audio_queue_sfx_ch3` (`$70` USA / `$79` Europe) into PPU `$130C`. | `usa`, `europe` |
-| Is Practice sprite tile `$30` (`$1300`–`$130F`) ever visible? | No: exhaustive static audit of Practice row sprites, spawned actors, HUD, captions, and overlays confirms zero references to sprite tiles `$2C`–`$30`. | `usa`, `europe` |
-| Does Bank 1 also stream executable code into CHR-RAM? | Yes: `upload_pattern_1840` always copies 64 bytes when `marble_frame_53` (Steelie) is only 32 bytes, streaming 32 instruction bytes of `upload_pattern_1840` into unused tiles `$86`–`$87`. | `usa`, `europe` |
+| Bank 3 audio-driver overrun | `expand_chr_runs` overruns `ppu_block_01` and `ppu_block_05` by 29 bytes into `audio_poll_request`, writing the relocated low byte of `audio_queue_sfx_ch3` (`$70` USA / `$79` Europe) into PPU `$130C`. | `usa`, `europe` |
+| Practice sprite tile `$30` visibility | Exhaustive static audit of Practice row sprites, spawned actors, HUD, captions, and overlays confirms zero references to sprite tiles `$2C`–`$30` (`$1300`–`$130F`). | `usa`, `europe` |
+| Bank 1 Steelie CHR upload overrun | `upload_pattern_1840` always copies 64 bytes when `marble_frame_53` (Steelie) is only 32 bytes, streaming 32 instruction bytes of `upload_pattern_1840` into unused tiles `$86`–`$87`. | `usa`, `europe` |
 
 ## Bank 3 Practice upload overrun into `audio_poll_request`
 

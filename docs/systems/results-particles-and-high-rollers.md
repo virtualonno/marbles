@@ -1,6 +1,6 @@
 # Course completion, Victory particles, and High Rollers ranking
 
-> **Abstract.** Crossing the Ultimate Race Finish Pad (`$1C` at cells `$51..$5A`, `$53..$56`) advances `zp_course` from `5` (`COURSE_ULTIMATE`) to `6` (`COURSE_COUNT`), launches `SONG_RESULTS`, and hands control to `setup_player_results` (`src/bank0/menus/results.s`). The Victory sequence computes a bounded death-penalty completion bonus (`20 - min(deaths, 20) + time_left` in thousands), tallies it at `+200` points/frame beneath `9` to `32` PRNG-seeded bouncing 16×16 marble sprites, and bubble-sorts the final score into the 10-entry `ram_high_scores` table.
+Crossing the Ultimate Race Finish Pad (`$1C` at cells `$51..$5A`, `$53..$56`) advances `zp_course` from `5` (`COURSE_ULTIMATE`) to `6` (`COURSE_COUNT`), launches `SONG_RESULTS`, and hands control to `setup_player_results` (`src/bank0/menus/results.s`). The Victory sequence computes a bounded death-penalty completion bonus (`20 - min(deaths, 20) + time_left` in thousands), tallies it at `+200` points/frame beneath `9` to `32` PRNG-seeded bouncing 16×16 marble sprites, and bubble-sorts the final score into the 10-entry `ram_high_scores` table.
 
 ## Finish-pad contact to Results transition
 

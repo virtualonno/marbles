@@ -11,16 +11,16 @@ order: 40
 
 # Magic Wand probability gate and hidden mechanics
 
-> **Abstract.** The Magic Wand — *Marble Madness*'s rare `+10`-second mid-race freeze event — is governed by a strict `1 / 8,192` per-frame coincidence between the 24-bit rotate-chain PRNG (`next_random`) and the low five bits of `zp_frame_counter`, gated to Courses 2–5 (`Beginner` through `Silly`) with explicit per-course (`1`) and per-race (`3`) budgets. This dossier also documents Transfer Tube bonus tiers, Silly Race's accelerating music loop, and the exact bounds (`9` to `32`) of the Victory screen's bouncing marbles.
+The Magic Wand — *Marble Madness*'s rare `+10`-second mid-race freeze event — is governed by a strict `1 / 8,192` per-frame coincidence between the 24-bit rotate-chain PRNG (`next_random`) and the low five bits of `zp_frame_counter`, gated to Courses 2–5 (`Beginner` through `Silly`) with explicit per-course (`1`) and per-race (`3`) budgets. This dossier also documents Transfer Tube bonus tiers, Silly Race's accelerating music loop, and the exact bounds (`9` to `32`) of the Victory screen's bouncing marbles.
 
-## Functional verdict
+## Summary of findings
 
-| Question | Verdict | Scope |
+| Mechanic | Verified behaviour | Scope |
 | --- | --- | --- |
-| Which courses can spawn the Magic Wand? | Courses 2–5 (`Beginner`, `Intermediate`, `Aerial`, `Silly`) only; Practice and Ultimate are explicitly excluded. | `usa`, `europe` |
-| What is the exact per-frame probability of Magic Wand activation? | `1 / (256 * 32) = 1 / 8,192` per eligible frame (~2.27 min mean at 60 Hz NTSC; ~2.73 min at 50 Hz PAL), capped at 1 per course and 3 per full game. | `usa`, `europe` |
-| How long does the Magic Wand freeze the race, and what does it award? | `127` active frames (`ram_wand_timer = 1..127`), wrapping to `0` on frame 128 to call `add_ten_seconds` (`+10s`, capped at `99s`) for active players. | `usa`, `europe` |
-| How many bouncing marbles appear on the Course 6 Victory screen? | `((next_random() & $1F) | $08) + 1` -> strictly between `9` and `32` marbles (inclusive). | `usa`, `europe` |
+| Magic Wand course eligibility | Restricted to Courses 2–5 (`Beginner`, `Intermediate`, `Aerial`, `Silly`); Practice and Ultimate are explicitly excluded. | `usa`, `europe` |
+| Magic Wand activation rate | `1 / (256 * 32) = 1 / 8,192` per eligible frame (~2.27 min mean at 60 Hz NTSC; ~2.73 min at 50 Hz PAL), capped at 1 per course and 3 per full game. | `usa`, `europe` |
+| Magic Wand freeze duration and reward | `127` active frames (`ram_wand_timer = 1..127`), wrapping to `0` on frame 128 to call `add_ten_seconds` (`+10s`, capped at `99s`) for active players. | `usa`, `europe` |
+| Course 6 Victory screen marble count | `((next_random() & $1F) | $08) + 1` -> strictly between `9` and `32` bouncing marbles (inclusive). | `usa`, `europe` |
 
 ## Magic Wand PRNG gate and freeze rules
 

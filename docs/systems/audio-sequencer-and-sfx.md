@@ -1,6 +1,6 @@
 # Audio sequencer, 19-opcode bytecode, and PAL tempo scaling
 
-> **Abstract.** Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (`src/bank3/audio_engine.s`, `audio_tables.s`, `music_sequences.s`) supporting 10 songs and 10 sound effects over four music voices and four overriding SFX slots. A 19-opcode bytecode interpreter drives musical phrasing, vibrato, pitch bends, envelope fades, and Silly Race's accelerating tempo, while Europe preserves near-exact NTSC song speed at 50 Hz through a 15-byte `PAL_AUDIO_PHASE_STEP` (`#$33`) fractional accumulator without altering a single word of `note_periods`.
+Bank 3 houses a self-contained 4-channel Ricoh 2A03/2A07 sound engine (`src/bank3/audio_engine.s`, `audio_tables.s`, `music_sequences.s`) supporting 10 songs and 10 sound effects over four music voices and four overriding SFX slots. A 19-opcode bytecode interpreter drives musical phrasing, vibrato, pitch bends, envelope fades, and Silly Race's accelerating tempo, while Europe preserves near-exact NTSC song speed at 50 Hz through a 15-byte `PAL_AUDIO_PHASE_STEP` (`#$33`) fractional accumulator without altering a single word of `note_periods`.
 
 ## Voice architecture and SFX mailbox arbitration
 

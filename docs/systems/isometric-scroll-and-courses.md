@@ -1,6 +1,6 @@
 # Isometric scrolling, course headers, and dynamic CHR streaming
 
-> **Abstract.** All six courses in *Marble Madness* are stored as compact procedural row streams in Bank 2 governed by six 12-byte `CourseHeader` records (`src/bank2/course_headers.s`), paired with nine camera-triggered mid-course CHR/palette streaming schedules (`Pattern Groups 0..8`) in Bank 0 so an 8 KiB CHR-RAM cartridge can display distinct architectural themes, enemies, and moving floors across 700–1,000 pixels of vertical scroll.
+All six courses in *Marble Madness* are stored as compact procedural row streams in Bank 2 governed by six 12-byte `CourseHeader` records (`src/bank2/course_headers.s`), paired with nine camera-triggered mid-course CHR/palette streaming schedules (`Pattern Groups 0..8`) in Bank 0 so an 8 KiB CHR-RAM cartridge can display distinct architectural themes, enemies, and moving floors across 700–1,000 pixels of vertical scroll.
 
 ## Course header layout
 

@@ -1,6 +1,6 @@
 # Boot sequence and AxROM banking
 
-> **Abstract.** *Marble Madness* runs on a 128 KiB Mapper 7 (AxROM) cartridge with four switchable 32 KiB PRG-ROM banks (`$8000`–`$FFFF`) and 8 KiB CHR-RAM, leaving zero fixed ROM bank on the 6502 CPU bus. Every bank switch replaces the entire upper 32 KiB window before the next opcode fetch, forcing all four banks to carry a byte-synchronized trampoline tail at `$FF69` (USA) or `$FF80` (Europe) and requiring Europe's ANROM/AMROM revision to pin a 20-byte bus-conflict identity table at `$8000` in every bank.
+*Marble Madness* runs on a 128 KiB Mapper 7 (AxROM) cartridge with four switchable 32 KiB PRG-ROM banks (`$8000`–`$FFFF`) and 8 KiB CHR-RAM, leaving zero fixed ROM bank on the 6502 CPU bus. Every bank switch replaces the entire upper 32 KiB window before the next opcode fetch, forcing all four banks to carry a byte-synchronized trampoline tail at `$FF69` (USA) or `$FF80` (Europe) and requiring Europe's ANROM/AMROM revision to pin a 20-byte bus-conflict identity table at `$8000` in every bank.
 
 ## Cartridge address space and AxROM hardware latch
 

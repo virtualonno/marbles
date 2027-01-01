@@ -1,6 +1,6 @@
 # NTSC and PAL engineering: 1988 USA vs. 1990 Europe
 
-> **Abstract.** Porting *Marble Madness* from North America's 1988 NTSC AOROM cartridge (`VERSION_US`) to Europe's 1990 PAL ANROM/AMROM board (`VERSION_EU`) required five interlocking engineering changes across hardware bus-conflict immunity, 50 Hz audio tempo compensation, Bank 0 space reclamation into a 33rd cross-bank export, PAL raster split retiming, and licensing/bug-fix edits — all reconstructed inside one unified assembly tree.
+Porting *Marble Madness* from North America's 1988 NTSC AOROM cartridge (`VERSION_US`) to Europe's 1990 PAL ANROM/AMROM board (`VERSION_EU`) required five interlocking engineering changes across hardware bus-conflict immunity, 50 Hz audio tempo compensation, Bank 0 space reclamation into a 33rd cross-bank export, PAL raster split retiming, and licensing/bug-fix edits — all reconstructed inside one unified assembly tree.
 
 ## Structural alignment summary
 

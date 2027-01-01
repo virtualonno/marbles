@@ -1,6 +1,6 @@
 # Marble compositing and the self-modifying `$0700` WRAM occlusion kernel
 
-> **Abstract.** The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (`OAM_PRIORITY_BACK`), which cannot clip a 16×16-pixel rolling marble cleanly behind slanted isometric walls or pyramid peaks. *Marble Madness* solves arbitrary per-pixel occlusion in software by pre-compositing rolling marble bitplanes in Bank 1 against column-indexed silhouette masks using a 93-byte self-modifying 6502 kernel copied into internal WRAM at `$0700` and `$0728`, streaming the freshly masked 6-tile (96-byte) marble sprite into CHR-RAM during the next even-frame Sprite-0 split.
+The NES 2C02/2C07 PPU provides only a single binary behind-background sprite priority bit (`OAM_PRIORITY_BACK`), which cannot clip a 16×16-pixel rolling marble cleanly behind slanted isometric walls or pyramid peaks. *Marble Madness* solves arbitrary per-pixel occlusion in software by pre-compositing rolling marble bitplanes in Bank 1 against column-indexed silhouette masks using a 93-byte self-modifying 6502 kernel copied into internal WRAM at `$0700` and `$0728`, streaming the freshly masked 6-tile (96-byte) marble sprite into CHR-RAM during the next even-frame Sprite-0 split.
 
 ## Why hardware sprite priority fails on isometric ledges
 

@@ -1,6 +1,6 @@
 # PPU asset pipelines, CHR-RAM codecs, and nametable overlays
 
-> **Abstract.** With zero external CHR-ROM, *Marble Madness* streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM (`$0000`–`$1FFF`) and internal CIRAM nametables (`$2000`/`$2400`) through four distinct Bank 2, Bank 3, and Bank 0 decoders. Understanding these four pipelines exposes both the overlapping `BIT`-skip glyph uploader in Bank 2 and the famous Practice-course RLE overrun from `ppu_block_01` into `audio_poll_request` in Bank 3.
+With zero external CHR-ROM, *Marble Madness* streams every tile, menu screen, HUD score digit, title logo, and pause overlay from PRG-ROM into 8 KiB CHR-RAM (`$0000`–`$1FFF`) and internal CIRAM nametables (`$2000`/`$2400`) through four distinct Bank 2, Bank 3, and Bank 0 decoders. Understanding these four pipelines exposes both the overlapping `BIT`-skip glyph uploader in Bank 2 and the famous Practice-course RLE overrun from `ppu_block_01` into `audio_poll_request` in Bank 3.
 
 ## CHR-RAM 8 KiB partition during gameplay
 

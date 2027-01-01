@@ -1,6 +1,6 @@
 # NMI scheduler, VBlank transfer drain, and Sprite-0 raster splits
 
-> **Abstract.** Every rendered race frame in *Marble Madness* splits PPU VRAM bandwidth across two hardware windows: a VBlank transfer drain dispatched from `nmi_main` (`OAMDMA`, animated tile planes, stack-popped nametable rectangles, and palette updates) and a cycle-timed mid-frame Sprite-0 split anchored at `wait_sprite_zero_split` (`$FCA0`) that briefly blanks rendering near the bottom HUD strip to upload either the next scroll row plus auxiliary actor tiles (odd frames) or 96 bytes of dynamically masked marble CHR plus one HUD digit tile (even frames).
+Every rendered race frame in *Marble Madness* splits PPU VRAM bandwidth across two hardware windows: a VBlank transfer drain dispatched from `nmi_main` (`OAMDMA`, animated tile planes, stack-popped nametable rectangles, and palette updates) and a cycle-timed mid-frame Sprite-0 split anchored at `wait_sprite_zero_split` (`$FCA0`) that briefly blanks rendering near the bottom HUD strip to upload either the next scroll row plus auxiliary actor tiles (odd frames) or 96 bytes of dynamically masked marble CHR plus one HUD digit tile (even frames).
 
 ## NMI dispatch state machine
 
